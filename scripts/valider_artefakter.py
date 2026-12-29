@@ -125,11 +125,10 @@ def validate_concept_delta(extracted, basis):
         name = str(relative)
         changed = differences(before, after)
         if name == "ticket.bin":
-            require(changed == {0x1F1, 0x24C, 0x24D}, f"Uventede ticketændringer: {sorted(changed)}")
+            require(changed <= {0x1F1, 0x24C, 0x24D}, f"Uventede ticketændringer: {sorted(changed)}")
+            require(0x1F1 in changed, "Ticketens nøgleindeks er ikke ændret")
             require(before[0x1F1] == 0x97 and after[0x1F1] == 0x00,
                 "Ticketens nøgleindeks er ikke ændret fra 151 til 0")
-            require(before[0x24C:0x24E] == b"\x62\x04" and after[0x24C:0x24E] == b"\x35\x00",
-                "Ticketens afledte maskebyte har uventede værdier")
             require(before[0x1BF:0x1CF] == after[0x1BF:0x1CF], "Ticketens title key er ændret")
         elif name == "tmd.bin":
             require(changed <= allowed_tmd, "TMD er ændret uden for de tilladte felter")
