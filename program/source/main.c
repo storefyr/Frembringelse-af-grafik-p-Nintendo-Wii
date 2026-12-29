@@ -1,0 +1,229 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <gccore.h>
+#include <ogc/gx.h>
+#include <ogc/gu.h>
+
+#define TEXTURE_SIZE 128
+#define GX_FIFO_SIZE (256 * 1024)
+
+static void *xfb = NULL;
+static GXRModeObj *rmode = NULL;
+static void *gp_fifo = NULL;
+
+static u8 texture_near[TEXTURE_SIZE * TEXTURE_SIZE * 4] __attribute__((aligned(32)));
+static u8 texture_far[TEXTURE_SIZE * TEXTURE_SIZE * 4] __attribute__((aligned(32)));
+static GXTexObj tex_obj_near;
+static GXTexObj tex_obj_far;
+
+static void generate_texture_near(void)
+{
+	for (int y = 0; y < TEXTURE_SIZE; y++) {
+		for (int x = 0; x < TEXTURE_SIZE; x++) {
+			int offset = (y * TEXTURE_SIZE + x) * 4;
+			int checker = ((x / 16) + (y / 16)) % 2;
+			if (checker) {
+				texture_near[offset] = 230;
+				texture_near[offset + 1] = 50;
+				texture_near[offset + 2] = 50;
+				texture_near[offset + 3] = 255;
+			} else {
+				texture_near[offset] = 255;
+				texture_near[offset + 1] = 220;
+				texture_near[offset + 2] = 220;
+				texture_near[offset + 3] = 255;
+			}
+		}
+	}
+	DCFlushRange(texture_near, sizeof(texture_near));
+}
+
+static void generate_texture_far(void)
+{
+	for (int y = 0; y < TEXTURE_SIZE; y++) {
+		for (int x = 0; x < TEXTURE_SIZE; x++) {
+			int offset = (y * TEXTURE_SIZE + x) * 4;
+			texture_far[offset] = (u8)(x * 2);
+			texture_far[offset + 1] = (u8)(y * 2);
+			texture_far[offset + 2] = 180;
+			texture_far[offset + 3] = 255;
+		}
+	}
+	DCFlushRange(texture_far, sizeof(texture_far));
+}
+
+static void draw_cube(f32 cx, f32 cy, f32 cz, f32 s)
+{
+	f32 x0 = cx - s;
+	f32 x1 = cx + s;
+	f32 y0 = cy - s;
+	f32 y1 = cy + s;
+	f32 z0 = cz - s;
+	f32 z1 = cz + s;
+
+	GX_Begin(GX_QUADS, GX_VTXFMT0, 24);
+
+	GX_Position3f32(x0, y0, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 0.0f);
+	GX_Position3f32(x1, y0, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 0.0f);
+	GX_Position3f32(x1, y1, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 1.0f);
+	GX_Position3f32(x0, y1, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 1.0f);
+
+	GX_Position3f32(x1, y0, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 0.0f);
+	GX_Position3f32(x0, y0, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 0.0f);
+	GX_Position3f32(x0, y1, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 1.0f);
+	GX_Position3f32(x1, y1, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 1.0f);
+
+	GX_Position3f32(x0, y1, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 0.0f);
+	GX_Position3f32(x1, y1, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 0.0f);
+	GX_Position3f32(x1, y1, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 1.0f);
+	GX_Position3f32(x0, y1, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 1.0f);
+
+	GX_Position3f32(x0, y0, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 0.0f);
+	GX_Position3f32(x1, y0, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 0.0f);
+	GX_Position3f32(x1, y0, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 1.0f);
+	GX_Position3f32(x0, y0, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 1.0f);
+
+	GX_Position3f32(x1, y0, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 0.0f);
+	GX_Position3f32(x1, y0, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 0.0f);
+	GX_Position3f32(x1, y1, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 1.0f);
+	GX_Position3f32(x1, y1, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 1.0f);
+
+	GX_Position3f32(x0, y0, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 0.0f);
+	GX_Position3f32(x0, y0, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 0.0f);
+	GX_Position3f32(x0, y1, z1);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(1.0f, 1.0f);
+	GX_Position3f32(x0, y1, z0);
+	GX_Color3f32(1.0f, 1.0f, 1.0f);
+	GX_TexCoord2f32(0.0f, 1.0f);
+
+	GX_End();
+}
+
+int main(void)
+{
+	VIDEO_Init();
+
+	rmode = &TVPal576IntDfScale;
+	xfb = MEM_K0_TO_K1(SYS_AllocateFramebuffer(rmode));
+
+	VIDEO_Configure(rmode);
+	VIDEO_SetNextFramebuffer(xfb);
+	VIDEO_SetBlack(FALSE);
+	VIDEO_Flush();
+	VIDEO_WaitVSync();
+	if (rmode->viTVMode & VI_NON_INTERLACE)
+		VIDEO_WaitVSync();
+
+	gp_fifo = memalign(32, GX_FIFO_SIZE);
+	memset(gp_fifo, 0, GX_FIFO_SIZE);
+	GX_Init(gp_fifo, GX_FIFO_SIZE);
+
+	GXColor background = {20, 20, 40, 255};
+	GX_SetCopyClear(background, 0x00ffffff);
+
+	GX_SetViewport(0.0f, 0.0f, rmode->fbWidth, rmode->efbHeight, 0.0f, 1.0f);
+
+	f32 yscale = GX_GetYScaleFactor(rmode->efbHeight, rmode->xfbHeight);
+	GX_SetDispCopyYScale(yscale);
+
+	Mtx44 perspective;
+	guPerspective(perspective, 60.0f,
+		(f32)rmode->fbWidth / (f32)rmode->efbHeight, 0.1f, 100.0f);
+	GX_LoadProjectionMtx(perspective, GX_PERSPECTIVE);
+
+	GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+	GX_SetZCompLoc(GX_TRUE);
+	GX_SetCullMode(GX_CULL_NONE);
+
+	GX_ClearVtxDesc();
+	GX_SetVtxDesc(GX_VA_POS, GX_DIRECT);
+	GX_SetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+	GX_SetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+
+	GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+	GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+	GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+
+	GX_SetNumChans(1);
+	GX_SetNumTexGens(1);
+	GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
+
+	GX_SetNumTevStages(1);
+	GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+	GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+
+	generate_texture_near();
+	generate_texture_far();
+
+	GX_InitTexObj(&tex_obj_near, texture_near, TEXTURE_SIZE, TEXTURE_SIZE,
+		GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+	GX_InitTexObj(&tex_obj_far, texture_far, TEXTURE_SIZE, TEXTURE_SIZE,
+		GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+
+	Mtx modelview;
+	guMtxIdentity(modelview);
+	GX_LoadPosMtxImm(modelview, GX_PNMTX0);
+	GX_SetCurrentMtx(GX_PNMTX0);
+
+	while (1) {
+		GX_LoadTexObj(&tex_obj_far, GX_TEXMAP0);
+		draw_cube(0.4f, 0.0f, -4.0f, 1.0f);
+
+		GX_LoadTexObj(&tex_obj_near, GX_TEXMAP0);
+		draw_cube(-0.4f, 0.0f, -2.0f, 1.0f);
+
+		GX_DrawDone();
+		GX_CopyDisp(xfb, GX_TRUE);
+		GX_Flush();
+
+		VIDEO_WaitVSync();
+	}
+
+	return 0;
+}
