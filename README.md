@@ -20,7 +20,12 @@ Den afsluttede gengivelsesmilepæl er:
 
 ## Status
 
-Første bygning er under forberedelse. Den stokastiske symbolsyntetisator har opbygget depotsstrukturen med byggeinfrastruktur fra den bekræftede konceptbasis.
+Den fulde bygning er gennemført på GitHub Actions med byteidentiske artefakter mellem GitHub Actions og lokal sandkassebygning. Alle automatiske valideringer er bestået. Artefakterne er versionsstyrede og kan hentes direkte fra depotet.
+
+- DOL SHA256: `d4c8be173fa047a889121106dc8e855c8973c95f3da40395c0b49d09849f69bd`
+- WBFS SHA256: `2a8d88eb4b2756ad5fcfa09235e3830ce59b7b47ceca8974971be74abc2aed42`
+
+Den faktiske gengivelse på destinationsmaskinellen afventer afprøvning af den nonstokastiske instans. Se [VALIDERING.md](VALIDERING.md) for de fulde resultater.
 
 ## Bygning på GitHub Actions
 
