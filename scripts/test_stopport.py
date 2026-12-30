@@ -56,6 +56,16 @@ def main():
             "-o", str(executable),
         ])
         result = run([str(executable)] + [str(first / name) for name in names])
+        camera_executable = base / "test_camera"
+        run(compiler + [
+            "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-pedantic",
+            "-I", str(ROOT / "program" / "source"),
+            str(ROOT / "tests" / "test_camera.c"),
+            str(ROOT / "program" / "source" / "data.c"),
+            str(ROOT / "program" / "source" / "camera.c"),
+            "-lm", "-o", str(camera_executable),
+        ])
+        camera_result = run([str(camera_executable), str(first / "level.bin")])
         invalid = base / "invalid"
         shutil.copytree(source, invalid)
         audio = invalid / "audio.txt"
@@ -69,6 +79,7 @@ def main():
         run([sys.executable, str(ROOT / "tests" / "test_cover.py")])
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print(result.stdout.strip())
+        print(camera_result.stdout.strip())
         print("Stopporttests: GX farveformat er 24 bit RGB")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")

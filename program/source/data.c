@@ -62,17 +62,17 @@ int stop_level_parse(StopLevel *level, const uint8_t *data, size_t size)
     level->max_x = read_f32(data + 20);
     level->min_z = read_f32(data + 24);
     level->max_z = read_f32(data + 28);
-    level->camera_radius = read_f32(data + 32);
-    level->camera_height = read_f32(data + 36);
-    level->camera_distance = read_f32(data + 40);
-    level->camera_speed = read_f32(data + 44);
+    level->camera_offset_x = read_f32(data + 32);
+    level->camera_offset_y = read_f32(data + 36);
+    level->camera_offset_z = read_f32(data + 40);
+    level->camera_fit_radius = read_f32(data + 44);
     if (!finite_float(level->min_x) || !finite_float(level->max_x) ||
         !finite_float(level->min_z) || !finite_float(level->max_z) ||
         level->min_x >= level->max_x || level->min_z >= level->max_z ||
-        !finite_float(level->camera_radius) || level->camera_radius <= 0.0f ||
-        !finite_float(level->camera_height) || level->camera_height <= 0.0f ||
-        !finite_float(level->camera_distance) || level->camera_distance <= 0.0f ||
-        !finite_float(level->camera_speed) || level->camera_speed <= 0.0f) {
+        !finite_float(level->camera_offset_x) ||
+        !finite_float(level->camera_offset_y) || level->camera_offset_y <= 0.0f ||
+        !finite_float(level->camera_offset_z) || level->camera_offset_z <= 0.0f ||
+        !finite_float(level->camera_fit_radius) || level->camera_fit_radius <= 0.0f) {
         return 0;
     }
     offset = 48u;

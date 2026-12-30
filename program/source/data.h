@@ -37,10 +37,10 @@ typedef struct {
     float max_x;
     float min_z;
     float max_z;
-    float camera_radius;
-    float camera_height;
-    float camera_distance;
-    float camera_speed;
+    float camera_offset_x;
+    float camera_offset_y;
+    float camera_offset_z;
+    float camera_fit_radius;
 } StopLevel;
 
 typedef struct {

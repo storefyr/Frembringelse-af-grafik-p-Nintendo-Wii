@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import math
 import struct
 import sys
 from pathlib import Path
@@ -53,7 +54,9 @@ def build_level(source):
         raise ValueError("Forkert antal obstacle")
     if len(players) != PLAYER_COUNT or len(enemies) != ENEMY_COUNT:
         raise ValueError("Forkert antal player- eller enemy-poster")
-    if bounds[0] >= bounds[1] or bounds[2] >= bounds[3] or any(value <= 0 for value in camera):
+    if (bounds[0] >= bounds[1] or bounds[2] >= bounds[3] or
+            not all(math.isfinite(value) for value in bounds + camera) or
+            camera[1] <= 0 or camera[2] <= 0 or camera[3] <= 0):
         raise ValueError("Ugyldige bounds- eller camera-værdier")
     output = bytearray(struct.pack(">4sIII8f", b"SPL1", 1, len(obstacles), 0, *(bounds + camera)))
     for coordinates, kind in obstacles:

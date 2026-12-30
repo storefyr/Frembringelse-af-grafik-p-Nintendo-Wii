@@ -14,6 +14,7 @@
 #include <asndlib.h>
 #include <wiiuse/wpad.h>
 
+#include "camera.h"
 #include "data.h"
 #include "fst.h"
 
@@ -139,14 +140,8 @@ static EnemyState enemies[STOPPORT_ENEMY_COUNT];
 static ProjectileState projectiles[STOPPORT_PROJECTILE_COUNT];
 static ParticleState particles[STOPPORT_PARTICLE_COUNT];
 static u32 random_state;
-static u32 simulation_frame;
 static u32 controller_mask;
-static Mtx camera_view;
-static guVector camera_position;
-static guVector camera_target;
-static guVector camera_up = {0.0f, 1.0f, 0.0f};
-static float camera_aspect;
-static float camera_tan_half_fov = 0.577350269f;
+static StopCamera camera;
 static u32 *work_samples;
 static u32 *interval_samples;
 static u32 *input_samples;
@@ -661,7 +656,6 @@ static void initialize_scene(void)
     for (index = 0; index < STOPPORT_PARTICLE_COUNT; index++) {
         respawn_particle(&particles[index]);
     }
-    simulation_frame = 0;
 }
 
 static int start_sound(void)
@@ -808,175 +802,37 @@ static void move_with_collision(float *x, float *z, float desired_x, float desir
     }
 }
 
-static int point_inside_geometry(const guVector *point)
-{
-    u32 index;
-
-    for (index = 0; index < level.obstacle_count; index++) {
-        const StopObstacle *obstacle = &level.obstacles[index];
-
-        if (point->x > obstacle->min_x && point->x < obstacle->max_x &&
-            point->y > obstacle->min_y && point->y < obstacle->max_y &&
-            point->z > obstacle->min_z && point->z < obstacle->max_z) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int ray_obstacle(const guVector *origin, const guVector *direction,
-    const StopObstacle *obstacle, float *enter)
-{
-    float minimum = 0.0f;
-    float maximum = 1.0f;
-    float origins[3] = {origin->x, origin->y, origin->z};
-    float directions[3] = {direction->x, direction->y, direction->z};
-    float minima[3] = {obstacle->min_x, obstacle->min_y, obstacle->min_z};
-    float maxima[3] = {obstacle->max_x, obstacle->max_y, obstacle->max_z};
-    u32 axis;
-
-    for (axis = 0; axis < 3u; axis++) {
-        float first;
-        float second;
-
-        if (fabsf(directions[axis]) < 0.000001f) {
-            if (origins[axis] < minima[axis] || origins[axis] > maxima[axis]) {
-                return 0;
-            }
-            continue;
-        }
-        first = (minima[axis] - origins[axis]) / directions[axis];
-        second = (maxima[axis] - origins[axis]) / directions[axis];
-        if (first > second) {
-            float temporary = first;
-            first = second;
-            second = temporary;
-        }
-        if (first > minimum) {
-            minimum = first;
-        }
-        if (second < maximum) {
-            maximum = second;
-        }
-        if (minimum > maximum) {
-            return 0;
-        }
-    }
-    *enter = minimum;
-    return maximum >= 0.0f && minimum <= 1.0f;
-}
-
-static int ray_geometry_hit(const guVector *origin, const guVector *target,
-    int occlusion_only, float *nearest)
-{
-    guVector direction = {
-        target->x - origin->x,
-        target->y - origin->y,
-        target->z - origin->z
-    };
-    float best = 2.0f;
-    u32 index;
-
-    for (index = 0; index < level.obstacle_count; index++) {
-        const StopObstacle *obstacle = &level.obstacles[index];
-        float enter;
-
-        if (occlusion_only && obstacle->kind == 2u) {
-            continue;
-        }
-        if (ray_obstacle(origin, &direction, obstacle, &enter) && enter < best) {
-            best = enter;
-        }
-    }
-    *nearest = best;
-    return best <= 1.0f;
-}
-
-static int center_in_frustum(float x, float y, float z)
-{
-    float view_x = camera_view[0][0] * x + camera_view[0][1] * y + camera_view[0][2] * z + camera_view[0][3];
-    float view_y = camera_view[1][0] * x + camera_view[1][1] * y + camera_view[1][2] * z + camera_view[1][3];
-    float view_z = camera_view[2][0] * x + camera_view[2][1] * y + camera_view[2][2] * z + camera_view[2][3];
-    float depth = -view_z;
-    float x_limit;
-    float y_limit;
-
-    if (depth <= 0.1f || depth >= 100.0f) {
-        return 0;
-    }
-    y_limit = depth * camera_tan_half_fov;
-    x_limit = y_limit * camera_aspect;
-    return fabsf(view_x) <= x_limit && fabsf(view_y) <= y_limit;
-}
-
 static void update_camera(int measure)
 {
-    guVector desired;
-    guVector candidate = {0.0f, 0.0f, 0.0f};
-    float angle = (float)simulation_frame * level.camera_speed * 0.02f;
-    u32 active = 0;
+    StopCameraVector positions[STOPPORT_PLAYER_COUNT];
     u32 index;
     int all_visible = 1;
     int any_active = 0;
 
-    camera_target.x = 0.0f;
-    camera_target.y = 0.0f;
-    camera_target.z = 0.0f;
     for (index = 0; index < STOPPORT_PLAYER_COUNT; index++) {
-        if (controller_mask & (1u << index)) {
-            camera_target.x += players[index].x;
-            camera_target.y += players[index].y;
-            camera_target.z += players[index].z;
-            active++;
-        }
+        positions[index].x = players[index].x;
+        positions[index].y = players[index].y;
+        positions[index].z = players[index].z;
     }
-    if (active != 0u) {
-        camera_target.x /= (float)active;
-        camera_target.y /= (float)active;
-        camera_target.z /= (float)active;
-    } else {
-        camera_target.x = (level.min_x + level.max_x) * 0.5f;
-        camera_target.y = 1.0f;
-        camera_target.z = (level.min_z + level.max_z) * 0.5f;
-    }
-    desired.x = camera_target.x + sinf(angle) * level.camera_radius;
-    desired.y = camera_target.y + level.camera_height;
-    desired.z = camera_target.z + cosf(angle) * level.camera_distance;
-    for (index = 0; index < 9u; index++) {
-        float factor = 1.0f - (float)index * 0.1f;
-        float nearest;
-
-        candidate.x = camera_target.x + (desired.x - camera_target.x) * factor;
-        candidate.y = camera_target.y + (desired.y - camera_target.y) * factor;
-        candidate.z = camera_target.z + (desired.z - camera_target.z) * factor;
-        if (!point_inside_geometry(&candidate) &&
-            !ray_geometry_hit(&camera_target, &candidate, 0, &nearest)) {
-            break;
-        }
-    }
-    camera_position = candidate;
-    guLookAt(camera_view, &camera_position, &camera_up, &camera_target);
-    GX_LoadPosMtxImm(camera_view, GX_PNMTX0);
+    stop_camera_update(&camera, &level, positions, controller_mask);
+    GX_LoadPosMtxImm(camera.view, GX_PNMTX0);
     GX_SetCurrentMtx(GX_PNMTX0);
     for (index = 0; index < STOPPORT_PLAYER_COUNT; index++) {
-        guVector position;
+        const StopCameraVector *position = &positions[index];
         float nearest;
         int occluded = 0;
-        int visible = 0;
+        int visible;
 
         if (!(controller_mask & (1u << index))) {
             players[index].occluded_streak = 0;
             continue;
         }
         any_active = 1;
-        position.x = players[index].x;
-        position.y = players[index].y;
-        position.z = players[index].z;
-        if (ray_geometry_hit(&camera_position, &position, 1, &nearest) &&
+        if (stop_camera_ray_hit(&level, &camera.position, position, 1, &nearest) &&
             nearest > 0.001f && nearest < 0.999f) {
             occluded = 1;
         }
-        visible = center_in_frustum(position.x, position.y, position.z) && !occluded;
+        visible = stop_camera_center_in_frustum(&camera, position->x, position->y, position->z) && !occluded;
         if (!visible) {
             all_visible = 0;
         }
@@ -998,7 +854,7 @@ static void update_camera(int measure)
         }
     }
     if (measure) {
-        if (point_inside_geometry(&camera_position)) {
+        if (stop_camera_point_inside(&level, &camera.position)) {
             camera_inside_streak++;
             if (camera_inside_streak > camera_max_inside_streak) {
                 camera_max_inside_streak = camera_inside_streak;
@@ -1423,7 +1279,6 @@ static void run_frame(int measure)
     draw_hud();
     VIDEO_WaitVSync();
     last_present_time = gettime();
-    simulation_frame++;
     if (measure) {
         update_s1_load_stats();
     }
@@ -1752,6 +1607,7 @@ static int initialize_gx(void)
     Mtx44 projection;
     GXColor background = {12, 16, 24, 255};
     float yscale;
+    float aspect;
 
     gp_fifo = memalign(32, GX_FIFO_SIZE);
     if (gp_fifo == NULL) {
@@ -1789,8 +1645,9 @@ static int initialize_gx(void)
     GX_SetNumTevStages(1);
     GX_SetTevOrder(GX_TEVSTAGE0, GX_TEXCOORDNULL, GX_TEXMAPNULL, GX_COLOR0A0);
     GX_SetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
-    camera_aspect = (float)rmode->fbWidth / (float)rmode->efbHeight;
-    guPerspective(projection, 60.0f, camera_aspect, 0.1f, 100.0f);
+    aspect = (float)rmode->fbWidth / (float)rmode->efbHeight;
+    stop_camera_init(&camera, aspect);
+    guPerspective(projection, 60.0f, aspect, 0.1f, 100.0f);
     GX_LoadProjectionMtx(projection, GX_PERSPECTIVE);
     GX_CopyDisp(xfb, GX_TRUE);
     GX_DrawDone();
