@@ -29,8 +29,8 @@ Kompilering med `-Wall -Wextra -Werror` er bestået.
 ## Artefaktidentitet
 
 ```text
-d4c8be173fa047a889121106dc8e855c8973c95f3da40395c0b49d09849f69bd  grafik.dol
-2a8d88eb4b2756ad5fcfa09235e3830ce59b7b47ceca8974971be74abc2aed42  grafik [GRFP01].wbfs
+844db2bd25d1c464c5f466c3b6e647736204e17b5fd39ed436d66d9e3e6b6a08  grafik.dol
+1d57204e509489c492646170d402e005f6995c861b0ae76fefd439cd6dcaada4  grafik [GRFP01].wbfs
 ```
 
 WBFSfilen fylder 6 MiB som enkeltfil og skal ikke opdeles ved FAT32.
@@ -44,6 +44,19 @@ De ni devkitPropakker hentes midlertidigt fra `wii.leseratte10.de` via `scripts/
 ## Afvigelser fra konceptbasis
 
 Validatoren `scripts/valider_artefakter.py` er tilpasset på ét punkt i forhold til konceptbasis: Kontrollen af ticketens afledte maskebyte ved `0x24c` og `0x24d` er lempet fra faste værdier til at tillade enhver værdi. Årsagen er, at maskebytene afledes af ticketindholdet herunder title ID, som afviger med DiscID `GRFP01` fra konceptbasisens `KBPP01`. De væsentlige kontroller bevares: Kun byte `0x1f1`, `0x24c` og `0x24d` må ændres, nøgleindekset skal gå fra `151` til `0`, og title key skal være uændret.
+
+## Første destinationsprøve og diagnose
+
+Den første artefakt (DOL SHA256 `d4c8be17...`) blev afprøvet på destinationsmaskinellen via USBLoader GX. Resultatet var lodrette lilla og mørkegrønne striber med en vandret forskydning samt en frosset Wii.
+
+Stribemønsteret er et klassisk tegn på, at GX-renderingen fryser før første billede kopieres korrekt til framebufferen, og at XFB viser uinitialiseret hukommelse. Den stokastiske symbolsyntetisator identificerede fire konkrete fejl ved sammenligning med kendt virkende libogc GX-mønstre:
+
+1. **Vertexformatkonflikt**: `GX_SetVtxAttrFmt(..., GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0)` forventede 4 byte farvedata, men `GX_Color3f32` sendte 3 float-værdier (12 byte). Denne uoverensstemmelse får GX til at fejlfortolke vertexstrømmen og kan hænge GPU'en. Rettet ved at fjerne farvedata helt og bruge `GX_REPLACE` (kun teksturfarve).
+2. **Manglende GX-opsætning**: `GX_SetScissor`, `GX_SetDispCopySrc` og `GX_SetDispCopyDst` manglede. Alle tre er nu tilføjet.
+3. **Teksturformat**: `GX_TF_RGBA8` forventer data i 4×4-fliser (tiled) med ARGB-byteorden, ikke lineær RGBA. En konverteringsfunktion `linear_to_tiled` er implementeret.
+4. **Manglende `console_init` og `WPAD_Init`**: Begge er genindført som i den bekræftede konceptbasis.
+
+Den rettede artefakt (DOL SHA256 `844db2bd...`) er bygget og valideret på GitHub Actions (kørsel `52641985442`) med byteidentitet mellem cloudbygning og lokal sandkassebygning. Destinationsprøven afventer.
 
 ## Gengivelsesmilepæl
 

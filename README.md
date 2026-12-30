@@ -22,8 +22,8 @@ Den afsluttede gengivelsesmilepæl er:
 
 Den fulde bygning er gennemført på GitHub Actions med byteidentiske artefakter mellem GitHub Actions og lokal sandkassebygning. Alle automatiske valideringer er bestået. Artefakterne er versionsstyrede og kan hentes direkte fra depotet.
 
-- DOL SHA256: `d4c8be173fa047a889121106dc8e855c8973c95f3da40395c0b49d09849f69bd`
-- WBFS SHA256: `2a8d88eb4b2756ad5fcfa09235e3830ce59b7b47ceca8974971be74abc2aed42`
+- DOL SHA256: `844db2bd25d1c464c5f466c3b6e647736204e17b5fd39ed436d66d9e3e6b6a08`
+- WBFS SHA256: `1d57204e509489c492646170d402e005f6995c861b0ae76fefd439cd6dcaada4`
 
 Den faktiske gengivelse på destinationsmaskinellen afventer afprøvning af den nonstokastiske instans. Se [VALIDERING.md](VALIDERING.md) for de fulde resultater.
 
