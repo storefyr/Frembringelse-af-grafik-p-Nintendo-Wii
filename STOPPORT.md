@@ -7,15 +7,15 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
-72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
+2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846  stopport.dol
+3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
+Artefaktcommit for DOL og WBFS: `6f9cb087ae22c46a9545f24ddb5bc407c5279911`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Den destinationsbekræftede version viser farverige kasser og partikler efter RGB8-rettelsen. Den seneste kørsel blev afbrudt ved `4920/6000` S1-billeder og `0/9` controllerforløb. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Arbejdstid p95 `1803 US`, p99 `2040 US`, maksimum `2196 US` og `0,00 %` intervaller på mindst 40 ms holder grænserne for den delvise måling. Hukommelse, objektantal, manglende fil og inddatasvar er også bestået. Kameraet er derimod ikke bestået: alle spillere var synlige i `22,68 %` mod kravet 95 %, fuld okklusion nåede `6560 MS` mod 1000 ms, og kameraet var inde i geometri i `3300 MS` mod 100 ms. Controllertildelingen tog `10009 MS` mod 2000 ms. Stopporten er ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den nye portable kameratest gennemfører fem forløb på 6.000 billeder med normal bevægelse og fire ekstreme inputmønstre. Værste resultat er `99,07 %` synlighed, `80 MS` maksimal okklusion og `0 MS` inde i geometri. Den aktuelle artefakt er endnu ikke kørt på den fysiske Wii. Den foregående artefakts kørsel blev afbrudt ved `4920/6000` S1-billeder og `0/9` controllerforløb. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Den målte `22,68 %` synlighed, `6560 MS` okklusion, `3300 MS` inde i geometri og `10009 MS` controllertildeling er årsagen til den nye kameraversion. Stopporten er ikke bestået.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
@@ -29,7 +29,7 @@ Programmet viser sin egen resultatoversigt, men markerer altid den samlede port 
 - En original bane med gulv, vægge, søjler og en lav platform.
 - Tre spillerfigurer, 12 fjender, 32 projektiler og 256 partikler.
 - 16 samtidige, uendelige ASND-stemmer med original, deterministisk sintetiseret lyd.
-- Et fælles kamera med frustumkontrol, strålebaseret okklusionskontrol og kollisionsjustering.
+- Et fælles kamera i fast høj vinkel med gruppetilpasset afstand, frustumkontrol, strålebaseret okklusionskontrol og tvungen afstand over banens geometri.
 - Indlæsning af bootheader og FST direkte fra Wii-partitionen gennem asynkrone `IOS_OpenAsync`- og `IOS_IoctlAsync`-kald med `DVD_LOW_READ`, hvorefter bane, grafik og lyd findes via FST.
 - Ti automatiske indlæsnings- og frigivelsescykler.
 - En kontrolleret søgning efter den manglende sti `stopport/mangler.bin`.
@@ -48,7 +48,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437`.
+2. Kontrollerer, at SHA256 er `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -158,7 +158,8 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 
 `python3 scripts/test_stopport.py` udfører:
 
-- Kompilering af de portable parsere med C99, `-Wall -Wextra -Werror` og `-pedantic`.
+- Kompilering af de portable parsere og kameramodulet med C99, `-Wall -Wextra -Werror` og `-pedantic`.
+- Fem kamerascenarier på 6.000 billeder hver med krav om mindst 95 % synlighed, højst 1.000 ms sammenhængende okklusion og højst 100 ms inde i geometri.
 - Statisk kontrol af at `GX_VA_CLR0` bruger `GX_CLR_RGB` og 24 bit `GX_RGB8`, som svarer til `GX_Color3u8`.
 - Gyldige, manglende og korrupte FST-tilfælde.
 - WIT-lignende FST med delt navn-offset for rod og øverste mappe.
@@ -190,6 +191,7 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 - WIT kan give rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen og skal derfor ikke kræves tomt.
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
 - `GX_VA_CLR0` bruger `GX_CLR_RGB` og `GX_RGB8`. Det svarer til de tre U8-værdier, som `GX_Color3u8` sender. Den tidligere indstilling `GX_RGBA8` forventede fire bytes og forskød vertexstrømmen.
+- Kameraet bruger offset `(0, 40, 12)` fra gruppens centrum. Afstanden multipliceres kun, når gruppens horisontale radius overstiger 8, og kamerapositionen hæves til mindst 1 over hver obstacles top. Den tidligere roterende enkeltstråle med ni afstande og en mulig kolliderende reservekandidat er fjernet. Værtsresultatet er ikke en destinationsbekræftelse.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
 - Testen skriver ikke til NAND og kræver ikke `libfat` eller ISO9660.
 - Den midlertidige pakkekilde `wii.leseratte10.de` er stadig en kendt omgåelse, som skal fjernes, når en officiel forsyningsvej fungerer.

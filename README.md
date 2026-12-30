@@ -25,17 +25,17 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
-72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
+2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846  stopport.dol
+3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
+Artefaktcommit for DOL og WBFS: `6f9cb087ae22c46a9545f24ddb5bc407c5279911`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den destinationsbekræftede RGB8-version viser nu farverige kasser og partikler på Wii og har dermed passeret det tidligere stop ved `GRAFIK START`. Den seneste kørsel blev afbrudt ved `4920/6000` S1-billeder. Alle syv resultatsider er arkiveret. Billedtider, hukommelse, objekter, manglende fil og inddatasvar holder deres grænser for den delvise kørsel. Kameraet fejler med `22,68 %` synlighed, `6560 MS` maksimal okklusion og `3300 MS` inde i geometri. Controllertildelingen tog `10009 MS` mod grænsen 2000 ms, og de ni controllerforløb mangler. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den nye kameramodul består fem deterministiske værtsforløb på 6.000 billeder hver med mindst `99,07 %` synlighed, højst `80 MS` okklusion og `0 MS` inde i geometri. Den er endnu ikke kørt på den fysiske Wii. Den foregående artefakt blev afbrudt ved `4920/6000` S1-billeder og målte `22,68 %` synlighed, `6560 MS` maksimal okklusion, `3300 MS` inde i geometri og `10009 MS` controllertildeling. Alle syv resultatsider fra den foregående kørsel er arkiveret. Stopporten er ikke bestået.
 
-Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 24 bit RGB, men GX var konfigureret til 32 bit `GX_RGBA8`. Farveformatet er nu 24 bit `GX_RGB8`, og en regressionstest kontrollerer kombinationen. De diagnostiske markører og deres påvirkning af indlæsningstiderne er bevaret, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+Den aktuelle version erstatter det roterende kamera og dets kolliderende reservekandidat med et gruppefølgende kamera i fast høj vinkel. Kameraposition, frustum og okklusion ligger i det portable modul `program/source/camera.c`, som testes direkte. RGB8-rettelsen fra den foregående version er bevaret. De diagnostiske markører og deres påvirkning af indlæsningstiderne er også bevaret, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Cover til USB Loader GX
 
@@ -56,6 +56,7 @@ Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 
 | `0235b394...` | Vedvarende `FIL READ stopport/audio.bin` og sidste `DI READ 00084000 22560: 0 MS`; det præcise stopsted var ikke synligt. |
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
 | `5ffd0729...` | S1 blev afbrudt ved `4920/6000`. Delmålinger for billedtid, hukommelse, objekter og inddata holdt grænserne. Kameraet og controllertildelingen overskred deres grænser; alle syv resultatsider er arkiveret. |
+| `2102371e...` | Gruppekameraet er erstattet og består fem portable værtsforløb på 6.000 billeder. Destinationsresultat afventer. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 
