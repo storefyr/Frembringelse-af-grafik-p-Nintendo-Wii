@@ -25,13 +25,15 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3  stopport.dol
-31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038  stopport [GRFP02].wbfs
+1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f  stopport.dol
+843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `e53bc2407a6a13714ff21ada2f4ab8eb09ec6bc7`.
+Artefaktcommit: `673a98802052b16951084b896a470c83cfb7a92f`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående timeoutversion nåede `DI READ 00084000 22560`, som svarer til sidste lydblok, før HOME, en efterfølgende FST-parserfejl og en ny frysning blev observeret. Rækkefølgen er ikke fuldt forklaret. Den aktuelle version registrerer varige filstatusser, parserens fejlsted og asynkron close for at adskille forløbene. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående statusversion blev ved med at vise `FIL READ stopport/audio.bin`, `DI READ 00084000 22560: 0 MS` og `HOME BLOKERET UNDER IOS-KALD`. Dette beviser ikke et hængt disc-kald, fordi billedet kan være forældet efter det sidste læsekald.
+
+Den aktuelle fejllokaliseringsversion præsenterer markører for IOS-submission og callback, afsluttede fillæsninger, lydparsning, `ASND_Init`, hver lydstemme, `ASND_Pause` samt første simulation, kamera, grafik og billedkopi. Den sidst viste markør skal noteres ved et stop. De ekstra billedpræsentationer påvirker indlæsningstiderne, så denne artefakt må ikke bruges til at bestå kontraktens tidsbudgetter. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Destinationshistorik
 
@@ -45,7 +47,8 @@ To på hinanden følgende lokale bygninger gav byteidentiske artefakter med vær
 | `57a1d031...` | Direkte IOS-åbning lykkedes, og controllertallet var korrekt, men low-memory-FST gav `FST PARSING FEJLEDE`. |
 | `cdbbbc6a...` | Wii frøs ved tredje controller under den direkte bootheader-FST-version; præcist IOS-trin blev ikke registreret. |
 | `3c2b46fb...` | Nåede sidste lydblok `00084000 22560`; derefter blev HOME, FST-parserfejl og ny frysning observeret i en ikke fuldt afklaret rækkefølge. |
-| `0235b394...` | Varige filstatusser, parser-fejlsted og asynkron close afventer destinationsresultat. |
+| `0235b394...` | Vedvarende `FIL READ stopport/audio.bin` og sidste `DI READ 00084000 22560: 0 MS`; det præcise stopsted var ikke synligt. |
+| `10466682...` | Trinmarkører for IOS, ASND og første billede afventer destinationsresultat. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

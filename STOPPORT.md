@@ -7,13 +7,15 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3  stopport.dol
-31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038  stopport [GRFP02].wbfs
+1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f  stopport.dol
+843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `e53bc2407a6a13714ff21ada2f4ab8eb09ec6bc7`.
+Artefaktcommit: `673a98802052b16951084b896a470c83cfb7a92f`.
 
 Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
+
+Denne version er kun til fejllokalisering. De ekstra billedpræsentationer påvirker kolde og varme indlæsningstider, så målinger fra denne artefakt må ikke bruges til at bestå kontraktens tidsbudgetter. En efterfølgende ren måleartefakt skal fjerne markørerne, når stopstedet er fundet.
 
 Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi tre kolde starter og den subjektive kameravurdering ikke kan afsluttes af én automatisk kørsel.
 
@@ -42,7 +44,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038`.
+2. Kontrollerer, at SHA256 er `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -56,6 +58,8 @@ Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører 
 4. Start filen som disc gennem USBLoader GX. Programmet åbner `/dev/di` og læser bootheader og FST gennem asynkrone IOS-kald uden low-memory-pegeren. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz. Start ikke som DOL fra Homebrew Channel; den startform har ikke den åbnede discpartition, som læsningen forudsætter.
 
 Under et IOS-kald viser skærmen trin, offset og ventetid. Notér den præcise fejllinje sammen med loaderversion, startmetode og IOS/cIOS-konfiguration. `DI_OPEN FEJLEDE` viser rå IOS-kode og AHB-værdi. `BOOT READ`, `BOOT ID`, `FST META`, `FST READ` og `FST PARSING` identificerer det efterfølgende trin. `FST META` viser rå metadata. `FST PARSING` viser offset, størrelse, parserens kilde-linje efter `L` og rodtype/postantal efter `R`. Den varige statuslinje viser sidste `BOOT OK`, `FST READ OK`, `FST OK` eller `FIL OK <sti>`, så læse- og parserforløb kan skelnes.
+
+Linje 16 viser den aktuelle fejllokaliseringsmarkør. Hvis billedet stopper, skal den nonstokastiske instans notere både linje 15, linje 16 og linje 17 samt undlade at trykke HOME. Mulige markører er `DI SUBMIT`, `DI CALLBACK`, `FIL OK`, `AUDIO PARSE START/OK`, `SCENE INIT START/OK`, `ASND INIT START/OK`, `ASND STEMME <nummer> START`, `ASND PAUSE START/OK`, `SCENE KLAR`, `SIMULATION START`, `KAMERA START`, `GRAFIK START/OK`, `BILLEDKOPI OK` og `FOERSTE BILLEDE OK`. Et nummer efter `ASND STEMME` og før `START` identificerer den præcise stemme. Hvis `DI SUBMIT` vises med løbende millisekunder, er IOS-kaldet indsendt og afventer svar. Hvis `DI CALLBACK` vises, er svaret modtaget.
 
 Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. Så længe `IOS KALD AKTIV` og den løbende ventetid vises, er kaldet stadig udestående; HOME afslutter ikke programmet. Vent på IOS-svar, eller genstart Wii efter registrering. Når `TRYK HOME` vises, er det aktive læsekald afsluttet. HOME starter derefter `DI CLOSE` asynkront med samme timeoutbeskyttelse. Discdata må ikke erstattes med NAND-filer for at omgå en fejl. Den samlede læsevej er ikke destinationsbekræftet, før indlæsningen faktisk er gennemført på Wii.
 

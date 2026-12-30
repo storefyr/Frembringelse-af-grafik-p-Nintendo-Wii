@@ -8,14 +8,14 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3`, og WBFS SHA256 er `31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f`, og WBFS SHA256 er `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
-| Destinationsscript | Fem tests bestået; standarddownload fra den fastlåste commit-URL og USB-kopiering meldt `KLAR` med bekræftet SHA256 |
+| Destinationsscript | Fem tests bestået; standarddownload fra den nye fastlåste commit-URL afventer push og efterfølgende verifikation |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
@@ -54,17 +54,19 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3  stopport.dol
-31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038  stopport [GRFP02].wbfs
+1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f  stopport.dol
+843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `e53bc2407a6a13714ff21ada2f4ab8eb09ec6bc7`.
+Artefaktcommit: `673a98802052b16951084b896a470c83cfb7a92f`.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.000 byte. Begge filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 389.408 byte. Begge filer er under FAT32s filstørrelsesgrænse.
 
 ## Destinationsresultat for stopporten
 
 Der er endnu ikke registreret en kørsel af den aktuelle artefakt på den fysiske Wii. Stopporten er derfor ikke bestået. De foregående artefakter har registrerede fejlobservationer, som er dokumenteret nedenfor. Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md) og udfylde registreringsskabelonen dér samt arkivere alle syv resultatsider efter retest.
+
+Den aktuelle artefakt er kun til fejllokalisering. Den præsenterer `DI SUBMIT` umiddelbart efter IOS-submission og `DI CALLBACK` efter ventetiden, derefter `FIL OK` for hver fil. Efter lydfilen registreres parse, sceneinitialisering, `ASND_Init`, cacheflush, hver stemmes start, `ASND_Pause` og `SCENE KLAR`. Første interaktive billede opdeles i simulation, kamera, grafik og billedkopi. Den sidst viste markør på linje 16 skal noteres sammen med linje 15 og 17. De ekstra præsentationer påvirker indlæsningstiderne, så denne artefakt kan ikke bestå kontraktens tidsbudgetter.
 
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
@@ -94,7 +96,17 @@ Den fjerde artefakt havde DOL SHA256 `cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a
 
 Den femte artefakt havde DOL SHA256 `3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8` og WBFS SHA256 `34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e`. Første og anden controller viste `1/3` og `2/3`. Efter tredje controller viste skærmen kold indlæsning og `DI READ 00084000 22560`. Dette er sidste lydblok, fordi `153632 − 4 × 32768 = 22560`, og offsettet svarer til den femte læseblok. HOME returnerede til Homebrew Channel. Derefter blev `FST PARSING FEJLEDE` registreret, og næste HOME gav ingen reaktion, mens Wii var frosset. Det er ikke dokumenteret, om parserfejlen tilhører samme start eller en efterfølgende start.
 
-Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den aktuelle diagnostiske artefakt viser varige `BOOT`-, `FST`- og `FIL`-statusser, rapporterer parserens kilde-linje og rodmetadata, blokerer HOME under aktive kald og bruger asynkron `DI CLOSE` med samme timeoutbeskyttelse. Formålet er at adskille læse-, parser- og afslutningsforløb uden at lade et sent IOS-svar skrive til en genbrugt buffer. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
+Den sjette artefakt havde DOL SHA256 `0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3` og WBFS SHA256 `31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038`. Efter kold indlæsning viste den vedvarende:
+
+```text
+FIL READ stopport/audio.bin
+DI READ 00084000 22560: 0 MS
+HOME BLOKERET UNDER IOS-KALD
+```
+
+Dette er stadig sidste lydblok. `0 MS` beviser ikke et hængt disc-kald, fordi visningen oprettes før asynkron submission og ventetiden først måles derefter. Da `FIL OK` ikke præsenteres umiddelbart i denne version, kan billedet også være forældet efter et fuldført kald. Det præcise stopsted er derfor ikke lokaliseret.
+
+Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den sjette diagnostiske artefakt viste varige `BOOT`-, `FST`- og `FIL`-statusser, rapporterede parserens kilde-linje og rodmetadata, blokerede HOME under aktive kald og brugte asynkron `DI CLOSE` med samme timeoutbeskyttelse. Den aktuelle syvende artefakt bevarer disse kontroller og tilføjer de præcise trinmarkører beskrevet ovenfor. Formålet er at adskille læse-, parser-, lyd- og førstebilledforløb uden at lade et sent IOS-svar skrive til en genbrugt buffer. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
 
 ## Tekniske fund for stopporten
 
@@ -104,6 +116,7 @@ Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_In
 - To midlertidige byggehypoteser blev afprøvet og forkastet. For artefakt `57a1d031...` er `0x5460 + 0x5df60 = 0x633c0`, så DOL slutter præcist ved FST-start uden overlap. Ekstra generering af `sys/fst.bin` før WIT-komponering ændrede ikke bootmetadata. Disc-layoutet er derfor ikke den påviste årsag til low-memory-parserfejlen.
 - Den fastlåste libogc-kilde commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `GX_Init` bruger `VIDEO_GetPreferredMode(NULL)`. Den tidligere diagnose konfigurerede `TVPal576IntDfScale` direkte. Stopporten gentager derfor pixelformat, feltmode, viewport, scissor og displaykopi eksplicit efter `GX_Init`. Dette er en kildebaseret hypotese til de tidligere billedfejl, ikke en destinationsbekræftet rodårsag.
 - Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene er asynkrone og sekventielle og bruger ikke libdis statiske mutex. Timeout annullerer ikke kalden; bufferen og filreferencen forbliver aktive, indtil callback er modtaget. HOME blokeres under aktive kald, og `DI CLOSE` følger samme regel. Parserens fejlsted og varige filstatusser registreres separat.
+- En dokumentationsnote om `ASND_SetInfiniteVoice` blev efterprøvet mod den fastlåste implementering i libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85`. Implementeringen initialiserer selv stemmens adresser, løkke, lydstyrke og flag og returnerer `SND_OK` for gyldige argumenter. Den kræver ikke et forudgående `ASND_SetVoice`-kald i denne kildeversion. Lyd-API'et er derfor ikke ændret på grundlag af den afvigende dokumentationsnote, og hypotesen er ikke destinationsbekræftet som rodårsag.
 - WITs `files/`-mappe er roden for de reelle filer. `files/stopport/level.bin` svarer derfor til programmets FST-sti `stopport/level.bin`.
 
 ## Byggeomgivelse
