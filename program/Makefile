@@ -14,7 +14,7 @@ INCLUDES :=
 CFLAGS = -g -O2 -Wall -Wextra -Werror $(MACHDEP) $(INCLUDE)
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = -g $(MACHDEP) -Wl,-Map,$(notdir $@).map
-LIBS := -lwiiuse -lbte -ldi -lasnd -logc -lm
+LIBS := -lwiiuse -lbte -lasnd -logc -lm
 LIBDIRS :=
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))

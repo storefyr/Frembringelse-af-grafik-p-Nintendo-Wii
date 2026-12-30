@@ -4,12 +4,13 @@
 #include <stdarg.h>
 #include <malloc.h>
 #include <math.h>
+#include <errno.h>
 #include <gccore.h>
 #include <ogc/cache.h>
 #include <ogc/gx.h>
 #include <ogc/gu.h>
+#include <ogc/ipc.h>
 #include <ogc/lwp_watchdog.h>
-#include <di/di.h>
 #include <asndlib.h>
 #include <wiiuse/wpad.h>
 
@@ -21,6 +22,7 @@ extern void *SYS_AllocArena2MemLo(u32 size, u32 align);
 #define GX_FIFO_SIZE (256u * 1024u)
 #define DIO_CHUNK_SIZE (32u * 1024u)
 #define DIO_BOUNCE_SIZE (DIO_CHUNK_SIZE + 64u)
+#define DI_LOW_READ 0x71
 #define S1_FRAME_COUNT 6000u
 #define INPUT_CAPACITY (S1_FRAME_COUNT * 3u)
 #define LOAD_CYCLE_COUNT 10u
@@ -107,7 +109,10 @@ static void *xfb;
 static GXRModeObj *rmode;
 static void *gp_fifo;
 static void *dio_bounce;
+static int disc_fd = -1;
 static int disc_ready;
+static u32 disc_command[8] __attribute__((aligned(32)));
+static const char disc_path[] __attribute__((aligned(32))) = "/dev/di";
 static int fst_ready;
 static FstView fst_view;
 static u8 *sound_buffer;
@@ -319,21 +324,24 @@ static int ensure_disc(void)
     void *fst_data;
     u32 fst_size;
     u32 invalidate_size;
-    int result;
 
     if (disc_ready && fst_ready) {
         return 1;
     }
     if (!disc_ready) {
-        result = DI_Init();
-        if (result < 0 || di_fd < 0) {
-            set_error("DI_INIT FEJLEDE: %d FD %d - KRAEVER AHBPROT OG USBLOADER GX", result, di_fd);
-            return 0;
+        if (disc_fd < 0) {
+            disc_fd = IOS_Open(disc_path, 2);
+            if (disc_fd < 0) {
+                set_error("DI_OPEN FEJLEDE: %d AHB: %08X", disc_fd, *(volatile u32 *)0xcd800064);
+                return 0;
+            }
         }
-        dio_bounce = memalign(32, DIO_BOUNCE_SIZE);
         if (dio_bounce == NULL) {
-            set_error("ALLOKERING AF DI-BUFFER FEJLEDE");
-            return 0;
+            dio_bounce = memalign(32, DIO_BOUNCE_SIZE);
+            if (dio_bounce == NULL) {
+                set_error("ALLOKERING AF DI-BUFFER FEJLEDE");
+                return 0;
+            }
         }
         disc_ready = 1;
     }
@@ -380,11 +388,17 @@ static int disc_read(u32 offset_shifted, u8 *destination, u32 size)
         if (request > DIO_BOUNCE_SIZE || (aligned >> 2) > 0xffffffffu) {
             return -1;
         }
+        disc_command[0] = DI_LOW_READ << 24;
+        disc_command[1] = request;
+        disc_command[2] = (u32)(aligned >> 2);
         DCInvalidateRange(dio_bounce, request);
-        result = DI_Read(dio_bounce, request, (u32)(aligned >> 2));
+        result = IOS_Ioctl(disc_fd, DI_LOW_READ, disc_command, 0x20, dio_bounce, request);
         DCInvalidateRange(dio_bounce, request);
-        if (result != 0) {
-            return result;
+        if (result == 2) {
+            result = EIO;
+        }
+        if (result != 1) {
+            return -result;
         }
         memcpy(destination + done, (u8 *)dio_bounce + prefix, chunk);
         done += chunk;
@@ -1790,8 +1804,9 @@ int main(void)
     if (asnd_ready) {
         ASND_End();
     }
-    if (disc_ready) {
-        DI_Close();
+    if (disc_fd >= 0) {
+        IOS_Close(disc_fd);
+        disc_fd = -1;
     }
     WPAD_Shutdown();
     VIDEO_SetBlack(TRUE);
