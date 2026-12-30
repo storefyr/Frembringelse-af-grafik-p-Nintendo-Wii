@@ -83,7 +83,9 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Den aktuelle artefakt har en ny portabel controllertidsmåler og separate tider for WPAD og hver kanal, men har endnu intet destinationsresultat. Artefaktcommit `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dets GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin; pin- og dokumentationscommit efterfølger dette afsnit.
+Den aktuelle artefakt har en ny portabel controllertidsmåler og separate tider for WPAD og hver kanal, men har endnu intet destinationsresultat. Artefaktcommit `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dets GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
+
+Raw-scriptet fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Scriptet meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`. Uafhængig SHA256-kontrol bekræftede WBFS `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager er ikke ændret under denne verifikation.
 
 WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.704 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
