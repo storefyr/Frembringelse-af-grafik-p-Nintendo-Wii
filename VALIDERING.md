@@ -15,7 +15,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
-| Destinationsscript | Fem tests bestået; opdateret pin afventer standarddownload efter push |
+| Destinationsscript | Fem tests bestået; standarddownload fra den fastlåste commit-URL og USB-kopiering meldt `KLAR` med bekræftet SHA256 |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
@@ -41,11 +41,11 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Den aktuelle artefakt afventer sin egen samlede CI-kørsel.
+GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Kørsel `52793958705` på commit `7f4ad27756989789783f1e87b96b157f38bca153` bestod værtstests, Docker-bygning og artefaktsammenligning for den aktuelle bootheader-FST-artefakt og dens pin.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
-Destinationscriptets standardkommando blev kørt efter push mod den fastlåste raw-URL for den foregående commit `ec86749af9451230addb1e21d13b4132f2ef1e79`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede den daværende WBFS SHA256 `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`. Den opdaterede pin for commit `99596647654604cc583b82eba707427fffe5f51d` skal kontrolleres efter push. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
+Destinationscriptets opdaterede standardkommando er kørt efter push mod den fastlåste raw-URL for commit `99596647654604cc583b82eba707427fffe5f51d`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede WBFS SHA256 `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
 
 GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen for den daværende scriptversion med `OK` for alle fire filer.
 
