@@ -171,6 +171,12 @@ for data_name in level.bin graphics.bin audio.bin; do
 	cmp "$DATA_DIR/$data_name" "$DATA_CHECK_DIR/$data_name"
 done
 
+COVER_ARTIFACT="$ARTIFACT_DIR/GRFP02.png"
+COVER_CHECK="$BUILD_DIR/GRFP02-kontrol.png"
+python3 "$ROOT_DIR/scripts/pak_stopport_cover.py" "$ROOT_DIR/program/data" "$COVER_ARTIFACT"
+python3 "$ROOT_DIR/scripts/pak_stopport_cover.py" "$ROOT_DIR/program/data" "$COVER_CHECK"
+cmp "$COVER_ARTIFACT" "$COVER_CHECK"
+
 cp -a "$BUILD_DIR/skabelon/composing-template" "$BUILD_DIR/fst"
 cp "$ROOT_DIR/program/stopport.dol" "$BUILD_DIR/fst/sys/main.dol"
 mkdir -p "$BUILD_DIR/fst/files/stopport"
@@ -249,7 +255,7 @@ cp "$ROOT_DIR/program/stopport.dol" "$ARTIFACT_DIR/stopport.dol"
 cp --sparse=always "$BUILD_DIR/stopport.wbfs" "$STOPPORT_ARTIFACT"
 (
 	cd "$ARTIFACT_DIR"
-	checksum_files=(stopport.dol 'stopport [GRFP02].wbfs')
+	checksum_files=(stopport.dol 'stopport [GRFP02].wbfs' GRFP02.png)
 	for legacy_name in grafik.dol 'grafik [GRFP01].wbfs'; do
 		if [[ -f "$legacy_name" ]]; then
 			checksum_files+=("$legacy_name")
@@ -278,4 +284,5 @@ fi
 
 printf 'DOL: %s\n' "$ARTIFACT_DIR/stopport.dol"
 printf 'WBFS: %s\n' "$STOPPORT_ARTIFACT"
+printf 'Cover: %s\n' "$COVER_ARTIFACT"
 cat "$ARTIFACT_DIR/SHA256SUMS"

@@ -66,9 +66,11 @@ def main():
         )
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
+        run([sys.executable, str(ROOT / "tests" / "test_cover.py")])
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print(result.stdout.strip())
         print("Stopporttests: GX farveformat er 24 bit RGB")
+        print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationscripttests: 5 til fælde OK")
 
