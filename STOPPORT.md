@@ -4,20 +4,22 @@
 
 Dette program er den minimale, belastede test for strategiens trin 2. Det afprøver kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A må åbnes.
 
+**Aktiv arbejdspause:** Den nonstokastiske instans skal ikke udføre nye Wii-kørsler, controllercykler eller coverkontroller på det uændrede startlag. Vejledningen nedenfor er kun reference til en senere artefakt med en konkret ændring i start- eller inddatalaget. Der må ikke indsamles flere destinationsdata blot for at gentage den kendte fejl.
+
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be  stopport.dol
-e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b  stopport [GRFP02].wbfs
+00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5  stopport.dol
+43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
+Artefaktcommit for DOL og WBFS: `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den registrerer controllertildelingen efter VIDEO og WPAD, men før GX-initialiseringen. En komplet Wii-kørsel gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt. Controllertildelingen tog derimod `14649 MS` mod grænsen `2000 MS`; VIDEO, WPAD og GX tog separat kun `29 MS`, `2 MS` og `1 MS`. Stopporten er derfor ikke bestået.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. To fulde bygninger gav byteidentiske filer. Den nye controllermåling bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Artefakten afventer destinationsresultat.
 
-De ni afbrydelses- og genforbindelsestider fra den komplette kørsel er ikke gyldige målinger af kontraktens fysiske hændelser. Den nuværende metode starter tidtagningen ved et separat A-tryk før batterihåndteringen og inkluderer dermed operatørens reaktionstid. Resultaterne skal ikke bruges til at erklære systemets 500 ms- og 2.000 ms-grænser overskredet. Målemetoden skal ændres før næste kontraktvurdering. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Kun én kold start og ingen subjektiv kameravurdering er registreret for den aktuelle artefakt.
+Den foregående artefakt gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt, men controllertildelingen tog `14649 MS` mod grænsen `2000 MS`. Dens afbrydelses- og genforbindelsestider inkluderede operatørens separate A-tryk og er derfor ikke gyldige fysiske responstmålinger. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået; tre kolde starter, en gyldig controllermåling og den subjektive kameravurdering mangler.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
@@ -50,13 +52,15 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`.
+2. Kontrollerer, at SHA256 er `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
 En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives ikke. Ved offlinebrug kan en allerede hentet fil angives med `--kilde "/sti/til/stopport [GRFP02].wbfs"`. Ved en bevidst opdatering fra en ældre eller afvigende WBFS tilføjes `--opdater`. Scriptet flytter da den eksisterende fil til en unik `kontrol-backup-`-mappe på USB-lageret, før den nye fil installeres. Uden dette udtrykkelige flag afvises opdateringen som hidtil.
 
-Coveret kan installeres i samme kommando med `--cover-mappe "/sti/til/loaderens/2D"`. Mappen skal findes på forhånd og skal være den mappe, som USB Loader GX faktisk bruger til 2D-cover. Standardplaceringen er typisk `apps/usbloader_gx/images/2D`, men loaderens egne stier kan pege på et SD-kort eller en anden mappe. Scriptet opretter eller gætter ikke denne mappe. Det henter `GRFP02.png` fra covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`, kontrollerer SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` og afviser overskrivning af en afvigende fil. Ved offlinebrug angives coveret med `--cover-kilde "/sti/til/GRFP02.png"`. Genstart USB Loader GX, hvis et mellemlagret cover ikke opdateres med det samme.
+Coveret kan installeres i samme kommando med `--cover-mappe "/sti/til/loaderens/2D"`. Mappen skal findes på forhånd og skal være den mappe, som USB Loader GX faktisk bruger til 2D-cover. Den fysiske loader viser `usb1:/apps/usbloader_gx/images/2D/` som 2D-sti og `usb1:/apps/usbloader_gx/images/` som 3D-sti. Scriptet opretter eller gætter ikke mappen. Det henter `GRFP02.png` fra covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`, kontrollerer SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` og afviser overskrivning af en afvigende fil. Ved offlinebrug angives coveret med `--cover-kilde "/sti/til/GRFP02.png"`.
+
+Coveret er destinationsbekræftet synligt i liste- og carouselvisning med DiscID `GRFP02`. Gittervisningen `_DSF7413.JPG` viste stadig `nocoverFlat.png`. Loaderens kilde viser, at gitteret bruger asynkron billedindlæsning med pladsholderen som startbillede. Coverdiagnostikken er parkeret sammen med de øvrige destinationsaktiviteter. Ved en senere genoptagelse kan gitteret kontrolleres efter 10 sekunders ventetid, én frem/tilbage-bladring og yderligere 10 sekunders ventetid. Coverfilen skal ikke ændres uden et nyt teknisk fund.
 
 Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions. Når scriptet melder `KLAR`, skal kun disse fysiske trin udføres:
 
@@ -75,9 +79,13 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ### 1. Controllertildeling og kold indlæsning
 
-Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms. MS-tælleren fortsætter derfor, mens der ventes på controllere. Alle tre controllere skal være tændt og forbundet før programstart. GX initialiseres først efter registreringen, så grafikklargøring ikke forsinker tildelingen.
+Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms. MS-tælleren fortsætter derfor, mens der ventes på controllere. GX initialiseres først efter registreringen, så grafikklargøring ikke forsinker tildelingen.
 
-Skærmen viser både faktisk antal og bitmaske. Maske `1` betyder kun kanal 1, maske `3` betyder kanal 1 og 2, og maske `7` betyder alle tre kanaler. `3/3` som maske er altså ikke tre controllere. PLUS behandles først, når alle tre kanaler er klar og programmet har nået klarskærmen.
+USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Tænd og forbind alle tre før START, og tryk derefter A på hver controller straks efter START. Den nonstokastiske instans har observeret, at A vækker controlleren med øjeblikkelig forbindelse. Skærmen viser separat WPAD-klar-tid og første klare tid for kanal 1, 2 og 3. Hvis masken ikke er `7` efter 2.000 ms, er tildelingen ikke bestået; tryk A på de manglende controllere for at fortsætte den diagnostiske kørsel.
+
+Ved den indledende tildeling inkluderer målingen den nødvendige A-vækning, fordi kontraktens starttidspunkt er programstart. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetiden før A ikke inkluderes der.
+
+Maske `1` betyder kun kanal 1, maske `3` betyder kanal 1 og 2, og maske `7` betyder alle tre kanaler. `3/3` som maske er altså ikke tre controllere. PLUS behandles først, når alle tre kanaler er klar og programmet har nået klarskærmen.
 
 Den første indlæsning omfatter DI, FST, bane, grafik, lyd, ASND og det første præsenterede interaktive billede. Den målte tid vises på klar-skærmen. Grænsen er 10.000 ms for hver kold start.
 
@@ -108,14 +116,13 @@ Tryk ikke HOME under S1. HOME afbryder og åbner resultatoversigten, og en afbru
 
 Der gennemføres tre afbrydelses- og genforbindelsesforløb pr. kanal, i alt ni. Følg den aktuelle skærmtekst præcist:
 
-1. Ved afbrydelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter tage batterierne ud af den controller, som skal afbrydes.
-2. Programmet venter på, at WPAD melder `WPAD_ERR_NO_CONTROLLER`.
-3. Ved genforbindelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter sætte batterierne i den afbrudte controller igen og vække den med en knap undtagen POWER.
-4. Programmet venter på `WPAD_ERR_NONE` og går videre til næste forløb.
+1. Ved afbrydelsesprompten skal den nonstokastiske instans tage batterierne ud af den angivne controller. Der skal ikke trykkes A på en anden controller.
+2. Programmet har løbende registreret sidste prøve med `WPAD_ERR_NONE`. Når `WPAD_ERR_NO_CONTROLLER` registreres, måles tiden fra denne sidste klare prøve. Metoden er konservativ, fordi højst ét prøveinterval ligger før den fysiske udtagning, og den inkluderer ikke en separat operatørmarkering.
+3. Ved genforbindelsesprompten skal batterierne sættes i igen, og controlleren skal vækkes med en knap undtagen POWER. Der skal ikke trykkes A på en anden controller.
+4. Første `WPAD_ERR_NOT_READY` markerer radiomæssig forbindelse under håndtrykket. Tiden måles derfra til `WPAD_ERR_NONE`, hvor kanalens spillertildeling er klar. Ventetid før radioforbindelsen og operatørens reaktionstid er ikke inkluderet.
+5. Hvis overgangen går direkte fra `WPAD_ERR_NO_CONTROLLER` til `WPAD_ERR_NONE` uden en observeret `WPAD_ERR_NOT_READY`, kan håndtrykstiden ikke måles. Forløbet markeres `UGYLDIG MAALING` og kan ikke bestå; årsagen skal diagnosticeres før en ny komplet kørsel.
 
-På den bekræftede destinationsopsætning slukker POWER på fjernbetjeningen Wii-konsollen under stopporttesten. POWER og SYNC må derfor ikke bruges til afbrydelse eller genforbindelse under målingen. Hvis alle fire dioder fortsat blinker efter genindsættelse, afbrydes testen, og årsagen fejlfindes før en ny komplett kørsel.
-
-Markeringen ligger før den fysiske handling. Derfor inkluderer den målte tid både operatørens reaktionstid og systemets detekteringstid. Metoden opfylder ikke kontraktens krav om måling fra den fysiske afbrydelse eller genforbindelse. De viste tider fra den aktuelle artefakt er kun diagnostiske og må ikke bruges til endelig bestået/ikke-bestået-vurdering af disse to responstider. Næste artefakt skal adskille operatørhandlingen fra systemdetekteringen.
+På den bekræftede destinationsopsætning slukker POWER på fjernbetjeningen Wii-konsollen under stopporttesten. POWER og SYNC må derfor ikke bruges til afbrydelse eller genforbindelse under målingen. Hvis alle fire dioder fortsat blinker efter genindsættelse, afbrydes testen, og årsagen fejlfindes før en ny komplet kørsel.
 
 Tildelingen er kanalbaseret. Det offentlige WPAD-API beviser ikke, at en bestemt fysisk controller genvinder sin tidligere kanal. Denne begrænsning skal medtages i destinationsvurderingen.
 
@@ -151,7 +158,8 @@ De øvrige målinger fra den første fulde kørsel og de tre kolde tider skal ar
 | Indlæsning | Fra før FSTfilindlæsning til første præsenterede interaktive billede. Maksimum for varm indlæsning og frigivelse bruger de første tre af ti cykler. |
 | Frigivelse | Fra stop af lydstemmer til frigivelse af lydbufferen og scenebufferne er afsluttet. |
 | Inddatasvar | Fra WPAD har registreret et retningsknaptryk til simulationen har anvendt det. Den fysiske overførsel før WPAD-registreringen er ikke inkluderet. |
-| Controllere | Operatørmarkering før fysisk handling. Kanalbaseret tildeling uden bevis for fysisk controlleridentitet. |
+| Controllerafbrydelse | Fra sidste `WPAD_ERR_NONE`-prøve før `WPAD_ERR_NO_CONTROLLER`. Konservativ øvre grænse med højst ét prøveinterval før den fysiske handling og uden separat operatørmarkering. |
+| Controllergenforbindelse | Fra første `WPAD_ERR_NOT_READY` efter afbrydelsen til `WPAD_ERR_NONE`. Direkte overgang uden `WPAD_ERR_NOT_READY` er ugyldig. Kanalbaseret tildeling uden bevis for fysisk controlleridentitet. |
 | Kamera | Alle aktive spilleres centre skal være i frustum og uden AABB-stråleokklusion. Lave platforme er undtaget fra okklusion, men medtaget i kameraets inside-kontrol. |
 | Okklusionstid | Antal sammenhængende billeder multipliceret med 20 ms ved PAL 50 Hz. |
 | Lyd | Antal ASND-stemmer med status `SND_WORKING` eller `SND_WAITING`. |
@@ -164,7 +172,8 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 
 - Kompilering af de portable parsere og kameramodulet med C99, `-Wall -Wextra -Werror` og `-pedantic`.
 - Fem kamerascenarier på 6.000 billeder hver med krav om mindst 95 % synlighed, højst 1.000 ms sammenhængende okklusion og højst 100 ms inde i geometri.
-- Statisk kontrol af at `GX_VA_CLR0` bruger `GX_CLR_RGB` og 24 bit `GX_RGB8`, som svarer til `GX_Color3u8`.
+- Syv controllertimingtilfælde for konservativ afbrydelsestid, radiomæssig genforbindelse, operatørforsinkelse, mislykkede forsøg, direkte klar-overgang, prøvefejl og nulstilling mellem cykler.
+- Statisk kontrol af at `GX_VA_CLR0` bruger `GX_CLR_RGB` og 24 bit `GX_RGB8`, som svarer til `GX_Color3u8`, og at controllermålingen ikke bruger den gamle operatørmarkering.
 - Gyldige, manglende og korrupte FST-tilfælde.
 - WIT-lignende FST med delt navn-offset for rod og øverste mappe.
 - Validering af de faktisk genererede bane-, grafik- og lyddata.
@@ -196,7 +205,9 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
 - `GX_VA_CLR0` bruger `GX_CLR_RGB` og `GX_RGB8`. Det svarer til de tre U8-værdier, som `GX_Color3u8` sender. Den tidligere indstilling `GX_RGBA8` forventede fire bytes og forskød vertexstrømmen.
 - Kameraet bruger offset `(0, 40, 12)` fra gruppens centrum. Afstanden multipliceres kun, når gruppens horisontale radius overstiger 8, og kamerapositionen hæves til mindst 1 over hver obstacles top. Den tidligere roterende enkeltstråle med ni afstande og en mulig kolliderende reservekandidat er fjernet. Værtsresultatet er ikke en destinationsbekræftelse.
-- Controllertildelingen måles fra `boot_start` til kanalmaske `7`. VIDEO- og WPAD-initialisering er inkluderet, mens GX og sampleallokering først udføres efter registreringen. Resultatside 5 viser de tre init-tider separat. HOME er blokeret, indtil GX er klar.
+- Controllertildelingen måles fra `boot_start` til kanalmaske `7`. VIDEO- og WPAD-initialisering er inkluderet, mens GX og sampleallokering først udføres efter registreringen. Resultatside 5 viser init-tider, WPAD-klar-tid og første klare tid for hver kanal. HOME er blokeret, indtil GX er klar.
+- USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` før springet til spillets indgangspunkt. Det er kildebekræftet, at loaderen afbryder WPAD under startoverdragelsen. Den nonstokastiske instans har destinationsbekræftet, at A vækker controlleren med øjeblikkelig forbindelse; den samlede tid fra programstart til tre klare kanaler skal måles med straks efterfølgende A-tryk.
+- Libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` returnerer `WPAD_ERR_NOT_READY`, når radioforbindelsen er etableret, men håndtrykket ikke er færdigt, og `WPAD_ERR_NONE`, når `WPAD_Probe` er klar. Det portable modul `controller_timing.c` bruger disse tilstande og er værtstestet; destinationsvirkningen er endnu ikke bekræftet.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
 - Testen skriver ikke til NAND og kræver ikke `libfat` eller ISO9660.
 - Den midlertidige pakkekilde `wii.leseratte10.de` er stadig en kendt omgåelse, som skal fjernes, når en officiel forsyningsvej fungerer.

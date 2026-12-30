@@ -25,21 +25,21 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be  stopport.dol
-e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b  stopport [GRFP02].wbfs
+00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5  stopport.dol
+43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
+Artefaktcommit for DOL og WBFS: `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den nyeste artefakt registrerer controllertildelingen før GX-initialiseringen og viser separate VIDEO-, WPAD- og GX-tider. Det første Wii-forsøg blev afbrudt ved `7/9`, da POWER på fjernbetjeningen slukkede konsollen. Et gyldigt komplet resultat afventer. Den foregående kameraartefakt blev afbrudt ved `1873/6000` og målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri, men `3769 MS` controllertildeling. Alle syv resultatsider er arkiveret. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den aktuelle artefakt måler controllerresponser gennem WPADs radiotilstande uden den gamle operatørmarkering og viser separate tider for WPAD og hver kanal. Den afventer destinationsresultat. Den foregående artefakt gennemførte `6000/6000` S1-billeder og `9/9` controllerforløb med beståede billed-, hukommelses-, objekt- og objektive kameramålinger, men controllertildelingen tog `14649 MS`. Dens responstider inkluderede ventetid før A og er ikke gyldige fysiske responstmålinger. Den nonstokastiske instans har oplyst, at A vækker controlleren øjeblikkeligt. Stopporten er ikke bestået.
 
 Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. RGB8-rettelsen og de diagnostiske markører er bevaret. Markørerne påvirker indlæsningstiderne, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Cover til USB Loader GX
 
-`artefakter/GRFP02.png` er et originalt 160×224 RGB-cover fremstillet deterministisk fra banens egne data med `scripts/pak_stopport_cover.py`. Det ligger uden for WBFS-filen og installeres i loaderens eksisterende 2D-covermappe med `--cover-mappe`. Filen er bekræftet på USB-lageret med korrekt SHA256, men `_DSF7389.JPG` viser stadig loaderens pladsholderikon. Den faktiske `covers2d_path` og DiscID skal derfor kontrolleres. Destinationsscriptet gætter ikke mappen og overskriver ikke et afvigende cover.
+`artefakter/GRFP02.png` er et originalt 160×224 RGB-cover fremstillet deterministisk fra banens egne data med `scripts/pak_stopport_cover.py`. Det ligger uden for WBFS-filen og installeres i loaderens eksisterende 2D-covermappe med `--cover-mappe`. Loaderens aktive sti er bekræftet som `usb1:/apps/usbloader_gx/images/2D/`, og DiscID er `GRFP02`. Coveret vises korrekt i liste- og carouselvisning (`_DSF7410.JPG` og `_DSF7411.JPG`), mens gittervisningen `_DSF7413.JPG` stadig viser pladsholderen. Gitteret bruger asynkron indlæsning. Coverdiagnostikken er parkeret; en senere kontrol må ikke ændre PNG-filen uden et nyt teknisk fund. Destinationsscriptet gætter ikke mappen og overskriver ikke et afvigende cover.
 
 ## Destinationshistorik
 
@@ -57,7 +57,8 @@ Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
 | `5ffd0729...` | S1 blev afbrudt ved `4920/6000`. Delmålinger for billedtid, hukommelse, objekter og inddata holdt grænserne. Kameraet og controllertildelingen overskred deres grænser; alle syv resultatsider er arkiveret. |
 | `2102371e...` | Delvis Wii-kørsel afbrudt ved `1873/6000`. Kameraet målte `100,00 %` synlighed og `0 MS` okklusion/geometri; controllertildelingen var `3769 MS`. |
-| `fb10a21b...` | Controllertildeling flyttet før GX-initialisering med separate init-tider. Første Wii-forsøg afbrudt ved `7/9`, da POWER slukkede konsollen. |
+| `fb10a21b...` | Komplet kørsel med `6000/6000` billeder og `9/9` controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter bestået; tildeling `14649 MS` ikke bestået. Responstiderne inkluderede operatørventetid og er metodeugyldige. |
+| `00e546c9...` | Ny radiotilstandsbaseret controllermåling og separate WPAD-/kanaltider. Bygning, værtstests, sanitizere og to byteidentiske bygninger bestået; destinationsresultat afventer. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 
@@ -65,7 +66,7 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Den aktuelle artefakt skal nu køres på den fysiske Wii efter [STOPPORT.md](STOPPORT.md). Først når alle objektive målinger, tre kolde starter og den subjektive kameravurdering er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
+Destinationsarbejdet er parkeret, indtil start- eller inddatalaget er ændret konkret. Den nuværende artefakt er et checkpoint og ikke en opfordring til nye manuelle kørsler. Først når alle objektive målinger, tre kolde starter og den subjektive kameravurdering senere er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
 
 En overskridelse skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring.
 

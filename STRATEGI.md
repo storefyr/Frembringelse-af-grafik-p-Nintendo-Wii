@@ -33,6 +33,13 @@ Den minimale, belastede test er implementeret og skal nu gennemføres på den fy
 
 Hvis tre controllere eller det fælles kamera ikke fungerer tilfredsstillende, skal inddatalaget, valget af libogc, kameraet eller spildesignet ændres, før der bygges videre. En ændring af libogc eller værktøjskæden kræver ny test af hele kæden.
 
+### Startlagsspærring og arbejdsro
+
+- USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` før `Disc_JumpToEntrypoint`. Den efterfølgende controllertildeling på `14649 MS` overskred grænsen på `2000 MS`. De målte init-tider på `29 MS` for VIDEO, `2 MS` for WPAD og `1 MS` for GX viser, at GX ikke er årsagen til den lange ventetid.
+- Den nonstokastiske instans har observeret øjeblikkelig forbindelse efter A. De gamle afbrydelses- og genforbindelsestider inkluderede ventetiden før A og kan ikke bruges til at vurdere kontraktens responstider.
+- Der skal ikke indsamles flere data på den uændrede startkæde. Næste implementering skal ændre selve startoverdragelsen eller inddatalaget. Flytning af `boot_start`, udeladelse af nødvendig vækningstid, syntetisk spillertildeling eller en stille budgetændring er ikke tilladte løsninger.
+- Coverdiagnostikken er også parkeret. DiscID, coverstier og visning i liste og carousel er dokumenteret; kun gittervisningens asynkrone indlæsning er uafklaret.
+
 ## 3. Byg prototype A som et komplet udsnit for én spiller
 
 Én kompakt bane skal indeholde indlæsning, bevægelse, kamera, kollision, kamp eller interaktion med en reaktiv modstander eller mekanisme, animation, lyd, brugerflade, gennemførelse eller fejl, kontrolpunkt samt frigivelse og genindlæsning.
@@ -70,8 +77,8 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 ## Nuværende placering
 
 - Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
-- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` og WBFS SHA256 `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`.
-- Den lokale bygning og de automatiske kontroller er bestået. RGB8-rettelsen er destinationsbekræftet med farverige kasser og partikler efter det tidligere stop ved `GRAFIK START`. Den foregående kørsel målte reelle kamera- og controllertildelingsfejl. Den foregående version målte `100,00 %` synlighed uden okklusion eller geometrikollision i en delvis Wii-kørsel. Den aktuelle version registrerer controllertildelingen før GX-initialiseringen og afventer Wii-kørsel. Det komplette forløb mangler fortsat. De diagnostiske billedpræsentationer udelukker fortsat artefakten fra at bestå tidsbudgetterne. Et separat 160×224-cover til USB Loader GX er fremstillet fra banedata uden at ændre WBFS-filen. En bygning eller fungerende grafik alene lukker ikke porten.
-- Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md), arkivere alle resultatsider, gennemføre tre kolde starter og vurdere kameraets spilbarhed.
+- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5` og WBFS SHA256 `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753`.
+- Den lokale bygning, værtstests, sanitizere og de automatiske kontroller er bestået. RGB8-rettelsen er destinationsbekræftet med farverige kasser og partikler efter det tidligere stop ved `GRAFIK START`. Den foregående artefakt gennemførte `6000/6000` billeder og `9/9` controllerforløb med beståede objektive kamera- og øvrige numeriske målinger, men controllertildelingen på `14649 MS` overskred grænsen. Dens responstider inkluderede ventetid før A og er metodeugyldige. Den aktuelle version måler radiotilstande uden operatørmarkering og afventer Wii-kørsel. De diagnostiske billedpræsentationer udelukker fortsat artefakten fra at bestå tidsbudgetterne. Coveret er bekræftet i liste og carousel; gittervisningens asynkrone indlæsning skal efterprøves. En bygning eller fungerende grafik alene lukker ikke porten.
+- Destinationsarbejdet er parkeret. Den nonstokastiske instans skal ikke gennemføre nye kørsler, controllercykler eller coverkontroller på det uændrede startlag. [STOPPORT.md](STOPPORT.md) bevares som reference til en senere artefakt med en konkret start- eller inddataændring.
 - En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.

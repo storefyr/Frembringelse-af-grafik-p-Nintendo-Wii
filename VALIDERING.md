@@ -1,5 +1,7 @@
 # Validering
 
+**Aktiv arbejdspause:** Der skal ikke indsamles flere destinationsdata på det uændrede startlag. Den nonstokastiske instans skal ikke udføre nye Wii-kørsler, controllercykler eller coverkontroller. En ny måling kræver først en konkret ændring i start- eller inddatalaget.
+
 ## Aktuelt automatisk resultat for stopporten
 
 Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sandkasse med:
@@ -8,7 +10,7 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be`, WBFS SHA256 er `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5`, WBFS SHA256 er `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
@@ -18,6 +20,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Kameratests | Fem forløb på 6.000 billeder; mindst `99,07 %` synlige, højst `80 MS` okklusion og `0 MS` inde i geometri |
 | GX-formatkontrol | `GX_CLR_RGB` og 24 bit `GX_RGB8` kontrolleret mod `GX_Color3u8` |
 | Controllerrækkefølge | Tildeling registreres før GX-initialisering, og HOME er blokeret indtil GX er klar |
+| Controllertiming | Syv portable tilfælde bestået for radiotilstande, operatørforsinkelse, mislykkede forsøg, ugyldige overgange, prøvefejl og nulstilling; den gamle A-markering er fjernet |
 | Covergenerering | To byteidentiske 160×224 RGB PNG-filer på 2.753 byte; signatur, CRC, dimensioner og rå data kontrolleret |
 | Destinationsscript | Ni tests bestået; WBFS og cover kopieres med bekræftet SHA256, og `--opdater` bevarer den foregående WBFS i en unik backupmappe |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
@@ -72,19 +75,21 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be  stopport.dol
-e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b  stopport [GRFP02].wbfs
+00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5  stopport.dol
+43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
+Artefaktcommit for DOL og WBFS: `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.776 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+Den aktuelle artefakt har en ny portabel controllertidsmåler og separate tider for WPAD og hver kanal, men har endnu intet destinationsresultat. Artefaktcommit `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dets GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin; pin- og dokumentationscommit efterfølger dette afsnit.
+
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.704 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
 ## Seneste komplette destinationskørsel
 
-Den aktuelle artefakt med DOL SHA256 `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` og WBFS SHA256 `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` gennemførte 6.000 S1-billeder, ti indlæsningscykler og alle ni guidede controllerforløb. Alle syv resultatsider er modtaget som `_DSF7398.JPG`–`_DSF7401.JPG` og `_DSF7403.JPG`–`_DSF7405.JPG`:
+Den foregående artefakt med DOL SHA256 `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` og WBFS SHA256 `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` gennemførte 6.000 S1-billeder, ti indlæsningscykler og alle ni guidede controllerforløb. Alle syv resultatsider er modtaget som `_DSF7398.JPG`–`_DSF7401.JPG` og `_DSF7403.JPG`–`_DSF7405.JPG`:
 
 | Side og billede | Registrerede råværdier | Vurdering |
 | --- | --- | --- |
@@ -110,11 +115,11 @@ Controllerresultaterne på side 5 er:
 | C2 #3 | `4480 MS` | `1940 MS` |
 | C3 #3 | `4840 MS` | `3420 MS` |
 
-Tidsmarkeringen ligger før batteriudtagningen eller genindsættelsen. Tallene inkluderer derfor operatørens reaktionstid og måler ikke intervallet fra den fysiske afbrydelse eller genforbindelse, som kontrakten kræver. Programmets samlede `CONTROLLERE: FEJL` er en konservativ klassifikation, men disse ni tidspar beviser ikke i sig selv overskridelse af systemets 500 ms- og 2.000 ms-grænser. En ny målemetode skal adskille operatørhandling fra systemdetektering, før en ny kontraktvurdering kan foretages.
+Tidsmarkeringen ligger før batteriudtagningen eller genindsættelsen. Tallene inkluderer derfor operatørens reaktionstid og måler ikke intervallet fra den fysiske afbrydelse eller genforbindelse, som kontrakten kræver. Den nonstokastiske instans har efterfølgende oplyst, at controllere forbinder øjeblikkeligt, når A trykkes. De lange genforbindelsestider kan derfor primært beskrive ventetiden frem til A og ikke selve radioforbindelsen. Programmets samlede `CONTROLLERE: FEJL` er en konservativ klassifikation, men disse ni tidspar beviser ikke i sig selv overskridelse af systemets 500 ms- og 2.000 ms-grænser. Den nye artefakt adskiller operatørhandling fra systemdetektering gennem radiotilstande; en ny kontraktvurdering afventer destinationsmåling.
 
-Tildelingen på `14649 MS` er derimod målt fra programstart til kanalmaske `7` og overskrider kontraktens 2.000 ms. De separate initialiseringstider på `29 MS` for VIDEO, `2 MS` for WPAD og `1 MS` for GX viser, at den lange tid ikke skyldes GX-initialisering. Om USB Loader GX afbryder controllere under startoverdragelsen, og hvorfor kanalerne først blev klare sent, er endnu ikke destinationsbekræftet.
+Tildelingen på `14649 MS` er derimod målt fra programstart til kanalmaske `7` og overskrider kontraktens 2.000 ms. De separate initialiseringstider på `29 MS` for VIDEO, `2 MS` for WPAD og `1 MS` for GX viser, at den lange tid ikke skyldes GX-initialisering. USB Loader GX' `WPAD_Shutdown()` under startoverdragelsen er efterfølgende kildebekræftet. Den nonstokastiske instans har destinationsbekræftet, at A vækker controlleren med øjeblikkelig forbindelse. Den nye artefakt må ikke startes på det uændrede startlag. En senere validering efter en konkret start- eller inddataændring skal bruge A-tryk på alle tre controllere straks efter START, så den samlede tildeling fra programstart kan vurderes mod 2.000 ms.
 
-Kørslen opfylder nu det numeriske krav om 6.000 S1-billeder og gennemfører ni guidede forløb. Den er stadig ikke en bestået stopport: controllertildelingen overskred grænsen, controllerresponsmetoden skal rettes, kun én kold start er registreret, den subjektive kameravurdering mangler, og en ren måleartefakt uden diagnostiske markører skal levere de endelige indlæsningstider. De syv billeder viser stopportens resultatsider, ikke USB Loader GX' menuer; loaderens aktive DiscID og coverstier er derfor fortsat uafklarede.
+Kørslen opfylder nu det numeriske krav om 6.000 S1-billeder og gennemfører ni guidede forløb. Den er stadig ikke en bestået stopport: controllertildelingen overskred grænsen, den nye controllerresponsmetode skal destinationsvalideres, kun én kold start er registreret for den foregående artefakt, den subjektive kameravurdering mangler, og en ren måleartefakt uden diagnostiske markører skal levere de endelige indlæsningstider. De syv billeder viser stopportens resultatsider, ikke USB Loader GX' menuer. Fem efterfølgende loaderbilleder `_DSF7407.JPG`–`_DSF7411.JPG` og `_DSF7413.JPG` dokumenterer derimod DiscID `GRFP02`, 2D-stien `usb1:/apps/usbloader_gx/images/2D/`, 3D-stien `usb1:/apps/usbloader_gx/images/`, korrekt cover i liste og carousel samt vedvarende pladsholder i gittervisningen.
 
 ## Destinationsresultat for stopporten
 
@@ -150,6 +155,8 @@ Den aktuelle artefakt er kun til fejllokalisering. Den præsenterer `DI SUBMIT` 
 
 Coveret `GRFP02.png` er et separat 160×224 RGB-billede fremstillet fra de samme bane-, grafik- og startobjektdata. Det indeholder ikke fotografiets resultattekst og ændrer hverken WBFS-filen eller måleforløbet. Destinationsscriptet bekræftede filen `/run/media/cric/WII/apps/usbloader_gx/images/2D/GRFP02.png` med SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Loaderbilledet `_DSF7389.JPG` viser alligevel et pladsholderikon for `stopport`, ikke coveret. Den aktive `covers2d_path`, loaderens viste DiscID og en eventuel mellemlagring er derfor stadig uafklarede. Filens eksistens og hash alene beviser ikke den sti, som den kørende loader bruger. Den efterfølgende controlleropdatering blev bekræftet på destinationen med ny WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`. Den foregående fil blev bevaret som `/run/media/cric/WII/kontrol-backup-nfmuotoo/stopport [GRFP02].wbfs`. Coverkontrollen meldte `Cover: OK` med uændret SHA256, men fandt ingen `GXGlobal.cfg` eller andre `GRFP02.png`-filer under `/run/media/cric`. Loaderens aktive coversti er derfor stadig ikke dokumenteret. Kildecommit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` viser, at `LoadCoverImage` først prøver `covers2d_path` og derefter `covers_path`, med både fuldt seks tegns DiscID og kort tres tegns ID. `GuiImageAsync` beholder `nocoverFlat.png`, medmindre det indlæste billede kan dekodes. Pladsholderen kan derfor skyldes forkert sti, afvigende DiscID eller PNG-dekodningsfejl. `Global Settings → Custom Paths` viser de aktive stier, og `GUI Settings → Display` kan vise DiscID. Ingen af disse værdier er ændret under diagnosen.
 
+De fem nye loaderbilleder præciserer coverresultatet. `_DSF7410.JPG` viser `GRFP02` og det genererede cover i listevisning. `_DSF7411.JPG` viser samme cover i carouselvisning. `_DSF7409.JPG` viser 2D-stien `usb1:/apps/usbloader_gx/images/2D/`, og `_DSF7407.JPG` viser 3D-stien `usb1:/apps/usbloader_gx/images/`. `_DSF7413.JPG` viser fortsat gittervisningens pladsholder for `stopport`. DiscID, 2D-sti og PNG-dekodning er derfor bekræftet fungerende i mindst to visninger; en generel coverfil- eller stifejl er afkræftet. Loadercommit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` viser, at `GuiGameGrid` opretter `GuiImageAsync` med `nocoverFlat.png` som preload, mens `GameGridLoadCoverImage` kalder `LoadCoverImage(..., false, false)`. `GuiImageAsyncThread` udskifter først pladsholderen, når callback returnerer et billede med `GetImage()`. Listevisningens `LoadCover` er synkron, og carousel prøver 3D før 2D. Det resterende gitterspecifikke spørgsmål er derfor asynkron kø eller genindlæsning, ikke en dokumenteret PNG-fejl. Coverkontrollen er parkeret. Ved en senere genoptagelse kan gitteret kontrolleres efter 10 sekunders ventetid, én frem/tilbage-bladring og yderligere 10 sekunders ventetid før fotografering.
+
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
 - Tre reelle kolde starter med maksimum på højst 10.000 ms; den komplette diagnostiske kørsel leverede den første på `1338 MS`.
@@ -157,7 +164,7 @@ Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 - Controllertildelingen skal overholde 2.000 ms, og en ny metode skal måle fysisk afbrydelse og genforbindelse uden operatørens separate reaktionstid.
 - Objektive kameramålinger er bestået i den komplette diagnostiske kørsel; en separat subjektiv vurdering af spilbarhed mangler.
 - Visuel observation af farverig GX-grafik er dokumenteret; en særskilt lydlig observation skal stadig registreres.
-- USB Loader GX' viste DiscID samt aktive 2D- og 3D-coverstier skal aflæses, fordi de seneste syv billeder viser stopportens resultatsider og ikke loadermenuerne.
+- Gittervisningens asynkrone coverindlæsning skal efterprøves med ventetid og én frem/tilbage-bladring; DiscID, aktive coverstier og korrekt visning i liste og carousel er nu dokumenteret.
 
 ### Registrerede destinationsobservationer for de foregående artefakter
 
@@ -218,7 +225,9 @@ Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_In
 - Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene er asynkrone og sekventielle og bruger ikke libdis statiske mutex. Timeout annullerer ikke kalden; bufferen og filreferencen forbliver aktive, indtil callback er modtaget. HOME blokeres under aktive kald, og `DI CLOSE` følger samme regel. Parserens fejlsted og varige filstatusser registreres separat.
 - Den fastlåste libogc-header commit `20d90e944b83c8991538e88b00b1e5f309428e85` definerer `GX_RGB8` som 24 bit RGB og `GX_RGBA8` som 32 bit RGBA. `emit_vertex()` bruger `GX_Color3u8`, som sender præcist tre U8-værdier. Den tidligere kombination `GX_CLR_RGB` og `GX_RGBA8` lod derfor GX forvente fire farvebytes, mens CPUen sendte tre. Det forskød vertexstrømmen ved første geometri og passer med den destinationslokaliserede frysning ved `GRAFIK START`. Formatet er rettet til `GX_CLR_RGB` og `GX_RGB8`; den efterfølgende destinationskørsel viste farverige kasser og partikler uden den tidligere frysning.
 - Den foregående kamerakollision afprøvede ni afstande langs samme stråle. Hvis alle var blokerede, blev den sidste kandidat alligevel brugt, og målet kunne også ligge inde i geometri. Den nye portable modul bruger et fast højt offset, gruppetilpasset afstand og tvungen placering over geometriens toppe. Direkte tests af den faktiske modul giver mindst `99,07 %` synlighed, højst `80 MS` okklusion og `0 MS` inde i geometri over fem gange 6.000 billeder. Dette er et værtsresultat, ikke en Wii-validering.
-- Den Wii-målte controllertildeling på `3769 MS` omfattede ventetid efter, at controllere kunne være klar, fordi GX og sampleallokering blev initialiseret før hovedløkkens tildelingskontrol. Den nyeste artefakt registrerer maske `7` efter VIDEO og WPAD, men før GX. Kontraktens starttidspunkt og 2.000 ms-grænse er uændrede. Resultatside 5 viser VIDEO-, WPAD- og GX-tider separat for at skelne initialisering fra egentlig ventetid.
+- Den Wii-målte controllertildeling på `3769 MS` omfattede ventetid efter, at controllere kunne være klar, fordi GX og sampleallokering blev initialiseret før hovedløkkens tildelingskontrol. Den efterfølgende artefakt registrerede maske `7` efter VIDEO og WPAD, men før GX. Kontraktens starttidspunkt og 2.000 ms-grænse er uændrede.
+- USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` før `Disc_JumpToEntrypoint`. Loaderens afbrydelse under startoverdragelsen er dermed kildebekræftet. Den aktuelle artefakt registrerer WPAD-klar-tid og første klare tid for hver kanal. Den nonstokastiske instans har oplyst, at A giver øjeblikkelig forbindelse. En senere validering efter en konkret programændring skal bruge straks efterfølgende A-tryk på alle tre og måle den samlede tildeling inklusiv nødvendig vækning; den er parkeret nu.
+- Libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` skelner `WPAD_ERR_NOT_READY` under håndtrykket fra `WPAD_ERR_NONE`, når probing er klar. Den nye portable modul `controller_timing.c` måler afbrydelse fra sidste klare prøve og genforbindelse fra første `WPAD_ERR_NOT_READY`. Syv værtstests og sanitizere er bestået; direkte overgang til klar uden observeret håndtryk markeres ugyldig. Destinationsresultatet afventer.
 - `scripts/pak_stopport_cover.py` fremstiller coveret med Python standardbibliotek fra `level.txt` og `graphics.txt`. Startobjekterne og den deterministiske partikelrækkefølge stammer fra programmets initialisering. Projektile- og partikelstørrelser har et minimalt coverformat på 0,10 for at forblive synlige ved 160×224. Coveret er illustrativt og ikke en måling af gengivelseshastighed eller billedkvalitet.
 - En dokumentationsnote om `ASND_SetInfiniteVoice` blev efterprøvet mod den fastlåste implementering i libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85`. Implementeringen initialiserer selv stemmens adresser, løkke, lydstyrke og flag og returnerer `SND_OK` for gyldige argumenter. Den kræver ikke et forudgående `ASND_SetVoice`-kald i denne kildeversion. Lyd-API'et er derfor ikke ændret på grundlag af den afvigende dokumentationsnote, og hypotesen er ikke destinationsbekræftet som rodårsag.
 - WITs `files/`-mappe er roden for de reelle filer. `files/stopport/level.bin` svarer derfor til programmets FST-sti `stopport/level.bin`.

@@ -122,7 +122,7 @@ def main():
         print("Stopporttests: Controllermåling bruger radiotilstande uden operatørmarkering")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
-        print("Destinationsscripttests: 9 til fælde OK")
+        print("Destinationsscripttests: 9 tilfælde OK")
 
 
 if __name__ == "__main__":
