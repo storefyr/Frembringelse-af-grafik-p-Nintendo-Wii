@@ -25,13 +25,13 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8  stopport.dol
-34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e  stopport [GRFP02].wbfs
+0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3  stopport.dol
+31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `6418bee6941ebbc2ba6bf3ac46853fa7aabd94f5`.
+Artefaktcommit: `e53bc2407a6a13714ff21ada2f4ab8eb09ec6bc7`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående bootheaderversion frøs ved tilkobling af tredje controller uden en fejllinje. Den aktuelle diagnostiske version bruger asynkrone IOS-kald med trin, offset, ventetid og en timeout på 5.000 ms for at lokalisere stoppet. Det er ikke en destinationsbekræftet frysningsrettelse. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående timeoutversion nåede `DI READ 00084000 22560`, som svarer til sidste lydblok, før HOME, en efterfølgende FST-parserfejl og en ny frysning blev observeret. Rækkefølgen er ikke fuldt forklaret. Den aktuelle version registrerer varige filstatusser, parserens fejlsted og asynkron close for at adskille forløbene. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Destinationshistorik
 
@@ -44,7 +44,8 @@ To på hinanden følgende lokale bygninger gav byteidentiske artefakter med vær
 | `e74c91cb...` | Rettet controllervisning, men `DI_INIT FEJLEDE: 0 FD -1` gentoges på Wii. |
 | `57a1d031...` | Direkte IOS-åbning lykkedes, og controllertallet var korrekt, men low-memory-FST gav `FST PARSING FEJLEDE`. |
 | `cdbbbc6a...` | Wii frøs ved tredje controller under den direkte bootheader-FST-version; præcist IOS-trin blev ikke registreret. |
-| `3c2b46fb...` | Asynkrone IOS-kald med trinmarkører og timeout afventer destinationsresultat. |
+| `3c2b46fb...` | Nåede sidste lydblok `00084000 22560`; derefter blev HOME, FST-parserfejl og ny frysning observeret i en ikke fuldt afklaret rækkefølge. |
+| `0235b394...` | Varige filstatusser, parser-fejlsted og asynkron close afventer destinationsresultat. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

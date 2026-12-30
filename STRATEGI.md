@@ -70,8 +70,8 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 ## Nuværende placering
 
 - Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
-- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8` og WBFS SHA256 `34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e`.
-- Den lokale bygning og de automatiske kontroller er bestået. To foregående artefakter viste `DI_INIT FEJLEDE: 0 FD -1`; den næste beviste direkte IOS-åbning, men fejlede i low-memory-FST. Bootheaderversionen frøs derefter ved tredje controller. Den aktuelle diagnostiske version bruger asynkrone IOS-kald med trinmarkører og timeout og afventer retest via USBLoader GX. En bygning alene lukker ikke porten.
+- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3` og WBFS SHA256 `31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038`.
+- Den lokale bygning og de automatiske kontroller er bestået. Tidligere artefakter viste DI-initfejl, low-memory-FST-fejl og frysning. Timeoutversionen nåede sidste lydblok `00084000 22560`, før HOME, FST-parserfejl og ny frysning blev observeret i en ikke fuldt afklaret rækkefølge. Den aktuelle version registrerer filstatusser, parser-fejlsted og asynkron close og afventer retest via USBLoader GX. En bygning alene lukker ikke porten.
 - Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md), arkivere alle resultatsider, gennemføre tre kolde starter og vurdere kameraets spilbarhed.
 - En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.

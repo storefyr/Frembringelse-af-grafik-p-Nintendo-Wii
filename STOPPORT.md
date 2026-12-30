@@ -7,11 +7,11 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8  stopport.dol
-34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e  stopport [GRFP02].wbfs
+0235b3948cb4eed1f304bfbbd81f9464efa9646a40b006c659f2ae0dacec5bb3  stopport.dol
+31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `6418bee6941ebbc2ba6bf3ac46853fa7aabd94f5`.
+Artefaktcommit: `e53bc2407a6a13714ff21ada2f4ab8eb09ec6bc7`.
 
 Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
 
@@ -42,7 +42,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e`.
+2. Kontrollerer, at SHA256 er `31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -55,9 +55,9 @@ Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører 
 3. Sæt TV'ets lydstyrke lavt. Testen starter 16 samtidige lydstemmer.
 4. Start filen som disc gennem USBLoader GX. Programmet åbner `/dev/di` og læser bootheader og FST gennem asynkrone IOS-kald uden low-memory-pegeren. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz. Start ikke som DOL fra Homebrew Channel; den startform har ikke den åbnede discpartition, som læsningen forudsætter.
 
-Under et IOS-kald viser skærmen trin, offset og ventetid. Notér den præcise fejllinje sammen med loaderversion, startmetode og IOS/cIOS-konfiguration. `DI_OPEN FEJLEDE` viser rå IOS-kode og AHB-værdi. `BOOT READ`, `BOOT ID`, `FST META`, `FST READ` og `FST PARSING` identificerer det efterfølgende trin. `FST META` viser rå metadata, og `FST PARSING` viser offset og størrelse.
+Under et IOS-kald viser skærmen trin, offset og ventetid. Notér den præcise fejllinje sammen med loaderversion, startmetode og IOS/cIOS-konfiguration. `DI_OPEN FEJLEDE` viser rå IOS-kode og AHB-værdi. `BOOT READ`, `BOOT ID`, `FST META`, `FST READ` og `FST PARSING` identificerer det efterfølgende trin. `FST META` viser rå metadata. `FST PARSING` viser offset, størrelse, parserens kilde-linje efter `L` og rodtype/postantal efter `R`. Den varige statuslinje viser sidste `BOOT OK`, `FST READ OK`, `FST OK` eller `FIL OK <sti>`, så læse- og parserforløb kan skelnes.
 
-Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. Så længe `IOS KALD AKTIV` og den løbende ventetid vises, er kaldet stadig udestående; HOME afslutter ikke programmet. Vent på IOS-svar, eller genstart Wii efter registrering. Når `TRYK HOME` vises, er kaldet afsluttet, og oprydning er sikker. Discdata må ikke erstattes med NAND-filer for at omgå en fejl. Den samlede læsevej er ikke destinationsbekræftet, før indlæsningen faktisk er gennemført på Wii.
+Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. Så længe `IOS KALD AKTIV` og den løbende ventetid vises, er kaldet stadig udestående; HOME afslutter ikke programmet. Vent på IOS-svar, eller genstart Wii efter registrering. Når `TRYK HOME` vises, er det aktive læsekald afsluttet. HOME starter derefter `DI CLOSE` asynkront med samme timeoutbeskyttelse. Discdata må ikke erstattes med NAND-filer for at omgå en fejl. Den samlede læsevej er ikke destinationsbekræftet, før indlæsningen faktisk er gennemført på Wii.
 
 ## Betjening trin for trin
 
@@ -173,7 +173,8 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 
 - Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt et mellemlager for delvise blokke. `DI_Mount` kaldes ikke, fordi apploaderen allerede har åbnet partitionen. Low-memory-adresserne `0x80000038` og `0x8000003c` bruges ikke længere.
 - Først læses bootheaderen på partitionsdataoffset `0`. Dens felter ved `0x424`, `0x428` og `0x42c` angiver FST-offset, størrelse og maksimum som big-endian-værdier, der multipliceres med fire for at give byteværdier. Dolphins IOS-kæde omsætter offsets gennem den aktuelt åbnede partition, hvilket svarer til den anvendte `DVD_LOW_READ`-adressering.
-- IOS-kaldene er asynkrone og sekventielle. Timeout annullerer ikke et udestående kald; bufferen genbruges ikke, og programmet afsluttes ikke, før callback har afsluttet kalden. Det forhindrer sene IOS-svar i at skrive til en genbrugt buffer.
+- IOS-kaldene er asynkrone og sekventielle. Timeout annullerer ikke et udestående kald; bufferen genbruges ikke, og programmet afsluttes ikke, før callback har afsluttet kalden. Det forhindrer sene IOS-svar i at skrive til en genbrugt buffer. Også `DI CLOSE` følger denne regel, og HOME blokeres under aktive kald.
+- FST-parserens fejlsted rapporteres med `fst_error_line()` sammen med offset, størrelse, rodtype og postantal. Varige statuslinjer registrerer sidste fuldførte boot-, FST- og filtrin.
 - WIT kan give rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen og skal derfor ikke kræves tomt.
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
