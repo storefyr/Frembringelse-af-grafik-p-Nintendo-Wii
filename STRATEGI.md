@@ -1,0 +1,76 @@
+# Revideret strategi for motoren på Wii
+
+## Status
+
+Dette dokument er det reviderede arbejdsgrundlag for Session01spor01. Den foreløbige kontrakt revideres efter begge prototyper.
+
+Den nuværende kubeprototype er en diagnose af GX og ikke et bevis for maskinellets og kameraets stopport. Prototypen mangler tre controllere med spillertildeling, repræsentative figurer og fjender, gruppekamera i banegeometri, indlæsning og frigivelse samt målinger af MEM1 og MEM2. Prototype A må ikke påbegyndes, før stopporten er bestået.
+
+## Mål og afgrænsning
+
+Motoren skal understøtte originale actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde. Enkeltspiller skal være fuldt spilbar. Kode og aktiver skal være originale.
+
+Referencerne bruges kun til at identificere tekniske krav. Netværksspil, delt skærm og generel platformuafhængighed er ikke mål.
+
+## 1. Fastlæg en foreløbig kontrakt og genbrugstesten
+
+- Opdel systemerne i motorkerne, spilmoduler og indhold.
+- Definér to små prototyper med mekanisk forskellige krav.
+- Angiv hvad der tæller som genbrug: Nye data og spilmoduler er tilladt, mens omskrivning af simulation, rendering eller hukommelsesstyring betyder, at testen ikke er bestået.
+- Fastlæg hvilke målinger der skal bruges: billedtid, MEM1 og MEM2, indlæsningstid, objekttal og controllerhåndtering.
+
+Kontrakten er foreløbig og revideres efter begge prototyper.
+
+## 2. Gennemfør maskinellets og kameraets stopport
+
+Da den nuværende prototype ikke har tilstrækkelig gengivelse med GX, skal der først bygges en minimal, belastet test på den fysiske Wii. Den skal dække:
+
+- Tre controllere med spillertildeling, afbrydelse og genforbindelse.
+- Repræsentativ grafik med figurer, fjender og effekter.
+- En enkel gruppekameratest med tre figurer i realistisk banegeometri.
+- Indlæsning og frigivelse af baner, lyd og filadgang.
+- Forbrug af MEM1 og MEM2.
+
+Hvis tre controllere eller det fælles kamera ikke fungerer tilfredsstillende, skal inddatalaget, valget af libogc, kameraet eller spildesignet ændres, før der bygges videre. En ændring af libogc eller værktøjskæden kræver ny test af hele kæden.
+
+## 3. Byg prototype A som et komplet udsnit for én spiller
+
+Én kompakt bane skal indeholde indlæsning, bevægelse, kamera, kollision, kamp eller interaktion med en reaktiv modstander eller mekanisme, animation, lyd, brugerflade, gennemførelse eller fejl, kontrolpunkt samt frigivelse og genindlæsning.
+
+Brug faste simuleringsskridt med interpolation og begrænset indhentning, enkel kollision og eksplicit adskillelse af spillerens og verdens tilstand. Etabler tidligt import af grafik, lyd og banedata. Mål ydeevnen fra starten, og indfør kun objektpuljer, hvor målinger viser et behov.
+
+**Port:** Hele forløbet kan gentages inden for de foreløbige budgetter.
+
+## 4. Bevis samarbejde i prototype A
+
+Udvid til to og derefter tre spillere. Test fælles kamera i rigtige baner, deltagelse og udtræden under spil, controllerafbrydelse, genoplivning, kontrolpunkter, bløde afstandsgrænser og samling af gruppen.
+
+Adskil fælles verdens tilstand fra personlig tilstand. Bevar fuld funktionalitet for én spiller, herunder løsninger på puslespil uden krav om flere spillere.
+
+Test den definerede værste belastning med tre spillere og det aftalte maksimale antal fjender, projektiler, partikler og lyde.
+
+**Port:** Kameraet skal være spilbart, ikke blot teknisk stabilt, og alle numeriske budgetter skal overholdes.
+
+## 5. Bevis genbrug med prototype B
+
+Byg et mekanisk anderledes udsnit med samme kerne, eksempelvis med større vægt på puslespil og interaktion samt andre evner og kamerakrav. Da lokalt samarbejde er en del af motorens mål, skal de fælles samarbejdssystemer også afprøves i B.
+
+Flyt kun gentagne og stabile behov ind i motorkernen. To baner med samme mekanikker tæller ikke som bevis for genbrug.
+
+**Port:** A og B kører på samme kerne uden væsentlige omskrivninger, og nyt indhold kan tilføjes gennem data og spilmoduler.
+
+## 6. Udvid indholdet og optimer til sidst
+
+Først når portene er bestået, udvides indholdet. Optimer efter målinger med ét visningsområde i GX, statiske displaylister, samlet dynamisk geometri, frasortering af usynlig geometri og detaljeniveauer.
+
+Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige allokeringer i de hyppigst kørte løkker, og gentag maskineltesten ved væsentlige ændringer.
+
+**Færdigkriterium:** To mekanisk forskellige udsnit kører på samme kerne, samarbejdssystemerne er afprøvet i begge, og den definerede værste belastning med tre spillere holder de fastsatte budgetter på den fysiske Wii. Delt skærm kræver en separat prototype.
+
+## Nuværende placering
+
+- Den foreløbige kontrakt og de to mekanisk forskellige prototypedefinitioner er endnu ikke fastlagt i depotet.
+- Numeriske budgetter for billedtid, MEM1, MEM2, indlæsningstid, objekttal og controllerhåndtering er endnu ikke fastsat.
+- Den seneste diagnostiske artefakt har SHA256 `8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82` for DOL og `5a8f1c3414433e4a32580fd236fe7fd7be3c3f56bf88fce95c063a17189c43d9` for WBFS.
+- Den diagnostiske artefakt er bygget og reproduceret på GitHub Actions, men destinationsresultatet er endnu ikke registreret.
+- Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.

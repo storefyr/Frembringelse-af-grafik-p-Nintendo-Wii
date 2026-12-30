@@ -2,30 +2,60 @@
 
 ## Formål
 
-Dette depot frembringer et minimalt C-program med libogc, der viser to skærmoverlappende kuber med hver sin procedurelt genererede tekstur, fast perspektiv og korrekt dybdetest på en Nintendo Wii PAL med 50 Hz.
+Depotet følger den reviderede strategi i [STRATEGI.md](STRATEGI.md). Det langsigtede mål er en original motor til actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde.
 
-Programmet bygger på den bekræftede konceptbasis fra [Voxelibre-p-Nintendo-Wii](https://github.com/storefyr/Voxelibre-p-Nintendo-Wii), som dokumenterede, at en egenudviklet WBFSfil kan startes på destinationsmaskinellen gennem USBLoader GX med IOS 53 og `common_key_index = 0`.
+Den aktuelle kode er kun en minimal diagnose af GX. Den er hverken en færdig grafikmilepæl eller et bevis for strategiens stopport for maskinel og kamera.
 
-## Gengivelsesmilepæl
+Programmet bygger på den bekræftede startkæde fra [Voxelibre-p-Nintendo-Wii](https://github.com/storefyr/Voxelibre-p-Nintendo-Wii) med IOS 53 og `common_key_index = 0`.
 
-Den afsluttede gengivelsesmilepæl er:
+## Aktuel status
 
-- Videotilstand `TVPal576IntDfScale` ved PAL 50 Hz.
-- To kuber, der overlapper hinanden på skærmen.
-- Hver kube har sin egen procedurelt genererede tekstur:
-  - Den nærmeste kube har et rødt ternede mønster.
-  - Den fjerneste kube har en blågrøn gradient.
-- Fast perspektiv med `guPerspective` (60 graders synsfelt).
-- Korrekt dybdetest med `GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE)`, så den nærmeste kube skjuler den fjerneste i overlapfeltet.
+Den aktuelle kilde ved commit `be35549` udskriver videoparametre og gengiver derefter to kuber uden teksturer:
 
-## Status
+- Fjerneste kube: grøn vertexfarve, højre side, Z = −4,0.
+- Nærmeste kube: rød vertexfarve, venstre side, Z = −2,0.
+- Baggrund: mørkeblå.
+- Fast perspektiv med `guPerspective` og dybdetest med `GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE)`.
+- HOME afslutter programmet.
 
-Den fulde bygning er gennemført på GitHub Actions med byteidentiske artefakter mellem GitHub Actions og lokal sandkassebygning. Alle automatiske valideringer er bestået. Artefakterne er versionsstyrede og kan hentes direkte fra depotet.
+Aktuelle artefakter:
 
-- DOL SHA256: `844db2bd25d1c464c5f466c3b6e647736204e17b5fd39ed436d66d9e3e6b6a08`
-- WBFS SHA256: `1d57204e509489c492646170d402e005f6995c861b0ae76fefd439cd6dcaada4`
+```text
+8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82  grafik.dol
+5a8f1c3414433e4a32580fd236fe7fd7be3c3f56bf88fce95c063a17189c43d9  grafik [GRFP01].wbfs
+```
 
-Den faktiske gengivelse på destinationsmaskinellen afventer afprøvning af den nonstokastiske instans. Se [VALIDERING.md](VALIDERING.md) for de fulde resultater.
+GitHub Actionskørsel `52644258252` bestod bygning, validering og sammenligning med de versionsstyrede artefakter. Destinationsresultatet for netop denne artefakt er endnu ikke registreret.
+
+## Destinationshistorik
+
+| SHA256 for DOL | Registreret resultat |
+| --- | --- |
+| `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
+| `844db2bd...` | Tekstfasen vist korrekt; efterfølgende vist et blåt geometrisk mønster med blokke og lodrette striber. |
+| `8dfb9c6a...` | Afventer registreret destinationsresultat. |
+
+Det oprindelige delmål med to procedurelt teksturerede kuber er derfor ikke dokumenteret som bestået på destinationsmaskinellen.
+
+## Teknisk diagnose
+
+Analysen af de anvendte headerfiler fra libogc har verificeret disse dataformater:
+
+| Funktion | Faktisk afsendelse | Passende vertexformat |
+| --- | --- | --- |
+| `GX_Position3f32` | Tre F32værdier, 12 byte | `GX_POS_XYZ`, `GX_F32` |
+| `GX_TexCoord2f32` | To F32værdier, 8 byte | `GX_TEX_ST`, `GX_F32` |
+| `GX_Color3f32` | Tre U8værdier, 3 byte | `GX_CLR_RGB`, `GX_RGBA8` |
+
+Den tidligere beskrivelse af `GX_Color3f32` som afsendelse af tre floatværdier på 12 byte var forkert. Funktionen konverterer argumenterne til U8 og afsender tre byte.
+
+Den aktuelle diagnose bruger det rettede farveformat og `GX_SetCopyFilter` med værdierne fra `TVPal576IntDfScale`. Teksturer er midlertidigt fjernet for at adskille fejl i geometri, projektion og dybdetest fra teksturhåndtering. Denne adskillelse er endnu ikke bekræftet på destinationsmaskinellen.
+
+## Næste port
+
+[STRATEGI.md](STRATEGI.md) kræver først en foreløbig kontrakt, to mekanisk forskellige prototypedefinitioner og målbare budgetter. Derefter skal en minimal, belastet test på den fysiske Wii dække tre controllere, repræsentativ grafik, gruppekamera, indlæsning, frigivelse samt MEM1 og MEM2.
+
+Den aktuelle kubeprototype opfylder ikke disse krav. Stopporten er ikke bestået, og prototype A er ikke åbnet.
 
 ## Bygning på GitHub Actions
 
@@ -52,13 +82,4 @@ Artefakterne versionsstyres, så færdige filer kan hentes fra GitHub uden en lo
 7. WIT skriver WBFSfilen og verificerer partitionskontrolsummer.
 8. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkter, diskmetadata, IOS, nøgleindeks og byteidentitet efter udpakning.
 
-## Programmets opbygning
-
-Programmet initialiserer video med `TVPal576IntDfScale` og derefter GX med en FIFO på 256 KiB. To teksturer på 128×128 pixel i RGBA8format genereres procedurelt ved programstart:
-
-- `texture_near`: Rødt og hvidt ternede mønster med 16×16 pixel tern.
-- `texture_far`: Diagonal gradient fra rød gennem grøn til blå.
-
-Begge teksturer indlæses som GXtektobjekter. I gengivelsesløkken tegnes først den fjerneste kube ved Z = −4,0 og derefter den nærmeste kube ved Z = −2,0. Dybdetesten med `GX_LEQUAL` sikrer, at den nærmeste kube korrekt skjuler den fjerneste i overlapfeltet. Perspektivet er fast med kameraet i origo rettet langs −Zaksen.
-
-Kilder og licenser for den medfølgende apploader og HackMii ISO er beskrevet i [tredjepart/KILDE.md](tredjepart/KILDE.md).
+Kilder og licenser for den medfølgende apploader og HackMii ISO er beskrevet i [tredjepart/KILDE.md](tredjepart/KILDE.md). De faktiske valideringsresultater findes i [VALIDERING.md](VALIDERING.md).

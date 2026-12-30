@@ -1,10 +1,10 @@
 # Validering af grafikprogrammet
 
-## Automatisk resultat
+## Aktuelt automatisk resultat
 
-GitHub Actionskørsel `52639257245` på commit `97cd6cb` gennemførte den fulde bygning den `2026-12-29T23:43:44Z`. Lokal bygning i den stokastiske symbolsyntetisators sandkasse gav byteidentiske resultater.
+GitHub Actionskørsel `52644258252` på commit `be35549` gennemførte bygning og validering. Lokal bygning i den stokastiske symbolsyntetisators sandkasse gav byteidentiske artefakter. Den afsluttende sammenligning meldte `OK` for både DOL og WBFS.
 
-Følgende kontroller er bestået:
+Følgende kontroller er bestået for den aktuelle artefakt:
 
 | Kontrol | Resultat |
 | --- | --- |
@@ -24,13 +24,13 @@ Følgende kontroller er bestået:
 | DATAoffset | `0xf800000` |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-Kompilering med `-Wall -Wextra -Werror` er bestået.
+Kompilering med `-Wall -Wextra -Werror` er bestået. De automatiske kontroller dokumenterer bygning og diskformat, ikke korrekt gengivelse på Wii.
 
-## Artefaktidentitet
+## Aktuel artefaktidentitet
 
 ```text
-844db2bd25d1c464c5f466c3b6e647736204e17b5fd39ed436d66d9e3e6b6a08  grafik.dol
-1d57204e509489c492646170d402e005f6995c861b0ae76fefd439cd6dcaada4  grafik [GRFP01].wbfs
+8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82  grafik.dol
+5a8f1c3414433e4a32580fd236fe7fd7be3c3f56bf88fce95c063a17189c43d9  grafik [GRFP01].wbfs
 ```
 
 WBFSfilen fylder 6 MiB som enkeltfil og skal ikke opdeles ved FAT32.
@@ -41,31 +41,54 @@ Bygningen køres i det officielle og digestfastlåste image `devkitpro/devkitppc
 
 De ni devkitPropakker hentes midlertidigt fra `wii.leseratte10.de` via `scripts/pakkearkiv.tsv` med `GRAFIK_PACKAGE_ARCHIVE=1`. Alle pakker kontrolleres mod fastlåste SHA256værdier. WIT 3.05a r8638 og `composing-template.zip` hentes fra `wit.wiimm.de` med fastlåste kontrolsummer. Arkivløsningen skal fjernes, når en officiel forsyningsvej igen er mulig.
 
-## Afvigelser fra konceptbasis
+## Afvigelse fra konceptbasis
 
-Validatoren `scripts/valider_artefakter.py` er tilpasset på ét punkt i forhold til konceptbasis: Kontrollen af ticketens afledte maskebyte ved `0x24c` og `0x24d` er lempet fra faste værdier til at tillade enhver værdi. Årsagen er, at maskebytene afledes af ticketindholdet herunder title ID, som afviger med DiscID `GRFP01` fra konceptbasisens `KBPP01`. De væsentlige kontroller bevares: Kun byte `0x1f1`, `0x24c` og `0x24d` må ændres, nøgleindekset skal gå fra `151` til `0`, og title key skal være uændret.
+Validatoren `scripts/valider_artefakter.py` tillader afvigende værdier for ticketens afledte maskebyte ved `0x24c` og `0x24d`. Maskebytene afledes af ticketindholdet herunder title ID, som afviger med DiscID `GRFP01` fra konceptbasisens `KBPP01`.
 
-## Første destinationsprøve og diagnose
+De væsentlige kontroller bevares: Kun byte `0x1f1`, `0x24c` og `0x24d` må ændres, nøgleindekset skal gå fra `151` til `0`, og title key skal være uændret.
 
-Den første artefakt (DOL SHA256 `d4c8be17...`) blev afprøvet på destinationsmaskinellen via USBLoader GX. Resultatet var lodrette lilla og mørkegrønne striber med en vandret forskydning samt en frosset Wii.
+## Destinationsprøver
 
-Stribemønsteret er et klassisk tegn på, at GX-renderingen fryser før første billede kopieres korrekt til framebufferen, og at XFB viser uinitialiseret hukommelse. Den stokastiske symbolsyntetisator identificerede fire konkrete fejl ved sammenligning med kendt virkende libogc GX-mønstre:
+### Første teksturerede version
 
-1. **Vertexformatkonflikt**: `GX_SetVtxAttrFmt(..., GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0)` forventede 4 byte farvedata, men `GX_Color3f32` sendte 3 float-værdier (12 byte). Denne uoverensstemmelse får GX til at fejlfortolke vertexstrømmen og kan hænge GPU'en. Rettet ved at fjerne farvedata helt og bruge `GX_REPLACE` (kun teksturfarve).
-2. **Manglende GX-opsætning**: `GX_SetScissor`, `GX_SetDispCopySrc` og `GX_SetDispCopyDst` manglede. Alle tre er nu tilføjet.
-3. **Teksturformat**: `GX_TF_RGBA8` forventer data i 4×4-fliser (tiled) med ARGB-byteorden, ikke lineær RGBA. En konverteringsfunktion `linear_to_tiled` er implementeret.
-4. **Manglende `console_init` og `WPAD_Init`**: Begge er genindført som i den bekræftede konceptbasis.
+SHA256 for DOL `d4c8be173fa047a889121106dc8e855c8973c95f3da40395c0b49d09849f69bd` blev startet via USBLoader GX. Resultatet var lodrette lilla og mørkegrønne striber med en vandret forskydning samt en frosset Wii.
 
-Den rettede artefakt (DOL SHA256 `844db2bd...`) er bygget og valideret på GitHub Actions (kørsel `52641985442`) med byteidentitet mellem cloudbygning og lokal sandkassebygning. Destinationsprøven afventer.
+### Anden teksturerede version
 
-## Gengivelsesmilepæl
+SHA256 for DOL `844db2bd25d1c464c5f466c3b6e647736204e17b5fd39ed436d66d9e3e6b6a08` viste tekstfasen korrekt. Efter tekstfasen viste destinationsmaskinellen et blåt geometrisk mønster med store blokke og lodrette striber. Det medfølgende billede har filnavnet `_DSF7342.JPG` i den første fremsendelse og `_DSF7345.JPG` i den korrigerede fremsendelse; det korrigerede billede er det gældende observationsgrundlag.
 
-Programmet er kompileret og pakket som WBFS med den bekræftede startkæde fra konceptbasis (IOS 53, `common_key_index = 0`, egen apploader og egen BI2). Den faktiske gengivelse på destinationsmaskinellen afventer afprøvning af den nonstokastiske instans.
+Resultatet beviser ikke en bestemt rodårsag. Det viser heller ikke, at den efterfølgende diagnostiske version er rettet på destinationsmaskinellen.
 
-Det forventede syn på skærmen er:
+### Aktuel diagnostisk version
 
-- Baggrund: Mørkeblå (`RGB 20, 20, 40`).
-- Fjerneste kube: Placeret til højre og længst væk, med blågrøn diagonal gradient.
-- Nærmeste kube: Placeret til venstre og tættest på, med rødt og hvidt ternet mønster.
-- Overlapfelt: Den nærmeste kube skjuler den fjerneste på grund af dybdetest med `GX_LEQUAL`.
-- Perspektiv: Fast 60 graders synsfelt, kamera i origo rettet langs −Zaksen.
+SHA256 for DOL `8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82` er bygget og automatisk valideret. Destinationsresultatet er endnu ikke registreret.
+
+Programmet udskriver `fbWidth`, `efbHeight`, `xfbHeight`, `viWidth`, `viHeight`, `xfbMode`, `aa`, `field_rendering` og `yscale`. Efter en forsinkelse på 200 VSync skulle gengivelsen vise en grøn fjern kube til højre og en rød nær kube til venstre på mørkeblå baggrund. Den røde kube skal delvist skjule den grønne i overlapfeltet.
+
+## Rettet teknisk diagnose
+
+Den tidligere dokumentation hævdede fejlagtigt, at `GX_Color3f32` afsendte tre floatværdier på 12 byte. Den faktiske inlinefunktion i den anvendte headerfil fra libogc konverterer hvert argument til U8 og afsender tre byte gennem `wgPipe->U8`.
+
+Følgende sammenhæng er verificeret direkte i headerne:
+
+| Funktion | Faktisk afsendelse | Anvendt format i aktuelle kilde |
+| --- | --- | --- |
+| `GX_Position3f32` | Tre F32værdier, 12 byte | `GX_POS_XYZ`, `GX_F32` |
+| `GX_Color3f32` | Tre U8værdier, 3 byte | `GX_CLR_RGB`, `GX_RGBA8` |
+| `GX_TexCoord2f32` | To F32værdier, 8 byte | `GX_TEX_ST`, `GX_F32` |
+
+Den aktuelle kilde bruger `GX_PASSCLR`, `GX_COLOR0A0` og vertexfarver uden teksturer. `GX_SetCopyFilter` kaldes med `rmode->aa`, `rmode->sample_pattern`, `GX_TRUE` og `rmode->vfilter`.
+
+Tidligere ændringer omfattede fjernelse af vertexfarver, flisebaseret teksturkonvertering og ændringer af displaykopiens opsætning. Ingen af disse ændringer er dokumenteret som en isoleret og destinationsbekræftet rettelse. Den aktuelle test er derfor diagnostisk og ikke et lukket fejlspor.
+
+## Forhold til den reviderede strategi
+
+[STRATEGI.md](STRATEGI.md) er det gældende arbejdsgrundlag. Den aktuelle prototype dækker ikke kravene til maskinellets og kameraets stopport:
+
+- Kun HOME aflæses; tre controllere med tildeling, afbrydelse og genforbindelse er ikke testet.
+- To enkle kuber er ikke repræsentativ grafik med figurer, fjender og effekter.
+- Fast perspektiv er ikke en gruppekameratest i realistisk banegeometri.
+- Indlæsning og frigivelse af baner, lyd og filadgang er ikke implementeret.
+- MEM1, MEM2, billedtid, indlæsningstid og objekttal er ikke målt.
+
+Stopporten er derfor ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen må ikke registreres som påbegyndte eller beståede på grundlag af de automatiske byggeresultater.
