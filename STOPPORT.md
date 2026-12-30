@@ -15,7 +15,9 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den registrerer nu controllertildelingen efter VIDEO og WPAD, men før GX-initialiseringen. Resultatside 5 viser separate VIDEO-, WPAD- og GX-tider. Det første Wii-forsøg med den aktuelle artefakt blev afbrudt ved controllertest `7/9`, da POWER på fjernbetjeningen slukkede konsollen. Et gyldigt komplet resultat afventer. Den foregående kameraartefakt målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri i en delvis kørsel, men controllertildelingen tog `3769 MS` mod grænsen 2000 ms. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den registrerer controllertildelingen efter VIDEO og WPAD, men før GX-initialiseringen. En komplet Wii-kørsel gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt. Controllertildelingen tog derimod `14649 MS` mod grænsen `2000 MS`; VIDEO, WPAD og GX tog separat kun `29 MS`, `2 MS` og `1 MS`. Stopporten er derfor ikke bestået.
+
+De ni afbrydelses- og genforbindelsestider fra den komplette kørsel er ikke gyldige målinger af kontraktens fysiske hændelser. Den nuværende metode starter tidtagningen ved et separat A-tryk før batterihåndteringen og inkluderer dermed operatørens reaktionstid. Resultaterne skal ikke bruges til at erklære systemets 500 ms- og 2.000 ms-grænser overskredet. Målemetoden skal ændres før næste kontraktvurdering. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Kun én kold start og ingen subjektiv kameravurdering er registreret for den aktuelle artefakt.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
@@ -113,7 +115,7 @@ Der gennemføres tre afbrydelses- og genforbindelsesforløb pr. kanal, i alt ni.
 
 På den bekræftede destinationsopsætning slukker POWER på fjernbetjeningen Wii-konsollen under stopporttesten. POWER og SYNC må derfor ikke bruges til afbrydelse eller genforbindelse under målingen. Hvis alle fire dioder fortsat blinker efter genindsættelse, afbrydes testen, og årsagen fejlfindes før en ny komplett kørsel.
 
-Markeringen ligger før den fysiske handling. Derfor inkluderer den målte tid både operatorens reaktionstid og systemets detekteringstid. Resultatet er konservativt, men ikke en instrumentpræcis måling af det fysiske afbrydelsesøjeblik.
+Markeringen ligger før den fysiske handling. Derfor inkluderer den målte tid både operatørens reaktionstid og systemets detekteringstid. Metoden opfylder ikke kontraktens krav om måling fra den fysiske afbrydelse eller genforbindelse. De viste tider fra den aktuelle artefakt er kun diagnostiske og må ikke bruges til endelig bestået/ikke-bestået-vurdering af disse to responstider. Næste artefakt skal adskille operatørhandlingen fra systemdetekteringen.
 
 Tildelingen er kanalbaseret. Det offentlige WPAD-API beviser ikke, at en bestemt fysisk controller genvinder sin tidligere kanal. Denne begrænsning skal medtages i destinationsvurderingen.
 

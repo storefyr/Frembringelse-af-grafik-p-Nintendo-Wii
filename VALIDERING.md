@@ -82,6 +82,40 @@ Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
 WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.776 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
+## Seneste komplette destinationskørsel
+
+Den aktuelle artefakt med DOL SHA256 `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` og WBFS SHA256 `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` gennemførte 6.000 S1-billeder, ti indlæsningscykler og alle ni guidede controllerforløb. Alle syv resultatsider er modtaget som `_DSF7398.JPG`–`_DSF7401.JPG` og `_DSF7403.JPG`–`_DSF7405.JPG`:
+
+| Side og billede | Registrerede råværdier | Vurdering |
+| --- | --- | --- |
+| Side 1, `_DSF7398.JPG` | `KOMPLET: OK`, `BILLEDER: OK`, `HUK: OK`, `INDLAESNING: OK`, `OBJEKTER: OK`, `CONTROLLERE: FEJL`, `KAMERA: OK`, `MANGLENDE FIL: OK`, `TEKNISK SAMLET: FEJL` | Komplett forløb; controllerdelen er ikke godkendt, og de manuelle restpunkter er åbne |
+| Side 2, `_DSF7399.JPG` | `6000/6000` billeder og `5999` intervaller; arbejde p95 `779 US`, p99 `779 US`, maksimum `783 US`; intervaller ≥40 ms `0`, `0,00 %` | Alle numeriske billedbudgetter bestået i den komplette kørsel |
+| Side 3, `_DSF7400.JPG` | MEM1 min fri `22.949.376 B`; MEM2 min fri `54.182.592 B`; tab efter 10 cykler `0 B` på begge arenaer; topforbrug MEM1 `1.195.488 B`, MEM2 `204.096 B`; newlib maksimum `1.195.488 B`, fri ved minimum `15.872 B` | Hukommelsesbudgetter og stabilitet bestået |
+| Side 4, `_DSF7401.JPG` | Kold denne start `1338 MS`; varm maksimum `1019 MS`; release maksimum `0 MS`; `10/10` cykler | Under de viste grænser, men diagnostiske markører udelukker endelig kontraktgodkendelse; to kolde starter mangler |
+| Side 5, `_DSF7403.JPG` | Tildeling `14649 MS / 2000`; afbryd/genforbind `9/9`; inddata p95 `1 US / 60000`, `42` prøver; C1/C2/C3 `16/13/13`; VIDEO `29 MS`, WPAD `2 MS`, GX `1 MS` | Tildeling ikke bestået; inddatasvar og prøveantal bestået; afbrydelses- og genforbindelsestiderne er operatørafhængige og ikke gyldige fysiske responstmålinger |
+| Side 6, `_DSF7404.JPG` | Kamera alle synlige `100,00 %`; fuld okklusion maksimum `0 MS`; kamera i geometri maksimum `0 MS`; sammenhængende S1 `6000/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Objektive kamera-, objekt- og filkrav bestået i den komplette kørsel; subjektiv spilbarhed mangler |
+| Side 7, `_DSF7405.JPG` | Kræver notering af kold tid, to yderligere genstarter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
+
+Controllerresultaterne på side 5 er:
+
+| Forløb | Afbrydelse | Genforbindelse |
+| --- | ---: | ---: |
+| C1 #1 | `6840 MS` | `1420 MS` |
+| C2 #1 | `5900 MS` | `2960 MS` |
+| C3 #1 | `5060 MS` | `1880 MS` |
+| C1 #2 | `4660 MS` | `1460 MS` |
+| C2 #2 | `4660 MS` | `2100 MS` |
+| C3 #2 | `4120 MS` | `1740 MS` |
+| C1 #3 | `4820 MS` | `1520 MS` |
+| C2 #3 | `4480 MS` | `1940 MS` |
+| C3 #3 | `4840 MS` | `3420 MS` |
+
+Tidsmarkeringen ligger før batteriudtagningen eller genindsættelsen. Tallene inkluderer derfor operatørens reaktionstid og måler ikke intervallet fra den fysiske afbrydelse eller genforbindelse, som kontrakten kræver. Programmets samlede `CONTROLLERE: FEJL` er en konservativ klassifikation, men disse ni tidspar beviser ikke i sig selv overskridelse af systemets 500 ms- og 2.000 ms-grænser. En ny målemetode skal adskille operatørhandling fra systemdetektering, før en ny kontraktvurdering kan foretages.
+
+Tildelingen på `14649 MS` er derimod målt fra programstart til kanalmaske `7` og overskrider kontraktens 2.000 ms. De separate initialiseringstider på `29 MS` for VIDEO, `2 MS` for WPAD og `1 MS` for GX viser, at den lange tid ikke skyldes GX-initialisering. Om USB Loader GX afbryder controllere under startoverdragelsen, og hvorfor kanalerne først blev klare sent, er endnu ikke destinationsbekræftet.
+
+Kørslen opfylder nu det numeriske krav om 6.000 S1-billeder og gennemfører ni guidede forløb. Den er stadig ikke en bestået stopport: controllertildelingen overskred grænsen, controllerresponsmetoden skal rettes, kun én kold start er registreret, den subjektive kameravurdering mangler, og en ren måleartefakt uden diagnostiske markører skal levere de endelige indlæsningstider. De syv billeder viser stopportens resultatsider, ikke USB Loader GX' menuer; loaderens aktive DiscID og coverstier er derfor fortsat uafklarede.
+
 ## Destinationsresultat for stopporten
 
 Den foregående WBFS-artefakt med DOL SHA256 `5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6` har en registreret kørsel på den fysiske Wii med synlige farverige kasser og partikler. RGB8-rettelsen har dermed passeret det tidligere stop ved `GRAFIK START`. Den tiende kørsel blev afbrudt med HOME ved `4920/6000` S1-billeder og `0/9` controllerforløb. De målte billedtider, intervaller, hukommelsesværdier, objektantal og inddatasvar holder deres grænser for den delvise kørsel. Kameraet og controllertildelingen overskrider derimod deres grænser. Stopporten er derfor ikke bestået. Alle syv resultatsider er nu arkiveret med følgende råværdier:
@@ -108,7 +142,7 @@ Kamerartefakten med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a1
 | Side 6, `_DSF7386.JPG` | Kamera alle synlige `100,00 %`; fuld okklusion maksimum `0 MS`; kamera i geometri maksimum `0 MS`; sammenhængende S1 `1873/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Objektive kamerakrav og objektkrav bestået i den delvise kørsel |
 | Side 7, `_DSF7387.JPG` | Kræver tre kolde starter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
 
-Disse målinger erstatter ikke den foregående artefakts historik ovenfor. En komplet S1-måling, ni controllerforløb, tre kolde starter og den subjektive kameravurdering mangler fortsat. Den nyeste artefakt med DOL SHA256 `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` er bygget for at registrere controllertildelingen før GX, men har endnu intet gyldigt destinationsresultat. Det første forsøg nåede controllertest `7/9`, før C1 mistede forbindelsen efter en genforbindelse og blinkede i alle fire dioder. Batterikontakten blev kontrolleret og fundet fin. POWER på fjernbetjeningen slukkede Wii-konsollen under testen, så forløbet er afbrudt og ikke kan bruges som en komplet måling. Den efterfølgende vejledning forbyder POWER og SYNC under controllerforløbene og bruger batteriudtagning samt genindsættelse.
+Disse målinger erstatter ikke den foregående artefakts historik ovenfor. Det første forsøg med den nyeste artefakt nåede controllertest `7/9`, før C1 mistede forbindelsen efter en genforbindelse og blinkede i alle fire dioder. Batterikontakten blev kontrolleret og fundet fin. POWER på fjernbetjeningen slukkede Wii-konsollen under testen, så det forsøg er afbrudt og ikke kan bruges som en komplet måling. Den efterfølgende kompletterede kørsel er registreret separat øverst med sine råværdier og metodebegrænsninger. Tre kolde starter, en gyldig controllerresponsmåling og den subjektive kameravurdering mangler fortsat.
 
 Den tidligere S1-observation `_DSF7360.JPG` viste samme forløb ved `4472/6000` med kanalmaske `7`, `E12 PR32 PA256 LYD16`, S1-serie `4471`, arbejde `1454 US`, interval `20000 US` og inddata `32/30/34`. Resultatside 2 præciserer den endelige afbrudte tælling til `4920/6000`.
 
@@ -118,11 +152,12 @@ Coveret `GRFP02.png` er et separat 160×224 RGB-billede fremstillet fra de samme
 
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
-- Tre reelle kolde starter med maksimum på højst 10.000 ms.
-- 6.000 komplette S1-billeder med alle numeriske budgetter overholdt.
-- Ni guidede controllerforløb og mindst tre inddataprøver pr. kanal.
-- Objektive kameramålinger og en separat subjektiv vurdering af spilbarhed.
-- Visuel og lydlig observation af den faktiske destinationskørsel.
+- Tre reelle kolde starter med maksimum på højst 10.000 ms; den komplette diagnostiske kørsel leverede den første på `1338 MS`.
+- En ren måleartefakt uden diagnostiske markører skal gentage 6.000 komplette S1-billeder og levere de endelige indlæsningstider.
+- Controllertildelingen skal overholde 2.000 ms, og en ny metode skal måle fysisk afbrydelse og genforbindelse uden operatørens separate reaktionstid.
+- Objektive kameramålinger er bestået i den komplette diagnostiske kørsel; en separat subjektiv vurdering af spilbarhed mangler.
+- Visuel observation af farverig GX-grafik er dokumenteret; en særskilt lydlig observation skal stadig registreres.
+- USB Loader GX' viste DiscID samt aktive 2D- og 3D-coverstier skal aflæses, fordi de seneste syv billeder viser stopportens resultatsider og ikke loadermenuerne.
 
 ### Registrerede destinationsobservationer for de foregående artefakter
 
