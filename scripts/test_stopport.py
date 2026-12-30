@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -14,7 +15,19 @@ def run(command, **kwargs):
     return subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True, **kwargs)
 
 
+def validate_gx_color_format():
+    source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
+    match = re.search(
+        r"GX_SetVtxAttrFmt\(\s*GX_VTXFMT0\s*,\s*GX_VA_CLR0\s*,\s*"
+        r"(GX_CLR_[A-Z]+)\s*,\s*(GX_[A-Z0-9]+)\s*,\s*0\s*\)",
+        source,
+    )
+    if match is None or match.groups() != ("GX_CLR_RGB", "GX_RGB8"):
+        raise RuntimeError("GX_VA_CLR0 skal bruge GX_CLR_RGB og 24-bit GX_RGB8 til GX_Color3u8")
+
+
 def main():
+    validate_gx_color_format()
     with tempfile.TemporaryDirectory(prefix="stopport-tests-") as temporary:
         base = Path(temporary)
         first = base / "first"
@@ -55,6 +68,7 @@ def main():
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print(result.stdout.strip())
+        print("Stopporttests: GX farveformat er 24-bit RGB")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationscripttests: 5 til fælde OK")
 
