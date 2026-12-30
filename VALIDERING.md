@@ -8,14 +8,14 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb`, og WBFS SHA256 er `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8`, og WBFS SHA256 er `34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
-| Destinationsscript | Fem tests bestået; standarddownload fra den fastlåste commit-URL og USB-kopiering meldt `KLAR` med bekræftet SHA256 |
+| Destinationsscript | Fem tests bestået; opdateret pin afventer standarddownload efter push |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
@@ -41,11 +41,11 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Kørsel `52793958705` på commit `7f4ad27756989789783f1e87b96b157f38bca153` bestod værtstests, Docker-bygning og artefaktsammenligning for den aktuelle bootheader-FST-artefakt og dens pin.
+GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Kørsel `52793958705` på commit `7f4ad27756989789783f1e87b96b157f38bca153` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende bootheader-FST-artefakt og dens pin. Kørsel `52794245072` på commit `53a7859cdfcdc42eb6e1acf6c0a8ac44cc1d10d3` bestod den efterfølgende dokumentationsopdatering. Den aktuelle timeoutartefakt afventer sin egen samlede CI-kørsel.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
-Destinationscriptets opdaterede standardkommando er kørt efter push mod den fastlåste raw-URL for commit `99596647654604cc583b82eba707427fffe5f51d`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede WBFS SHA256 `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
+Destinationscriptets standardkommando blev kørt efter push mod den fastlåste raw-URL for den foregående commit `99596647654604cc583b82eba707427fffe5f51d`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede den daværende WBFS SHA256 `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`. Den opdaterede pin for commit `6418bee6941ebbc2ba6bf3ac46853fa7aabd94f5` skal kontrolleres efter push. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
 
 GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen for den daværende scriptversion med `OK` for alle fire filer.
 
@@ -54,13 +54,13 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb  stopport.dol
-88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02  stopport [GRFP02].wbfs
+3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8  stopport.dol
+34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `99596647654604cc583b82eba707427fffe5f51d`.
+Artefaktcommit: `6418bee6941ebbc2ba6bf3ac46853fa7aabd94f5`.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 385.440 byte. Begge filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.072 byte. Begge filer er under FAT32s filstørrelsesgrænse.
 
 ## Destinationsresultat for stopporten
 
@@ -90,7 +90,9 @@ Den efterfølgende artefakt havde DOL SHA256 `e74c91cb550a58e1a1f30151dd762a2741
 
 Den tredje artefakt havde DOL SHA256 `57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958` og WBFS SHA256 `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`. Ved start gennem USBLoader GX frakobledes de tilknyttede controllere. Efter genforbindelse viste skærmen `1/3` og derefter `2/3`, mens MS-tælleren fortsatte. Efter tredje controller blev `FST PARSING FEJLEDE` vist. Da programmet ikke stoppede med `DI_OPEN FEJLEDE`, er direkte `IOS_Open` destinationsbekræftet for denne startkæde. Controllertællingen var rettet, men low-memory-FST-dataene kunne ikke parses.
 
-Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den aktuelle artefakt læser i stedet bootheaderen på partitionsdataoffset `0`, kontrollerer `GRFP02` og FST-metadata og læser derefter FST på headerens offset gennem `IOS_Ioctl` med `DVD_LOW_READ`. Low-memory-adresserne `0x80000038` og `0x8000003c` bruges ikke længere. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
+Den fjerde artefakt havde DOL SHA256 `cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb` og WBFS SHA256 `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`. Wii frøs ved tilkobling af tredje fjernbetjening. Der blev ikke registreret en fejllinje eller et præcist IOS-trin, så frysningspunktet er endnu ikke lokaliseret.
+
+Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den aktuelle diagnostiske artefakt bruger `IOS_OpenAsync` og `IOS_IoctlAsync` med `DVD_LOW_READ`, viser trin, offset og ventetid og markerer timeout efter 5.000 ms. Et udestående kald annulleres ikke; bufferen genbruges ikke, og programmet afsluttes ikke, før callback har afsluttet kalden. Formålet er at lokalisere frysningen uden at lade et sent IOS-svar skrive til en genbrugt buffer. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
 
 ## Tekniske fund for stopporten
 
@@ -99,7 +101,7 @@ Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_In
 - FST-filoffsets er relative til partitionsdataene. Dolphin commit `eb282819b2cf1a1fe8dcfa58a36354a777b3c0d0` viser i `VolumeWii::PartitionOffsetToRawOffset`, at den åbnede partitions data-base lægges til ved decrypting reads. Den anvendte `DVD_LOW_READ`-adressering med FSTens `offset >> 2` er derfor konsistent med IOS-kæden.
 - To midlertidige byggehypoteser blev afprøvet og forkastet. For artefakt `57a1d031...` er `0x5460 + 0x5df60 = 0x633c0`, så DOL slutter præcist ved FST-start uden overlap. Ekstra generering af `sys/fst.bin` før WIT-komponering ændrede ikke bootmetadata. Disc-layoutet er derfor ikke den påviste årsag til low-memory-parserfejlen.
 - Den fastlåste libogc-kilde commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `GX_Init` bruger `VIDEO_GetPreferredMode(NULL)`. Den tidligere diagnose konfigurerede `TVPal576IntDfScale` direkte. Stopporten gentager derfor pixelformat, feltmode, viewport, scissor og displaykopi eksplicit efter `GX_Init`. Dette er en kildebaseret hypotese til de tidligere billedfejl, ikke en destinationsbekræftet rodårsag.
-- Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene udføres sekventielt i hovedløkken og bruger ikke libdis statiske mutex.
+- Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene er asynkrone og sekventielle og bruger ikke libdis statiske mutex. Timeout annullerer ikke kalden; bufferen og filreferencen forbliver aktive, indtil callback er modtaget.
 - WITs `files/`-mappe er roden for de reelle filer. `files/stopport/level.bin` svarer derfor til programmets FST-sti `stopport/level.bin`.
 
 ## Byggeomgivelse

@@ -25,13 +25,13 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb  stopport.dol
-88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02  stopport [GRFP02].wbfs
+3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8  stopport.dol
+34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `99596647654604cc583b82eba707427fffe5f51d`.
+Artefaktcommit: `6418bee6941ebbc2ba6bf3ac46853fa7aabd94f5`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående artefakt beviste direkte IOS-åbning, men fejlede med `FST PARSING FEJLEDE`. Den aktuelle artefakt læser derfor bootheader og FST direkte fra partitionen i stedet for at bruge low-memory-pegeren. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående bootheaderversion frøs ved tilkobling af tredje controller uden en fejllinje. Den aktuelle diagnostiske version bruger asynkrone IOS-kald med trin, offset, ventetid og en timeout på 5.000 ms for at lokalisere stoppet. Det er ikke en destinationsbekræftet frysningsrettelse. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Destinationshistorik
 
@@ -43,7 +43,8 @@ To på hinanden følgende lokale bygninger gav byteidentiske artefakter med vær
 | `383610ae...` | DI-init fejlede med `0 FD -1`; controllermasken blev vist som antal, og PLUS nåede ikke klarfasen. |
 | `e74c91cb...` | Rettet controllervisning, men `DI_INIT FEJLEDE: 0 FD -1` gentoges på Wii. |
 | `57a1d031...` | Direkte IOS-åbning lykkedes, og controllertallet var korrekt, men low-memory-FST gav `FST PARSING FEJLEDE`. |
-| `cdbbbc6a...` | Bootheader og FST læses direkte fra partitionen; destinationsresultat afventes. |
+| `cdbbbc6a...` | Wii frøs ved tredje controller under den direkte bootheader-FST-version; præcist IOS-trin blev ikke registreret. |
+| `3c2b46fb...` | Asynkrone IOS-kald med trinmarkører og timeout afventer destinationsresultat. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

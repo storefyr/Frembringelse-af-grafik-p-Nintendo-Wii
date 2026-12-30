@@ -70,8 +70,8 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 ## Nuværende placering
 
 - Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
-- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb` og WBFS SHA256 `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`.
-- Den lokale bygning og de automatiske kontroller er bestået. To foregående artefakter viste `DI_INIT FEJLEDE: 0 FD -1`; den næste beviste direkte IOS-åbning, men fejlede i low-memory-FST. Den aktuelle artefakt læser bootheader og FST direkte fra partitionen og afventer retest via USBLoader GX. En bygning alene lukker ikke porten.
+- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `3c2b46fb33bb16a1104beb1e40f7200edd0764aef0666538a90a5786f1fe25d8` og WBFS SHA256 `34ed18b508de442465b59ea44629f85bd64563173fba8557b08275620c7ce35e`.
+- Den lokale bygning og de automatiske kontroller er bestået. To foregående artefakter viste `DI_INIT FEJLEDE: 0 FD -1`; den næste beviste direkte IOS-åbning, men fejlede i low-memory-FST. Bootheaderversionen frøs derefter ved tredje controller. Den aktuelle diagnostiske version bruger asynkrone IOS-kald med trinmarkører og timeout og afventer retest via USBLoader GX. En bygning alene lukker ikke porten.
 - Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md), arkivere alle resultatsider, gennemføre tre kolde starter og vurdere kameraets spilbarhed.
 - En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.
