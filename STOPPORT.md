@@ -7,15 +7,15 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846  stopport.dol
-3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e  stopport [GRFP02].wbfs
+fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be  stopport.dol
+e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `6f9cb087ae22c46a9545f24ddb5bc407c5279911`.
+Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den første Wii-kørsel med det nye kamera blev afbrudt ved `1873/6000` S1-billeder og `0/9` controllerforløb. Kameraet målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri og er dermed objektivt OK i den delvise kørsel. Controllertildelingen tog `3769 MS` mod grænsen 2000 ms. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). En komplet kørsel, tre kolde starter og den subjektive kameravurdering mangler. Stopporten er ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den registrerer nu controllertildelingen efter VIDEO og WPAD, men før GX-initialiseringen. Resultatside 5 viser separate VIDEO-, WPAD- og GX-tider. Den aktuelle artefakt afventer Wii-kørsel. Den foregående kameraartefakt målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri i en delvis kørsel, men controllertildelingen tog `3769 MS` mod grænsen 2000 ms. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
@@ -48,7 +48,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e`.
+2. Kontrollerer, at SHA256 er `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -73,7 +73,7 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ### 1. Controllertildeling og kold indlæsning
 
-Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms. MS-tælleren fortsætter derfor, mens der ventes på controllere.
+Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms. MS-tælleren fortsætter derfor, mens der ventes på controllere. Alle tre controllere skal være tændt og forbundet før programstart. GX initialiseres først efter registreringen, så grafikklargøring ikke forsinker tildelingen.
 
 Skærmen viser både faktisk antal og bitmaske. Maske `1` betyder kun kanal 1, maske `3` betyder kanal 1 og 2, og maske `7` betyder alle tre kanaler. `3/3` som maske er altså ikke tre controllere. PLUS behandles først, når alle tre kanaler er klar og programmet har nået klarskærmen.
 
@@ -192,6 +192,7 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
 - `GX_VA_CLR0` bruger `GX_CLR_RGB` og `GX_RGB8`. Det svarer til de tre U8-værdier, som `GX_Color3u8` sender. Den tidligere indstilling `GX_RGBA8` forventede fire bytes og forskød vertexstrømmen.
 - Kameraet bruger offset `(0, 40, 12)` fra gruppens centrum. Afstanden multipliceres kun, når gruppens horisontale radius overstiger 8, og kamerapositionen hæves til mindst 1 over hver obstacles top. Den tidligere roterende enkeltstråle med ni afstande og en mulig kolliderende reservekandidat er fjernet. Værtsresultatet er ikke en destinationsbekræftelse.
+- Controllertildelingen måles fra `boot_start` til kanalmaske `7`. VIDEO- og WPAD-initialisering er inkluderet, mens GX og sampleallokering først udføres efter registreringen. Resultatside 5 viser de tre init-tider separat. HOME er blokeret, indtil GX er klar.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
 - Testen skriver ikke til NAND og kræver ikke `libfat` eller ISO9660.
 - Den midlertidige pakkekilde `wii.leseratte10.de` er stadig en kendt omgåelse, som skal fjernes, når en officiel forsyningsvej fungerer.

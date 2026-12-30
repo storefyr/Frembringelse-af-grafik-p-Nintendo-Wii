@@ -8,7 +8,7 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846`, WBFS SHA256 er `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be`, WBFS SHA256 er `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
@@ -17,6 +17,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
 | Kameratests | Fem forløb på 6.000 billeder; mindst `99,07 %` synlige, højst `80 MS` okklusion og `0 MS` inde i geometri |
 | GX-formatkontrol | `GX_CLR_RGB` og 24 bit `GX_RGB8` kontrolleret mod `GX_Color3u8` |
+| Controllerrækkefølge | Tildeling registreres før GX-initialisering, og HOME er blokeret indtil GX er klar |
 | Covergenerering | To byteidentiske 160×224 RGB PNG-filer på 2.753 byte; signatur, CRC, dimensioner og rå data kontrolleret |
 | Destinationsscript | Ni tests bestået; WBFS og cover kopieres med bekræftet SHA256, og `--opdater` bevarer den foregående WBFS i en unik backupmappe |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
@@ -48,9 +49,9 @@ GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående 
 
 GitHub Actionskørsel `52833066563` på artefaktcommit `6f9cb087ae22c46a9545f24ddb5bc407c5279911` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Den efterfølgende kørsel `52833500563` på pin- og dokumentationscommit `4405da5c8fccbc24ca849e581da472c74124721a` bestod værtstests, kameratests, Docker-bygning og artefaktsammenligning.
 
-Den aktuelle kamera-download er kørt fra raw-URL for commit `4405da5c8fccbc24ca849e581da472c74124721a` med en tom, unik midlertidig USB-mappe. Scriptet hentede WBFS fra artefaktcommit `6f9cb087ae22c46a9545f24ddb5bc407c5279911` og coveret fra `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Begge filer blev kopieret med `Stopportdestination: KLAR`. Uafhængig `sha256sum` bekræftede WBFS `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
+Den daværende kamera-download er kørt fra raw-URL for commit `4405da5c8fccbc24ca849e581da472c74124721a` med en tom, unik midlertidig USB-mappe. Scriptet hentede WBFS fra artefaktcommit `6f9cb087ae22c46a9545f24ddb5bc407c5279911` og coveret fra `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Begge filer blev kopieret med `Stopportdestination: KLAR`. Uafhængig `sha256sum` bekræftede WBFS `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
 
-Opdatering med `--opdater` er kørt fra raw-URL for commit `c98c1e45f1d0173c4296cadca7da2fb372da8fe9` mod en simuleret USB-mappe med den rigtige foregående WBFS. Scriptet bevarede den gamle fil i en unik `kontrol-backup-`-mappe og installerede den nye WBFS og coveret med `Stopportdestination: KLAR`. Uafhængig `sha256sum` bekræftede ny WBFS `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e`, uændret backup `72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52833896488` på samme commit bestod værtstests, ni destinations tests, kameratests, Docker-bygning og artefaktsammenligning.
+Opdatering med `--opdater` er kørt fra raw-URL for commit `c98c1e45f1d0173c4296cadca7da2fb372da8fe9` mod en simuleret USB-mappe med den rigtige foregående WBFS. Scriptet bevarede den gamle fil i en unik `kontrol-backup-`-mappe og installerede den nye WBFS og coveret med `Stopportdestination: KLAR`. Uafhængig `sha256sum` bekræftede ny WBFS `3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e`, uændret backup `72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52833896488` på samme commit bestod værtstests, ni destinationscripttests, kameratests, Docker-bygning og artefaktsammenligning.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
@@ -69,15 +70,15 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846  stopport.dol
-3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e  stopport [GRFP02].wbfs
+fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be  stopport.dol
+e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `6f9cb087ae22c46a9545f24ddb5bc407c5279911`.
+Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.104 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.776 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
 ## Destinationsresultat for stopporten
 
@@ -93,7 +94,7 @@ Den foregående WBFS-artefakt med DOL SHA256 `5ffd0729ac0905bdeeb4e42263c9abd3c3
 | Side 6, `_DSF7378.JPG` | Kamera alle synlige `22,68 % / 95 %`; fuld okklusion maksimum `6560 MS / 1000`; kamera i geometri maksimum `3300 MS / 100`; sammenhængende S1 `4920/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Kamera ikke bestået; objektkrav og manglende fil bestået |
 | Side 7, `_DSF7379.JPG` | Kræver notering af kold tid, to yderligere genstarter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
 
-Den aktuelle artefakt med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846` har nu et destinationsresultat fra en delvis kørsel. Den blev afbrudt med HOME ved `1873/6000` S1-billeder og `0/9` controllerforløb. Kameraet er destinationsbekræftet som OK i denne delvise kørsel, mens controllertildelingen på `3769 MS` stadig overskrider grænsen. Alle syv resultatsider er arkiveret:
+Kamerartefakten med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846` har et destinationsresultat fra en delvis kørsel. Den blev afbrudt med HOME ved `1873/6000` S1-billeder og `0/9` controllerforløb. Kameraet er destinationsbekræftet som OK i denne delvise kørsel, mens controllertildelingen på `3769 MS` stadig overskrider grænsen. Alle syv resultatsider er arkiveret:
 
 | Side og billede | Registrerede råværdier | Vurdering |
 | --- | --- | --- |
@@ -105,7 +106,7 @@ Den aktuelle artefakt med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d
 | Side 6, `_DSF7386.JPG` | Kamera alle synlige `100,00 %`; fuld okklusion maksimum `0 MS`; kamera i geometri maksimum `0 MS`; sammenhængende S1 `1873/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Objektive kamerakrav og objektkrav bestået i den delvise kørsel |
 | Side 7, `_DSF7387.JPG` | Kræver tre kolde starter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
 
-Disse målinger erstatter ikke den foregående artefakts historik ovenfor. En komplet S1-måling, ni controllerforløb, tre kolde starter og den subjektive kameravurdering mangler fortsat.
+Disse målinger erstatter ikke den foregående artefakts historik ovenfor. En komplet S1-måling, ni controllerforløb, tre kolde starter og den subjektive kameravurdering mangler fortsat. Den nyeste artefakt med DOL SHA256 `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` er bygget for at registrere controllertildelingen før GX, men har endnu intet destinationsresultat.
 
 Den tidligere S1-observation `_DSF7360.JPG` viste samme forløb ved `4472/6000` med kanalmaske `7`, `E12 PR32 PA256 LYD16`, S1-serie `4471`, arbejde `1454 US`, interval `20000 US` og inddata `32/30/34`. Resultatside 2 præciserer den endelige afbrudte tælling til `4920/6000`.
 
@@ -180,6 +181,7 @@ Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_In
 - Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene er asynkrone og sekventielle og bruger ikke libdis statiske mutex. Timeout annullerer ikke kalden; bufferen og filreferencen forbliver aktive, indtil callback er modtaget. HOME blokeres under aktive kald, og `DI CLOSE` følger samme regel. Parserens fejlsted og varige filstatusser registreres separat.
 - Den fastlåste libogc-header commit `20d90e944b83c8991538e88b00b1e5f309428e85` definerer `GX_RGB8` som 24 bit RGB og `GX_RGBA8` som 32 bit RGBA. `emit_vertex()` bruger `GX_Color3u8`, som sender præcist tre U8-værdier. Den tidligere kombination `GX_CLR_RGB` og `GX_RGBA8` lod derfor GX forvente fire farvebytes, mens CPUen sendte tre. Det forskød vertexstrømmen ved første geometri og passer med den destinationslokaliserede frysning ved `GRAFIK START`. Formatet er rettet til `GX_CLR_RGB` og `GX_RGB8`; den efterfølgende destinationskørsel viste farverige kasser og partikler uden den tidligere frysning.
 - Den foregående kamerakollision afprøvede ni afstande langs samme stråle. Hvis alle var blokerede, blev den sidste kandidat alligevel brugt, og målet kunne også ligge inde i geometri. Den nye portable modul bruger et fast højt offset, gruppetilpasset afstand og tvungen placering over geometriens toppe. Direkte tests af den faktiske modul giver mindst `99,07 %` synlighed, højst `80 MS` okklusion og `0 MS` inde i geometri over fem gange 6.000 billeder. Dette er et værtsresultat, ikke en Wii-validering.
+- Den Wii-målte controllertildeling på `3769 MS` omfattede ventetid efter, at controllere kunne være klar, fordi GX og sampleallokering blev initialiseret før hovedløkkens tildelingskontrol. Den nyeste artefakt registrerer maske `7` efter VIDEO og WPAD, men før GX. Kontraktens starttidspunkt og 2.000 ms-grænse er uændrede. Resultatside 5 viser VIDEO-, WPAD- og GX-tider separat for at skelne initialisering fra egentlig ventetid.
 - `scripts/pak_stopport_cover.py` fremstiller coveret med Python standardbibliotek fra `level.txt` og `graphics.txt`. Startobjekterne og den deterministiske partikelrækkefølge stammer fra programmets initialisering. Projektile- og partikelstørrelser har et minimalt coverformat på 0,10 for at forblive synlige ved 160×224. Coveret er illustrativt og ikke en måling af gengivelseshastighed eller billedkvalitet.
 - En dokumentationsnote om `ASND_SetInfiniteVoice` blev efterprøvet mod den fastlåste implementering i libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85`. Implementeringen initialiserer selv stemmens adresser, løkke, lydstyrke og flag og returnerer `SND_OK` for gyldige argumenter. Den kræver ikke et forudgående `ASND_SetVoice`-kald i denne kildeversion. Lyd-API'et er derfor ikke ændret på grundlag af den afvigende dokumentationsnote, og hypotesen er ikke destinationsbekræftet som rodårsag.
 - WITs `files/`-mappe er roden for de reelle filer. `files/stopport/level.bin` svarer derfor til programmets FST-sti `stopport/level.bin`.

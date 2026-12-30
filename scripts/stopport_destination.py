@@ -8,9 +8,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-ARTEFAKT_COMMIT = "6f9cb087ae22c46a9545f24ddb5bc407c5279911"
+ARTEFAKT_COMMIT = "461a29a3944bb3c9d672c7ca11384a26dd665b6c"
 FILNAVN = "stopport [GRFP02].wbfs"
-FORVENTET_SHA256 = "3f79f2b29b36fe0bd477b00f4b2a8ecb7ce43141c22bf8e5cffc57486df2629e"
+FORVENTET_SHA256 = "e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b"
 ARTEFAKT_URL = (
     "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/"
     + ARTEFAKT_COMMIT
