@@ -8,14 +8,14 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958`, og WBFS SHA256 er `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb`, og WBFS SHA256 er `88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
-| Destinationsscript | Fem tests bestået; standarddownload fra den fastlåste commit-URL og USB-kopiering meldt `KLAR` med bekræftet SHA256 |
+| Destinationsscript | Fem tests bestået; opdateret pin afventer standarddownload efter push |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
@@ -27,6 +27,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | DOLafsnit | To gyldige afsnit |
 | DOLstartpunkt | `0x80003f00` |
 | FST | Fem poster med præcist de tre forventede stopportfiler |
+| Bootmetadata | DiscID, FST-størrelse og maksimum samt ikke-overlap med `main.dol` bestået |
 | Udpakkede stopportdata | Byteidentiske med de genererede kilder |
 | Dobbelt datagenerering | Byteidentisk |
 | `level.bin` | 512 byte |
@@ -40,11 +41,11 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den aktuelle artefakt.
+GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Den aktuelle artefakt afventer sin egen samlede CI-kørsel.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
-Destinationscriptets opdaterede standardkommando er kørt efter push mod den fastlåste raw-URL for commit `ec86749af9451230addb1e21d13b4132f2ef1e79`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede WBFS SHA256 `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
+Destinationscriptets standardkommando blev kørt efter push mod den fastlåste raw-URL for den foregående commit `ec86749af9451230addb1e21d13b4132f2ef1e79`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede den daværende WBFS SHA256 `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`. Den opdaterede pin for commit `99596647654604cc583b82eba707427fffe5f51d` skal kontrolleres efter push. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
 
 GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen for den daværende scriptversion med `OK` for alle fire filer.
 
@@ -53,17 +54,17 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958  stopport.dol
-7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482  stopport [GRFP02].wbfs
+cdbbbc6a633c8f1cd6a28c058cd2a8d50c2c95307a505b71b5f99c6dcec022cb  stopport.dol
+88ecf91b71fced2eba024040e6b740304008c40f874788f85bd904ffa8907a02  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `ec86749af9451230addb1e21d13b4132f2ef1e79`.
+Artefaktcommit: `99596647654604cc583b82eba707427fffe5f51d`.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 384.864 byte. Begge filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 385.440 byte. Begge filer er under FAT32s filstørrelsesgrænse.
 
 ## Destinationsresultat for stopporten
 
-Der er endnu ikke registreret en kørsel af den aktuelle artefakt på den fysiske Wii. Stopporten er derfor ikke bestået. Den foregående artefakt har en registreret fejlobservation, som er dokumenteret nedenfor. Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md) og udfylde registreringsskabelonen dér samt arkivere alle syv resultatsider efter retest.
+Der er endnu ikke registreret en kørsel af den aktuelle artefakt på den fysiske Wii. Stopporten er derfor ikke bestået. De foregående artefakter har registrerede fejlobservationer, som er dokumenteret nedenfor. Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md) og udfylde registreringsskabelonen dér samt arkivere alle syv resultatsider efter retest.
 
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
@@ -87,14 +88,18 @@ Diagnosen er todelt. Den gamle skærmtekst brugte `controller_mask` direkte som 
 
 Den efterfølgende artefakt havde DOL SHA256 `e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689` og WBFS SHA256 `83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3`. Controllervisningen var rettet, men retest gennem USBLoader GX gav igen `DI_INIT FEJLEDE: 0 FD -1 - KRAEVER AHBPROT OG USBLOADER GX`. Den hidtidige AHBPROT-instruks løste derfor ikke discadgangen.
 
-Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de gamle artefakter, men beviser ikke, at `/dev/di` kan åbnes uden AHBPROT. Den aktuelle artefakt kalder derfor `IOS_Open` direkte og bruger `IOS_Ioctl` med `DVD_LOW_READ` på samme måde som libogcs `DI_Read`. Formålet er at skelne libogcs portvagt fra en reel IOS-afvisning. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
+Den tredje artefakt havde DOL SHA256 `57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958` og WBFS SHA256 `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`. Ved start gennem USBLoader GX frakobledes de tilknyttede controllere. Efter genforbindelse viste skærmen `1/3` og derefter `2/3`, mens MS-tælleren fortsatte. Efter tredje controller blev `FST PARSING FEJLEDE` vist. Da programmet ikke stoppede med `DI_OPEN FEJLEDE`, er direkte `IOS_Open` destinationsbekræftet for denne startkæde. Controllertællingen var rettet, men low-memory-FST-dataene kunne ikke parses.
+
+Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den aktuelle artefakt læser i stedet bootheaderen på partitionsdataoffset `0`, kontrollerer `GRFP02` og FST-metadata og læser derefter FST på headerens offset gennem `IOS_Ioctl` med `DVD_LOW_READ`. Low-memory-adresserne `0x80000038` og `0x8000003c` bruges ikke længere. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
 
 ## Tekniske fund for stopporten
 
 - Den faktiske WIT-genererede FST giver rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen. Den portable parser og den uafhængige Pythonvalidator er rettet og testet mod dette format.
-- FST-filoffsets er partitionsrelative. Dolphin commit `eb282819b2cf1a1fe8dcfa58a36354a777b3c0d0` viser i `VolumeWii::PartitionOffsetToRawOffset`, at den åbnede partitions base lægges til ved decrypting reads. Den anvendte `DVD_LOW_READ`-adressering med FSTens `offset >> 2` er derfor konsistent med IOS-kæden.
+- Bootheaderen læses på partitionsdataoffset `0`. Felterne ved `0x424`, `0x428` og `0x42c` angiver FST-offset, størrelse og maksimum som big-endian-værdier, der multipliceres med fire. Validatoren kontrollerer størrelsen mod den udpakkede FST og at `main.dol` ikke overlapper FST.
+- FST-filoffsets er relative til partitionsdataene. Dolphin commit `eb282819b2cf1a1fe8dcfa58a36354a777b3c0d0` viser i `VolumeWii::PartitionOffsetToRawOffset`, at den åbnede partitions data-base lægges til ved decrypting reads. Den anvendte `DVD_LOW_READ`-adressering med FSTens `offset >> 2` er derfor konsistent med IOS-kæden.
+- To midlertidige byggehypoteser blev afprøvet og forkastet. For artefakt `57a1d031...` er `0x5460 + 0x5df60 = 0x633c0`, så DOL slutter præcist ved FST-start uden overlap. Ekstra generering af `sys/fst.bin` før WIT-komponering ændrede ikke bootmetadata. Disc-layoutet er derfor ikke den påviste årsag til low-memory-parserfejlen.
 - Den fastlåste libogc-kilde commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `GX_Init` bruger `VIDEO_GetPreferredMode(NULL)`. Den tidligere diagnose konfigurerede `TVPal576IntDfScale` direkte. Stopporten gentager derfor pixelformat, feltmode, viewport, scissor og displaykopi eksplicit efter `GX_Init`. Dette er en kildebaseret hypotese til de tidligere billedfejl, ikke en destinationsbekræftet rodårsag.
-- Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` kaldes ikke. IOS-kaldene udføres sekventielt i hovedløkken og bruger ikke libdis statiske mutex.
+- Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene udføres sekventielt i hovedløkken og bruger ikke libdis statiske mutex.
 - WITs `files/`-mappe er roden for de reelle filer. `files/stopport/level.bin` svarer derfor til programmets FST-sti `stopport/level.bin`.
 
 ## Byggeomgivelse
