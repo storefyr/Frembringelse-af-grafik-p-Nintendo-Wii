@@ -33,7 +33,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den destinationsbekræftede RGB8-version viser nu farverige kasser og partikler på Wii og har dermed passeret det tidligere stop ved `GRAFIK START`. Den nyeste resultatoversigt viser `OK` for hukommelse, indlæsning, objekter og manglende fil, men fortsat `FEJL` for komplette billeder, controllere, kamera og den tekniske samling. Alle syv resultatsider med råværdier mangler. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den destinationsbekræftede RGB8-version viser nu farverige kasser og partikler på Wii og har dermed passeret det tidligere stop ved `GRAFIK START`. Det nyeste S1-billede viser `4472/6000` med alle tre kanaler og alle krævede objekter aktive. Hvis den efterfølgende resultatside tilhører samme kørsel, er den afbrudt med HOME før målingen var færdig. Oversigten viser `OK` for hukommelse, indlæsning, objekter og manglende fil, men `FEJL` for komplet forløb, billeder, controllere, kamera og teknisk samling. Alle syv resultatsider med råværdier mangler. Stopporten er ikke bestået.
 
 Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 24 bit RGB, men GX var konfigureret til 32 bit `GX_RGBA8`. Farveformatet er nu 24 bit `GX_RGB8`, og en regressionstest kontrollerer kombinationen. De diagnostiske markører og deres påvirkning af indlæsningstiderne er bevaret, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
@@ -55,7 +55,7 @@ Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 
 | `3c2b46fb...` | Nåede sidste lydblok `00084000 22560`; derefter blev HOME, FST-parserfejl og ny frysning observeret i en ikke fuldt afklaret rækkefølge. |
 | `0235b394...` | Vedvarende `FIL READ stopport/audio.bin` og sidste `DI READ 00084000 22560: 0 MS`; det præcise stopsted var ikke synligt. |
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
-| `5ffd0729...` | Farverige kasser og partikler vises efter RGB8-rettelsen. Nyeste oversigt har `OK` for hukommelse, indlæsning, objekter og manglende fil, men `FEJL` for komplette billeder, controllere, kamera og teknisk samling. |
+| `5ffd0729...` | Farverige kasser og partikler vises efter RGB8-rettelsen. S1 nåede mindst `4472/6000` med alle kanaler og objekter aktive, før en formodet HOME-afbrydelse. Kameraets FEJL afventer råværdien på resultatside 6. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 
