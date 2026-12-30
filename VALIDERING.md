@@ -38,7 +38,11 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionsresultatet for den aktuelle artefakt registreres efter push. De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengivelse, lyd, controllertid eller kamera på Wii.
+GitHub Actionskørsel `52773963136` på commit `4b632f7599ce2b8f177d5162ad71a89891313af1` bestod værtstests, Docker-bygning og artefaktsammenligning. Loggen viser de samme DOL- og WBFS-hashes som de lokale bygninger og `OK` for begge stopportfiler og begge historiske grafikfiler.
+
+Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
+
+De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengivelse, lyd, controllertid eller kamera på Wii.
 
 ## Aktuel artefaktidentitet for stopporten
 

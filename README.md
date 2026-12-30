@@ -29,7 +29,7 @@ Aktuelle artefakter:
 3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502  stopport [GRFP02].wbfs
 ```
 
-To på hinanden følgende lokale bygninger i den stokastiske symbolsyntetisators sandkasse gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret.
+To på hinanden følgende lokale bygninger i den stokastiske symbolsyntetisators sandkasse gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. GitHub Actionskørsel `52773963136` bekræftede de samme hashes og `OK` for alle fire artefakter. Destinationsresultatet for netop denne artefakt er endnu ikke registreret.
 
 ## Destinationshistorik
 
