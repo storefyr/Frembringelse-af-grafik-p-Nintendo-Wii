@@ -12,6 +12,7 @@ typedef struct {
 } FstView;
 
 int fst_view_init(FstView *view, const void *data, size_t size);
+unsigned fst_error_line(void);
 int fst_find(const FstView *view, const char *path, uint32_t *offset_shifted, uint32_t *file_size);
 
 #endif

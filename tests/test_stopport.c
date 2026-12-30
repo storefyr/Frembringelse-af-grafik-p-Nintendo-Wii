@@ -80,6 +80,7 @@ static int test_fst(void)
     uint32_t file_size = 0;
 
     CHECK(fst_view_init(&view, data, size));
+    CHECK(fst_error_line() == 0u);
     CHECK(view.entry_count == 6u && view.strings_offset == 72u);
     CHECK(fst_find(&view, "stopport/level.bin", &offset, &file_size));
     CHECK(offset == 0x1234u && file_size == 568u);
@@ -105,6 +106,7 @@ static int test_fst(void)
     size = make_fst(data);
     CHECK(fst_view_init(&view, data, size));
     CHECK(!fst_view_init(&view, data, 12));
+    CHECK(fst_error_line() != 0u);
     CHECK(!fst_find(&view, "root.txt", &offset, &file_size));
 
     memcpy(malformed, data, size);

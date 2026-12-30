@@ -120,6 +120,7 @@ static int disc_io_pending;
 static int disc_timed_out;
 static u32 disc_wait_ms;
 static const char *disc_step;
+static char disc_status[96];
 static u32 disc_command[8] __attribute__((aligned(32)));
 static const char disc_path[] __attribute__((aligned(32))) = "/dev/di";
 static u8 boot_header[BOOT_HEADER_SIZE] __attribute__((aligned(32)));
@@ -441,6 +442,7 @@ static int ensure_disc(void)
             return 0;
         }
         fst_size = (u32)fst_size_wide;
+        snprintf(disc_status, sizeof(disc_status), "BOOT OK FST %08X %u", fst_offset, fst_size);
         if (fst_data == NULL) {
             fst_data = memalign(32, fst_size);
             if (fst_data == NULL) {
@@ -455,10 +457,13 @@ static int ensure_disc(void)
             }
             return 0;
         }
+        snprintf(disc_status, sizeof(disc_status), "FST READ OK");
         if (!fst_view_init(&fst_view, fst_data, fst_size)) {
-            set_error("FST PARSING FEJLEDE: %08X %u", fst_offset, fst_size);
+            set_error("FST PARSING FEJLEDE: %08X %u L%u R%u/%u", fst_offset, fst_size,
+                fst_error_line(), ((u8 *)fst_data)[0], read_be32((u8 *)fst_data + 8));
             return 0;
         }
+        snprintf(disc_status, sizeof(disc_status), "FST OK");
         fst_ready = 1;
     }
     return 1;
@@ -538,6 +543,7 @@ static int read_disc_file(const char *path, u8 **data, u32 *size)
         set_error("ALLOKERING FEJLEDE: %s %u", path, file_size);
         return 0;
     }
+    snprintf(disc_status, sizeof(disc_status), "FIL READ %s", path);
     result = disc_read(offset_shifted, buffer, file_size);
     if (result != 0) {
         free(buffer);
@@ -546,6 +552,7 @@ static int read_disc_file(const char *path, u8 **data, u32 *size)
         }
         return 0;
     }
+    snprintf(disc_status, sizeof(disc_status), "FIL OK %s", path);
     *data = buffer;
     *size = file_size;
     return 1;
@@ -1301,6 +1308,7 @@ static void draw_hud(void)
         case PHASE_ERROR:
             hud_row(3, "FEJL - PROGRAMMET ER IKKE FROSSET");
             hud_row(5, error_message);
+            hud_row(11, disc_status);
             if (disc_io_pending) {
                 hud_row(7, "IOS KALD AKTIV - SLUK OG TAEND WII");
                 hud_format(9, "VENTETID: %u MS", disc_wait_ms);
@@ -1313,10 +1321,13 @@ static void draw_hud(void)
             break;
     }
     if (phase != PHASE_ERROR) {
+        hud_row(15, disc_status);
         if (disc_io_pending) {
             hud_format(17, "%s: %u MS", disc_step, disc_wait_ms);
+            hud_row(19, "HOME BLOKERET UNDER IOS-KALD");
+        } else {
+            hud_row(19, "HOME: AFSLUT OG VIS RESULTATER");
         }
-        hud_row(19, "HOME: AFSLUT OG VIS RESULTATER");
     }
     for (index = 20; index < 24; index++) {
         hud_row(index, "");
@@ -1804,7 +1815,7 @@ int main(void)
     while (running && SYS_MainLoop()) {
         WPAD_ScanPads();
         update_controller_activity();
-        if (any_button_down(WPAD_BUTTON_HOME)) {
+        if (!disc_io_pending && any_button_down(WPAD_BUTTON_HOME)) {
             if (phase == PHASE_SUMMARY || phase == PHASE_ERROR) {
                 running = 0;
                 continue;
@@ -1926,7 +1937,17 @@ int main(void)
         ASND_End();
     }
     if (disc_fd >= 0) {
-        IOS_Close(disc_fd);
+        s32 result;
+
+        begin_disc_io("DI CLOSE");
+        result = IOS_CloseAsync(disc_fd, disc_io_callback, NULL);
+        if (result == 0) {
+            result = wait_disc_io();
+        }
+        end_disc_io();
+        if (result < 0 && phase != PHASE_ERROR) {
+            set_error("DI CLOSE FEJLEDE: %d", result);
+        }
         disc_fd = -1;
     }
     WPAD_Shutdown();
