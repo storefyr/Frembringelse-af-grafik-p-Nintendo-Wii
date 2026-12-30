@@ -40,7 +40,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Den efterfølgende commit samler den nye artefaktpin og dokumentationen, så hash og artefakt kontrolleres som én enhed.
+GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den aktuelle artefakt.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
