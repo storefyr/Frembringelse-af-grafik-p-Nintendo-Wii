@@ -36,9 +36,25 @@ def validate_controller_assignment_order():
         raise RuntimeError("HOME skal være blokeret, indtil GX er klar")
 
 
+def validate_controller_timing_wiring():
+    source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
+    required = [
+        '#include "controller_timing.h"',
+        "controller_timing_advance(&controller_timing, read_controller_probe(channel), now_ms)",
+        "if (status == WPAD_ERR_NOT_READY)",
+        "if (!controller_valid[index] || disconnect_times[index] > 500u || reconnect_times[index] > 2000u)",
+    ]
+    for text in required:
+        if text not in source:
+            raise RuntimeError(f"Controllermålingen mangler korrekt kobling: {text}")
+    if "SOM MARKERING" in source or "controller_mark" in source:
+        raise RuntimeError("Den operatørafhængige A-markering skal være fjernet")
+
+
 def main():
     validate_gx_color_format()
     validate_controller_assignment_order()
+    validate_controller_timing_wiring()
     with tempfile.TemporaryDirectory(prefix="stopport-tests-") as temporary:
         base = Path(temporary)
         first = base / "first"
@@ -77,6 +93,15 @@ def main():
             "-lm", "-o", str(camera_executable),
         ])
         camera_result = run([str(camera_executable), str(first / "level.bin")])
+        controller_executable = base / "test_controller_timing"
+        run(compiler + [
+            "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-pedantic",
+            "-I", str(ROOT / "program" / "source"),
+            str(ROOT / "tests" / "test_controller_timing.c"),
+            str(ROOT / "program" / "source" / "controller_timing.c"),
+            "-o", str(controller_executable),
+        ])
+        controller_result = run([str(controller_executable)])
         invalid = base / "invalid"
         shutil.copytree(source, invalid)
         audio = invalid / "audio.txt"
@@ -91,8 +116,10 @@ def main():
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print(result.stdout.strip())
         print(camera_result.stdout.strip())
+        print(controller_result.stdout.strip())
         print("Stopporttests: GX farveformat er 24 bit RGB")
         print("Stopporttests: Controllertildeling registreres før GX-initialisering")
+        print("Stopporttests: Controllermåling bruger radiotilstande uden operatørmarkering")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationsscripttests: 9 til fælde OK")

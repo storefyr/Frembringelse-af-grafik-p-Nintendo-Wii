@@ -15,6 +15,7 @@
 #include <wiiuse/wpad.h>
 
 #include "camera.h"
+#include "controller_timing.h"
 #include "data.h"
 #include "fst.h"
 
@@ -46,13 +47,6 @@ typedef enum {
     PHASE_SUMMARY,
     PHASE_ERROR
 } TestPhase;
-
-typedef enum {
-    CONTROLLER_PROMPT_DISCONNECT,
-    CONTROLLER_WAIT_DISCONNECT,
-    CONTROLLER_PROMPT_RECONNECT,
-    CONTROLLER_WAIT_RECONNECT
-} ControllerStep;
 
 typedef struct {
     float x;
@@ -189,10 +183,10 @@ static u32 release_times[LOAD_CYCLE_COUNT];
 static u32 cycles_completed;
 static u32 disconnect_times[CONTROLLER_TEST_COUNT];
 static u32 reconnect_times[CONTROLLER_TEST_COUNT];
+static int controller_valid[CONTROLLER_TEST_COUNT];
 static u32 controller_completed;
 static u32 controller_test_index;
-static ControllerStep controller_step;
-static u64 controller_mark;
+static ControllerTiming controller_timing;
 static int missing_test_done;
 static int missing_file_handled;
 static int stats_computed;
@@ -205,6 +199,8 @@ static u64 boot_start;
 static int gx_ready;
 static u32 video_init_ms;
 static u32 wpad_init_ms;
+static u32 wpad_enabled_ms;
+static u32 channel_ready_ms[STOPPORT_PLAYER_COUNT];
 static u32 gx_init_ms;
 
 static u32 elapsed_us(u64 start, u64 end)
@@ -299,6 +295,21 @@ static void update_controller_activity(void)
 
         if (WPAD_Probe((s32)index, &type) == WPAD_ERR_NONE) {
             controller_mask |= 1u << index;
+        }
+    }
+}
+
+static void update_assignment_times(void)
+{
+    u32 now_ms = diff_msec(boot_start, gettime());
+    u32 index;
+
+    if (wpad_enabled_ms == 0xffffffffu && WPAD_GetStatus() == WPAD_STATE_ENABLED) {
+        wpad_enabled_ms = now_ms;
+    }
+    for (index = 0; index < STOPPORT_PLAYER_COUNT; index++) {
+        if ((controller_mask & (1u << index)) && channel_ready_ms[index] == 0xffffffffu) {
+            channel_ready_ms[index] = now_ms;
         }
     }
 }
@@ -1146,9 +1157,12 @@ static void draw_hud(void)
         case PHASE_ASSIGN:
             hud_format(3, "CONTROLLERE KLAR: %u/3  MASKE: %u  TID: %u MS",
                 controller_count(), controller_mask, diff_msec(boot_start, gettime()));
-            hud_row(5, "TILSLUT OG TAEND TRE WII-CONTROLLERE");
-            hud_row(6, "KANAL 1/2/3 = SPILLER 1/2/3");
-            hud_row(8, "GRAENSE FOR TILDELING: 2000 MS");
+            hud_row(5, "TAEND TRE CONTROLLERE FOER PROGRAMSTART");
+            hud_format(6, "WPAD KLAR: %u MS", wpad_enabled_ms);
+            hud_format(7, "KANAL 1 KLAR: %u MS", channel_ready_ms[0]);
+            hud_format(8, "KANAL 2 KLAR: %u MS", channel_ready_ms[1]);
+            hud_format(9, "KANAL 3 KLAR: %u MS", channel_ready_ms[2]);
+            hud_row(11, "GRAENSE FOR TILDELING: 2000 MS");
             break;
         case PHASE_COLD:
             hud_row(3, "KOLD INDLAESNING OG FOERSTE INTERAKTIVE BILLEDE");
@@ -1177,21 +1191,20 @@ static void draw_hud(void)
             break;
         case PHASE_CONTROLLERS: {
             u32 channel = controller_test_index % 3u;
-            u32 other = (channel + 1u) % 3u;
             u32 cycle = controller_test_index / 3u + 1u;
 
             hud_format(3, "CONTROLLERTEST %u/9: KANAL %u CYKLUS %u",
                 controller_test_index + 1u, channel + 1u, cycle);
-            if (controller_step == CONTROLLER_PROMPT_DISCONNECT) {
-                hud_format(5, "TRYK A PAA C%u SOM MARKERING - AFBRYD DEREFTER C%u", other + 1u, channel + 1u);
-            } else if (controller_step == CONTROLLER_WAIT_DISCONNECT) {
-                hud_format(5, "VENTER PAA AT C%u MELDER AFBRUDT", channel + 1u);
-            } else if (controller_step == CONTROLLER_PROMPT_RECONNECT) {
-                hud_format(5, "TRYK A PAA C%u SOM MARKERING - TAEND DEREFTER C%u", other + 1u, channel + 1u);
+            if (controller_timing.state == CONTROLLER_TIMING_DISCONNECT) {
+                hud_format(5, "TAG BATTERIERNE UD AF C%u", channel + 1u);
+                hud_row(7, "AFBRYD MAALES FRA SIDSTE KLARE PROEVE");
+            } else if (controller_timing.link_ms == UINT32_MAX) {
+                hud_format(5, "SAET BATTERIERNE I C%u OG TRYK PAA EN KNAP", channel + 1u);
+                hud_row(7, "BRUG IKKE POWER ELLER SYNC");
             } else {
-                hud_format(5, "VENTER PAA AT C%u ER KLAR", channel + 1u);
+                hud_format(5, "RADIOFORBINDELSE REGISTRERET - VENTER PAA C%u", channel + 1u);
+                hud_row(7, "GEN MAALES FRA RADIOFORBINDELSE TIL KLAR TILDELING");
             }
-            hud_row(7, "MARKERING FOER HANDLING - OPERATORFORSINKELSE ER INKLUDERET");
             break;
         }
         case PHASE_ERROR:
@@ -1441,7 +1454,7 @@ static int controllers_ok(void)
         return 0;
     }
     for (index = 0; index < CONTROLLER_TEST_COUNT; index++) {
-        if (disconnect_times[index] > 500u || reconnect_times[index] > 2000u) {
+        if (!controller_valid[index] || disconnect_times[index] > 500u || reconnect_times[index] > 2000u) {
             return 0;
         }
     }
@@ -1514,12 +1527,18 @@ static void draw_summary(void)
             hud_format(5, "INDDATA P95: %u US / 60000  PROEVER %u", input_p95, input_count);
             hud_format(6, "INDDATA C1/C2/C3: %u/%u/%u - MINST 3", input_counts[0], input_counts[1], input_counts[2]);
             for (index = 0; index < controller_completed && index < 9u; index++) {
-                hud_format(8u + index, "C%u #%u: AFBRYD %u MS  GEN %u MS",
-                    index % 3u + 1u, index / 3u + 1u, disconnect_times[index], reconnect_times[index]);
+                if (controller_valid[index]) {
+                    hud_format(8u + index, "C%u #%u: AFBRYD %u MS  GEN %u MS",
+                        index % 3u + 1u, index / 3u + 1u, disconnect_times[index], reconnect_times[index]);
+                } else {
+                    hud_format(8u + index, "C%u #%u: UGYLDIG MAALING",
+                        index % 3u + 1u, index / 3u + 1u);
+                }
             }
             hud_format(17, "INIT VIDEO %u MS WPAD %u MS GX %u MS",
                 video_init_ms, wpad_init_ms, gx_init_ms);
-            hud_row(18, "INDDATA: REGISTRERET TAST TIL SIMULERINGSSVAR");
+            hud_format(18, "WPAD KLAR %u MS  C1/C2/C3 %u/%u/%u MS", wpad_enabled_ms,
+                channel_ready_ms[0], channel_ready_ms[1], channel_ready_ms[2]);
             hud_row(19, "KANALBASERET TILDELING - IKKE CONTROLLER ID");
             break;
         case 5:
@@ -1559,54 +1578,56 @@ static void test_missing_file(void)
     missing_file_handled = !fst_find(&fst_view, "stopport/mangler.bin", &offset, &size);
 }
 
+static ControllerProbe read_controller_probe(u32 channel)
+{
+    u32 type = 0;
+    s32 status = WPAD_Probe((s32)channel, &type);
+
+    if (status == WPAD_ERR_NONE) {
+        return CONTROLLER_PROBE_READY;
+    }
+    if (status == WPAD_ERR_NOT_READY) {
+        return CONTROLLER_PROBE_CONNECTING;
+    }
+    if (status == WPAD_ERR_NO_CONTROLLER) {
+        return CONTROLLER_PROBE_DISCONNECTED;
+    }
+    return CONTROLLER_PROBE_ERROR;
+}
+
 static void start_controller_tests(void)
 {
+    u32 index;
+
     controller_test_index = 0;
     controller_completed = 0;
-    controller_step = CONTROLLER_PROMPT_DISCONNECT;
+    for (index = 0; index < CONTROLLER_TEST_COUNT; index++) {
+        controller_valid[index] = 0;
+    }
+    controller_timing_begin(&controller_timing, read_controller_probe(0u),
+        diff_msec(boot_start, gettime()));
     phase = PHASE_CONTROLLERS;
 }
 
 static void update_controller_test(void)
 {
     u32 channel = controller_test_index % 3u;
-    u32 other = (channel + 1u) % 3u;
-    u32 type = 0;
-    s32 probe = WPAD_Probe((s32)channel, &type);
+    u32 now_ms = diff_msec(boot_start, gettime());
 
-    switch (controller_step) {
-        case CONTROLLER_PROMPT_DISCONNECT:
-            if (WPAD_ButtonsDown((int)other) & WPAD_BUTTON_A) {
-                controller_mark = gettime();
-                controller_step = CONTROLLER_WAIT_DISCONNECT;
-            }
-            break;
-        case CONTROLLER_WAIT_DISCONNECT:
-            if (probe == WPAD_ERR_NO_CONTROLLER) {
-                disconnect_times[controller_test_index] = diff_msec(controller_mark, gettime());
-                controller_step = CONTROLLER_PROMPT_RECONNECT;
-            }
-            break;
-        case CONTROLLER_PROMPT_RECONNECT:
-            if (WPAD_ButtonsDown((int)other) & WPAD_BUTTON_A) {
-                controller_mark = gettime();
-                controller_step = CONTROLLER_WAIT_RECONNECT;
-            }
-            break;
-        case CONTROLLER_WAIT_RECONNECT:
-            if (probe == WPAD_ERR_NONE) {
-                reconnect_times[controller_test_index] = diff_msec(controller_mark, gettime());
-                controller_test_index++;
-                controller_completed++;
-                if (controller_test_index == CONTROLLER_TEST_COUNT) {
-                    stop_sound();
-                    phase = PHASE_SUMMARY;
-                    summary_page = 0;
-                } else {
-                    controller_step = CONTROLLER_PROMPT_DISCONNECT;
-                }
-            }
-            break;
+    if (controller_timing_advance(&controller_timing, read_controller_probe(channel), now_ms)) {
+        disconnect_times[controller_test_index] = controller_timing.disconnect_ms;
+        reconnect_times[controller_test_index] = controller_timing.reconnect_ms;
+        controller_valid[controller_test_index] = controller_timing.valid;
+        controller_test_index++;
+        controller_completed++;
+        if (controller_test_index == CONTROLLER_TEST_COUNT) {
+            stop_sound();
+            phase = PHASE_SUMMARY;
+            summary_page = 0;
+        } else {
+            channel = controller_test_index % 3u;
+            controller_timing_begin(&controller_timing, read_controller_probe(channel), now_ms);
+        }
     }
 }
 
@@ -1719,10 +1740,13 @@ int main(void)
     memset(release_times, 0xff, sizeof(release_times));
     memset(disconnect_times, 0xff, sizeof(disconnect_times));
     memset(reconnect_times, 0xff, sizeof(reconnect_times));
+    memset(channel_ready_ms, 0xff, sizeof(channel_ready_ms));
+    wpad_enabled_ms = 0xffffffffu;
     phase = PHASE_ASSIGN;
     while (running && SYS_MainLoop()) {
         WPAD_ScanPads();
         update_controller_activity();
+        update_assignment_times();
         if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME)) {
             if (phase == PHASE_SUMMARY || phase == PHASE_ERROR) {
                 running = 0;
