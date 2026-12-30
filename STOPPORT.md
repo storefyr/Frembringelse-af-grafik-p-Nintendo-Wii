@@ -7,9 +7,11 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837  stopport.dol
-3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502  stopport [GRFP02].wbfs
+e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689  stopport.dol
+83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3  stopport [GRFP02].wbfs
 ```
+
+Artefaktcommit: `60da6b026b6b1521b4e3e50cc4e97275976c6731`.
 
 Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
 
@@ -40,7 +42,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502`.
+2. Kontrollerer, at SHA256 er `83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -51,13 +53,17 @@ Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører 
 1. Afmonter USB-lageret sikkert fra computeren, og tilslut det til Wii-maskinellen.
 2. Tilslut tre Wii-controllere, og tænd dem før programstart.
 3. Sæt TV'ets lydstyrke lavt. Testen starter 16 samtidige lydstemmer.
-4. Start filen gennem USBLoader GX. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz.
+4. Start filen som disc gennem USBLoader GX med AHBPROT og adgang til `/dev/di`. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz. Start ikke som DOL fra Homebrew Channel; den startform opfylder ikke discadgangens forudsætning.
+
+Hvis `DI_INIT FEJLEDE: 0 FD -1` vises, har libogc ikke fået AHBPROT-adgang og har ikke åbnet `/dev/di`. Det er en start- og IOS-konfigurationsfejl, ikke en manglende datafil. Den rå fejlkode og `fd` skal noteres sammen med loader og IOS/cIOS-konfiguration.
 
 ## Betjening trin for trin
 
 ### 1. Controllertildeling og kold indlæsning
 
-Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms.
+Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms. MS-tælleren fortsætter derfor, mens der ventes på controllere.
+
+Skærmen viser både faktisk antal og bitmaske. Maske `1` betyder kun kanal 1, maske `3` betyder kanal 1 og 2, og maske `7` betyder alle tre kanaler. `3/3` som maske er altså ikke tre controllere. PLUS behandles først, når alle tre kanaler er klar og programmet har nået klarskærmen.
 
 Den første indlæsning omfatter DI, FST, bane, grafik, lyd, ASND og det første præsenterede interaktive billede. Den målte tid vises på klar-skærmen. Grænsen er 10.000 ms for hver kold start.
 

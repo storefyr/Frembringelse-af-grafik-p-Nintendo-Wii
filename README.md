@@ -25,11 +25,13 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837  stopport.dol
-3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502  stopport [GRFP02].wbfs
+e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689  stopport.dol
+83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3  stopport [GRFP02].wbfs
 ```
 
-To på hinanden følgende lokale bygninger i den stokastiske symbolsyntetisators sandkasse gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. GitHub Actionskørsel `52773963136` bekræftede de samme hashes og `OK` for alle fire artefakter. Destinationsresultatet for netop denne artefakt er endnu ikke registreret.
+Artefaktcommit: `60da6b026b6b1521b4e3e50cc4e97275976c6731`.
+
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående artefakt gav en registreret DI-fejl og en misvisende controllermaskevisning; observationen og rettelsen er dokumenteret i [VALIDERING.md](VALIDERING.md).
 
 ## Destinationshistorik
 
@@ -38,7 +40,8 @@ To på hinanden følgende lokale bygninger i den stokastiske symbolsyntetisators
 | `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
 | `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
 | `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
-| `383610ae...` | Den aktuelle stopportartefakt afventer destinationsresultat. |
+| `383610ae...` | DI-init fejlede med `0 FD -1`; controllermasken blev vist som antal, og PLUS nåede ikke klarfasen. |
+| `e74c91cb...` | Den aktuelle stopportartefakt med rettet visning og DI-fejltekst afventer destinationsresultat. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

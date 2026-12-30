@@ -8,14 +8,14 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689`, og WBFS SHA256 er `83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
-| Destinationsscript | Fem tests bestået for kopiering, gentagelse og fejltilfælde; standarddownload og SHA256 bekræftet |
+| Destinationsscript | Fem tests bestået for kopiering, gentagelse og fejltilfælde; opdateret pin afventer standarddownload efter push |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | DiscID og bootID | `GRFP02` |
@@ -39,28 +39,30 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionskørsel `52773963136` på commit `4b632f7599ce2b8f177d5162ad71a89891313af1` bestod værtstests, Docker-bygning og artefaktsammenligning. Loggen viser de samme DOL- og WBFS-hashes som de lokale bygninger og `OK` for begge stopportfiler og begge historiske grafikfiler.
+GitHub Actionskørsel `52773963136` på commit `4b632f7599ce2b8f177d5162ad71a89891313af1` bestod værtstests, Docker-bygning og artefaktsammenligning for den foregående artefakt. Loggen viser de daværende DOL- og WBFS-hashes og `OK` for begge stopportfiler og begge historiske grafikfiler. Den aktuelle artefakt afventer sin egen CI-kørsel.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
-Destinationscriptets standardkommando er også kørt mod den fastlåste raw-URL. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `KLAR`. Python-klienten `urllib` blev afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
+For den foregående artefakt blev destinationscriptets standardkommando kørt mod den fastlåste raw-URL. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `KLAR`. Python-klienten `urllib` blev afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej. Den opdaterede pin skal kontrolleres efter push.
 
-GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen med `OK` for alle fire filer.
+GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen for den daværende scriptversion med `OK` for alle fire filer.
 
 De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengivelse, lyd, controllertid eller kamera på Wii.
 
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837  stopport.dol
-3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502  stopport [GRFP02].wbfs
+e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689  stopport.dol
+83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3  stopport [GRFP02].wbfs
 ```
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 385.536 byte. Begge filer er under FAT32s filstørrelsesgrænse.
+Artefaktcommit: `60da6b026b6b1521b4e3e50cc4e97275976c6731`.
+
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 385.632 byte. Begge filer er under FAT32s filstørrelsesgrænse.
 
 ## Destinationsresultat for stopporten
 
-Der er endnu ikke registreret en kørsel af denne artefakt på den fysiske Wii. Stopporten er derfor ikke bestået. Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md) og udfylde registreringsskabelonen dér samt arkivere alle syv resultatsider.
+Der er endnu ikke registreret en kørsel af den aktuelle artefakt på den fysiske Wii. Stopporten er derfor ikke bestået. Den foregående artefakt har en registreret fejlobservation, som er dokumenteret nedenfor. Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md) og udfylde registreringsskabelonen dér samt arkivere alle syv resultatsider efter retest.
 
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
@@ -69,6 +71,20 @@ Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 - Ni guidede controllerforløb og mindst tre inddataprøver pr. kanal.
 - Objektive kameramålinger og en separat subjektiv vurdering af spilbarhed.
 - Visuel og lydlig observation af den faktiske destinationskørsel.
+
+### Registreret destinationsobservation for den foregående artefakt
+
+Den foregående artefakt havde DOL SHA256 `383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837` og WBFS SHA256 `3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502`. Følgende observationer blev registreret på den fysiske Wii:
+
+- MS-tælleren fortsatte under controllertildelingen.
+- Første controller viste `1/3`; anden controller viste `3/3`.
+- PLUS gav ingen reaktion.
+- Efterfølgende vist `FEJL - PROGRAMMET ER IKKE FROSSET`, `DI-INIT FEJLEDE: 0 FD -1` og `TRYK HOME FOR AT AFSLUTTE`.
+- HOME returnerede til Homebrew Channel.
+
+Diagnosen er todelt. Den gamle skærmtekst brugte `controller_mask` direkte som antal. Maske `1` er kanal 1 alene, maske `3` er kanal 1 og 2, og maske `7` er alle tre kanaler. PLUS behandles ikke, før masken er `7` og klarfasen er nået. Den nye artefakt viser derfor både faktisk antal og maske.
+
+Libogc-kilden viser samtidig, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Den observerede kombination `0 FD -1` betyder derfor, at `/dev/di` ikke blev åbnet på grund af manglende AHBPROT. Det er ikke dokumentation for en defekt WBFS eller FST. Retest skal starte WBFS som disc via USBLoader GX med AHBPROT og adgang til `/dev/di`, ikke som DOL fra Homebrew Channel. Ingen S1-måling eller load/release-måling blev gennemført, og stopporten er ikke bestået.
 
 ## Tekniske fund for stopporten
 
