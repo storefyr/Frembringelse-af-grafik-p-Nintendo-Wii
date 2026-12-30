@@ -121,6 +121,7 @@ static int disc_timed_out;
 static u32 disc_wait_ms;
 static const char *disc_step;
 static char disc_status[96];
+static char load_status[96];
 static u32 disc_command[8] __attribute__((aligned(32)));
 static const char disc_path[] __attribute__((aligned(32))) = "/dev/di";
 static u8 boot_header[BOOT_HEADER_SIZE] __attribute__((aligned(32)));
@@ -338,6 +339,16 @@ static u32 read_be32(const u8 *data)
 
 static void present_empty(void);
 
+static void present_load_status(const char *format, ...)
+{
+    va_list arguments;
+
+    va_start(arguments, format);
+    vsnprintf(load_status, sizeof(load_status), format, arguments);
+    va_end(arguments);
+    present_empty();
+}
+
 static s32 disc_io_callback(s32 result, void *usrdata)
 {
     (void)usrdata;
@@ -500,8 +511,10 @@ static int disc_read(u32 offset_shifted, u8 *destination, u32 size)
         DCInvalidateRange(dio_bounce, request);
         result = IOS_IoctlAsync(disc_fd, DI_LOW_READ, disc_command, 0x20,
             dio_bounce, request, disc_io_callback, NULL);
+        present_load_status("DI SUBMIT %d", result);
         if (result == 0) {
             result = wait_disc_io();
+            present_load_status("DI CALLBACK %d", result);
         }
         end_disc_io();
         if (disc_timed_out) {
@@ -553,6 +566,7 @@ static int read_disc_file(const char *path, u8 **data, u32 *size)
         return 0;
     }
     snprintf(disc_status, sizeof(disc_status), "FIL OK %s", path);
+    present_load_status("FIL OK %s", path);
     *data = buffer;
     *size = file_size;
     return 1;
@@ -655,21 +669,31 @@ static int start_sound(void)
     u32 index;
 
     if (!asnd_ready) {
+        present_load_status("ASND INIT START");
         ASND_Init();
         asnd_ready = 1;
+        present_load_status("ASND INIT OK");
     }
+    present_load_status("ASND FLUSH START");
     DCFlushRange((void *)sound.samples, sound.samples_size);
+    present_load_status("ASND FLUSH OK");
     for (index = 0; index < sound.voice_count; index++) {
         void *voice_data = (u8 *)sound.samples + index * sound.voice_stride;
+        s32 status;
 
-        if (ASND_SetInfiniteVoice((s32)index, VOICE_MONO_16BIT_BE, (s32)sound.sample_rate,
-            0, voice_data, (s32)sound.voice_stride, 24, 24) == SND_INVALID) {
+        present_load_status("ASND STEMME %u START", index);
+        status = ASND_SetInfiniteVoice((s32)index, VOICE_MONO_16BIT_BE, (s32)sound.sample_rate,
+            0, voice_data, (s32)sound.voice_stride, 24, 24);
+        if (status == SND_INVALID) {
             stop_sound();
             set_error("ASND STEMME %u FEJLEDE", index);
             return 0;
         }
     }
+    present_load_status("ASND STEMMER OK");
+    present_load_status("ASND PAUSE START");
     ASND_Pause(0);
+    present_load_status("ASND PAUSE OK");
     return 1;
 }
 
@@ -704,17 +728,22 @@ static int load_scene(void)
     if (!read_disc_file("stopport/audio.bin", &sound_buffer, &sound_buffer_size)) {
         return 0;
     }
+    present_load_status("AUDIO PARSE START");
     if (!stop_audio_parse(&sound, sound_buffer, sound_buffer_size)) {
         unload_scene();
         set_error("UGYLDIG AUDIO.BIN");
         return 0;
     }
+    present_load_status("AUDIO PARSE OK");
     scene_loaded = 1;
+    present_load_status("SCENE INIT START");
     initialize_scene();
+    present_load_status("SCENE INIT OK");
     if (!start_sound()) {
         unload_scene();
         return 0;
     }
+    present_load_status("SCENE KLAR");
     return 1;
 }
 
@@ -1309,6 +1338,7 @@ static void draw_hud(void)
             hud_row(3, "FEJL - PROGRAMMET ER IKKE FROSSET");
             hud_row(5, error_message);
             hud_row(11, disc_status);
+            hud_row(12, load_status);
             if (disc_io_pending) {
                 hud_row(7, "IOS KALD AKTIV - SLUK OG TAEND WII");
                 hud_format(9, "VENTETID: %u MS", disc_wait_ms);
@@ -1322,6 +1352,7 @@ static void draw_hud(void)
     }
     if (phase != PHASE_ERROR) {
         hud_row(15, disc_status);
+        hud_row(16, load_status);
         if (disc_io_pending) {
             hud_format(17, "%s: %u MS", disc_step, disc_wait_ms);
             hud_row(19, "HOME BLOKERET UNDER IOS-KALD");
@@ -1361,14 +1392,29 @@ static void run_frame(int measure)
     }
     update_controller_activity();
     if (scene_loaded) {
+        if (phase == PHASE_COLD) {
+            present_load_status("SIMULATION START");
+        }
         update_simulation(measure);
+        if (phase == PHASE_COLD) {
+            present_load_status("KAMERA START");
+        }
         update_camera(measure);
+        if (phase == PHASE_COLD) {
+            present_load_status("GRAFIK START");
+        }
         render_geometry();
+        if (phase == PHASE_COLD) {
+            present_load_status("GRAFIK OK");
+        }
     }
     GX_DrawDone();
     GX_CopyDisp(xfb, GX_TRUE);
     GX_DrawDone();
     GX_Flush();
+    if (phase == PHASE_COLD) {
+        present_load_status("BILLEDKOPI OK");
+    }
     work_end = gettime();
     if (measure && work_count < S1_FRAME_COUNT) {
         last_work_us = elapsed_us(start, work_end);
@@ -1841,6 +1887,7 @@ int main(void)
                     break;
                 }
                 run_frame(0);
+                present_load_status("FOERSTE BILLEDE OK");
                 cold_load_ms = diff_msec(start, last_present_time);
                 capture_memory(&memory_initial);
                 track_memory(&memory_initial);
