@@ -24,6 +24,7 @@ extern void *SYS_AllocArena2MemLo(u32 size, u32 align);
 #define DIO_BOUNCE_SIZE (DIO_CHUNK_SIZE + 64u)
 #define DI_LOW_READ 0x71
 #define BOOT_HEADER_SIZE 0x430u
+#define DI_IO_TIMEOUT_MS 5000u
 #define S1_FRAME_COUNT 6000u
 #define INPUT_CAPACITY (S1_FRAME_COUNT * 3u)
 #define LOAD_CYCLE_COUNT 10u
@@ -113,6 +114,12 @@ static void *dio_bounce;
 static void *fst_data;
 static int disc_fd = -1;
 static int disc_ready;
+static volatile int disc_io_done;
+static volatile s32 disc_io_result;
+static int disc_io_pending;
+static int disc_timed_out;
+static u32 disc_wait_ms;
+static const char *disc_step;
 static u32 disc_command[8] __attribute__((aligned(32)));
 static const char disc_path[] __attribute__((aligned(32))) = "/dev/di";
 static u8 boot_header[BOOT_HEADER_SIZE] __attribute__((aligned(32)));
@@ -328,6 +335,47 @@ static u32 read_be32(const u8 *data)
         (u32)data[3];
 }
 
+static void present_empty(void);
+
+static s32 disc_io_callback(s32 result, void *usrdata)
+{
+    (void)usrdata;
+    disc_io_result = result;
+    disc_io_done = 1;
+    return 0;
+}
+
+static void begin_disc_io(const char *step)
+{
+    disc_step = step;
+    disc_wait_ms = 0;
+    disc_io_done = 0;
+    disc_timed_out = 0;
+    disc_io_pending = 1;
+    present_empty();
+}
+
+static s32 wait_disc_io(void)
+{
+    u64 started = gettime();
+
+    while (!disc_io_done) {
+        disc_wait_ms = diff_msec(started, gettime());
+        if (!disc_timed_out && disc_wait_ms >= DI_IO_TIMEOUT_MS) {
+            disc_timed_out = 1;
+            set_error("DI TIMEOUT VED %s: %u MS", disc_step, disc_wait_ms);
+        }
+        WPAD_ScanPads();
+        present_empty();
+    }
+    return disc_io_result;
+}
+
+static void end_disc_io(void)
+{
+    disc_io_pending = 0;
+}
+
 static int disc_read(u32 offset_shifted, u8 *destination, u32 size);
 
 static int ensure_disc(void)
@@ -345,7 +393,16 @@ static int ensure_disc(void)
     }
     if (!disc_ready) {
         if (disc_fd < 0) {
-            disc_fd = IOS_Open(disc_path, 2);
+            begin_disc_io("DI OPEN");
+            result = IOS_OpenAsync(disc_path, 2, disc_io_callback, NULL);
+            if (result == 0) {
+                result = wait_disc_io();
+            }
+            end_disc_io();
+            disc_fd = result;
+            if (disc_timed_out) {
+                return 0;
+            }
             if (disc_fd < 0) {
                 set_error("DI_OPEN FEJLEDE: %d AHB: %08X", disc_fd, *(volatile u32 *)0xcd800064);
                 return 0;
@@ -363,7 +420,9 @@ static int ensure_disc(void)
     if (!fst_ready) {
         result = disc_read(0, boot_header, BOOT_HEADER_SIZE);
         if (result != 0) {
-            set_error("BOOT READ FEJLEDE: %d", result);
+            if (phase != PHASE_ERROR) {
+                set_error("BOOT READ FEJLEDE: %d", result);
+            }
             return 0;
         }
         if (memcmp(boot_header, "GRFP02", 6) != 0) {
@@ -391,7 +450,9 @@ static int ensure_disc(void)
         }
         result = disc_read(fst_offset, fst_data, fst_size);
         if (result != 0) {
-            set_error("FST READ FEJLEDE: %d", result);
+            if (phase != PHASE_ERROR) {
+                set_error("FST READ FEJLEDE: %d", result);
+            }
             return 0;
         }
         if (!fst_view_init(&fst_view, fst_data, fst_size)) {
@@ -414,6 +475,7 @@ static int disc_read(u32 offset_shifted, u8 *destination, u32 size)
         u32 prefix;
         u32 request;
         int result;
+        char step[64];
 
         if (chunk > DIO_CHUNK_SIZE) {
             chunk = DIO_CHUNK_SIZE;
@@ -428,8 +490,18 @@ static int disc_read(u32 offset_shifted, u8 *destination, u32 size)
         disc_command[0] = DI_LOW_READ << 24;
         disc_command[1] = request;
         disc_command[2] = (u32)(aligned >> 2);
+        snprintf(step, sizeof(step), "DI READ %08X %u", (u32)(aligned >> 2), request);
+        begin_disc_io(step);
         DCInvalidateRange(dio_bounce, request);
-        result = IOS_Ioctl(disc_fd, DI_LOW_READ, disc_command, 0x20, dio_bounce, request);
+        result = IOS_IoctlAsync(disc_fd, DI_LOW_READ, disc_command, 0x20,
+            dio_bounce, request, disc_io_callback, NULL);
+        if (result == 0) {
+            result = wait_disc_io();
+        }
+        end_disc_io();
+        if (disc_timed_out) {
+            return -ETIMEDOUT;
+        }
         DCInvalidateRange(dio_bounce, request);
         if (result == 2) {
             result = EIO;
@@ -469,7 +541,9 @@ static int read_disc_file(const char *path, u8 **data, u32 *size)
     result = disc_read(offset_shifted, buffer, file_size);
     if (result != 0) {
         free(buffer);
-        set_error("DI_READ FEJLEDE: %s %d", path, result);
+        if (phase != PHASE_ERROR) {
+            set_error("DI_READ FEJLEDE: %s %d", path, result);
+        }
         return 0;
     }
     *data = buffer;
@@ -1171,6 +1245,7 @@ static void draw_hud(void)
         return;
     }
     hud_row(1, "STOPPORT GRFP02 - PAL 50 HZ");
+    hud_row(17, "");
     switch (phase) {
         case PHASE_ASSIGN:
             hud_format(3, "CONTROLLERE KLAR: %u/3  MASKE: %u  TID: %u MS",
@@ -1226,12 +1301,21 @@ static void draw_hud(void)
         case PHASE_ERROR:
             hud_row(3, "FEJL - PROGRAMMET ER IKKE FROSSET");
             hud_row(5, error_message);
-            hud_row(7, "TRYK HOME FOR AT AFSLUTTE");
+            if (disc_io_pending) {
+                hud_row(7, "IOS KALD AKTIV - SLUK OG TAEND WII");
+                hud_format(9, "VENTETID: %u MS", disc_wait_ms);
+            } else {
+                hud_row(7, "TRYK HOME FOR AT AFSLUTTE");
+                hud_row(9, "");
+            }
             break;
         default:
             break;
     }
     if (phase != PHASE_ERROR) {
+        if (disc_io_pending) {
+            hud_format(17, "%s: %u MS", disc_step, disc_wait_ms);
+        }
         hud_row(19, "HOME: AFSLUT OG VIS RESULTATER");
     }
     for (index = 20; index < 24; index++) {
