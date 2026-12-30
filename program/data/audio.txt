@@ -1,0 +1,20 @@
+version 1
+sample_rate 48000
+samples 4800
+voices 16
+voice 0 square 110 700
+voice 1 triangle 130 650
+voice 2 saw 150 600
+voice 3 noise 0 500
+voice 4 square 170 650
+voice 5 triangle 190 600
+voice 6 saw 210 550
+voice 7 noise 0 450
+voice 8 square 230 600
+voice 9 triangle 250 550
+voice 10 saw 270 500
+voice 11 noise 0 400
+voice 12 square 290 550
+voice 13 triangle 310 500
+voice 14 saw 330 450
+voice 15 noise 0 350
