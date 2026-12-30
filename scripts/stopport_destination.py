@@ -178,9 +178,9 @@ def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None, opdater=
         print(f"Cover: {cover_destination}")
         print(f"Covercommit: {COVER_COMMIT}")
         print(f"Cover-SHA256: {FORVENTET_COVER_SHA256} (bekræftet)")
-        print("Genstart USB Loader GX, hvis coveret ikke vises med det samme.")
-    print("Afmonter USB-lageret sikkert, og tilslut det til Wii.")
-    print("Tilslut tre controllere, sænk lydstyrken og start filen gennem USB Loader GX.")
+    print("Destinationsarbejde: PARKERET")
+    print("Ingen Wii-start, controllercykler eller coverkontroller på det uændrede startlag.")
+    print("Filerne er et checkpoint til en senere konkret start- eller inddataændring.")
     return destination
 
 
