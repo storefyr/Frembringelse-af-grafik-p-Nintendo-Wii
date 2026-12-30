@@ -15,7 +15,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `6f9cb087ae22c46a9545f24ddb5bc407c5279911`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den nye portable kameratest gennemfører fem forløb på 6.000 billeder med normal bevægelse og fire ekstreme inputmønstre. Værste resultat er `99,07 %` synlighed, `80 MS` maksimal okklusion og `0 MS` inde i geometri. Den aktuelle artefakt er endnu ikke kørt på den fysiske Wii. Den foregående artefakts kørsel blev afbrudt ved `4920/6000` S1-billeder og `0/9` controllerforløb. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Den målte `22,68 %` synlighed, `6560 MS` okklusion, `3300 MS` inde i geometri og `10009 MS` controllertildeling er årsagen til den nye kameraversion. Stopporten er ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den første Wii-kørsel med det nye kamera blev afbrudt ved `1873/6000` S1-billeder og `0/9` controllerforløb. Kameraet målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri og er dermed objektivt OK i den delvise kørsel. Controllertildelingen tog `3769 MS` mod grænsen 2000 ms. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). En komplet kørsel, tre kolde starter og den subjektive kameravurdering mangler. Stopporten er ikke bestået.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 

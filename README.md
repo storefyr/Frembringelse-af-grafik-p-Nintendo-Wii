@@ -33,13 +33,13 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `6f9cb087ae22c46a9545f24ddb5bc407c5279911`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den nye kameramodul består fem deterministiske værtsforløb på 6.000 billeder hver med mindst `99,07 %` synlighed, højst `80 MS` okklusion og `0 MS` inde i geometri. Den er endnu ikke kørt på den fysiske Wii. Den foregående artefakt blev afbrudt ved `4920/6000` S1-billeder og målte `22,68 %` synlighed, `6560 MS` maksimal okklusion, `3300 MS` inde i geometri og `10009 MS` controllertildeling. Alle syv resultatsider fra den foregående kørsel er arkiveret. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den nye kameramodul består fem deterministiske værtsforløb på 6.000 billeder hver. Den første Wii-kørsel med den nye artefakt blev afbrudt ved `1873/6000`, men kameraet målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri. Controllertildelingen tog `3769 MS` mod grænsen 2000 ms, og de ni controllerforløb mangler. Alle syv resultatsider er arkiveret. Stopporten er ikke bestået.
 
 Den aktuelle version erstatter det roterende kamera og dets kolliderende reservekandidat med et gruppefølgende kamera i fast høj vinkel. Kameraposition, frustum og okklusion ligger i det portable modul `program/source/camera.c`, som testes direkte. RGB8-rettelsen fra den foregående version er bevaret. De diagnostiske markører og deres påvirkning af indlæsningstiderne er også bevaret, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Cover til USB Loader GX
 
-`artefakter/GRFP02.png` er et originalt 160×224 RGB-cover fremstillet deterministisk fra banens egne data med `scripts/pak_stopport_cover.py`. Det ligger uden for WBFS-filen og installeres i loaderens eksisterende 2D-covermappe med `--cover-mappe`. Standardplaceringen er typisk `apps/usbloader_gx/images/2D/GRFP02.png`, men USB Loader GX tillader ændrede stier. Destinationsscriptet gætter ikke mappen og overskriver ikke et afvigende cover.
+`artefakter/GRFP02.png` er et originalt 160×224 RGB-cover fremstillet deterministisk fra banens egne data med `scripts/pak_stopport_cover.py`. Det ligger uden for WBFS-filen og installeres i loaderens eksisterende 2D-covermappe med `--cover-mappe`. Filen er bekræftet på USB-lageret med korrekt SHA256, men `_DSF7389.JPG` viser stadig loaderens pladsholderikon. Den faktiske `covers2d_path` og DiscID skal derfor kontrolleres. Destinationsscriptet gætter ikke mappen og overskriver ikke et afvigende cover.
 
 ## Destinationshistorik
 
@@ -56,7 +56,7 @@ Den aktuelle version erstatter det roterende kamera og dets kolliderende reserve
 | `0235b394...` | Vedvarende `FIL READ stopport/audio.bin` og sidste `DI READ 00084000 22560: 0 MS`; det præcise stopsted var ikke synligt. |
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
 | `5ffd0729...` | S1 blev afbrudt ved `4920/6000`. Delmålinger for billedtid, hukommelse, objekter og inddata holdt grænserne. Kameraet og controllertildelingen overskred deres grænser; alle syv resultatsider er arkiveret. |
-| `2102371e...` | Gruppekameraet er erstattet og består fem portable værtsforløb på 6.000 billeder. Destinationsresultat afventer. |
+| `2102371e...` | Delvis Wii-kørsel afbrudt ved `1873/6000`. Kameraet målte `100,00 %` synlighed og `0 MS` okklusion/geometri; controllertildelingen var `3769 MS`. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

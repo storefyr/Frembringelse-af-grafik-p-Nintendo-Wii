@@ -93,13 +93,25 @@ Den foregående WBFS-artefakt med DOL SHA256 `5ffd0729ac0905bdeeb4e42263c9abd3c3
 | Side 6, `_DSF7378.JPG` | Kamera alle synlige `22,68 % / 95 %`; fuld okklusion maksimum `6560 MS / 1000`; kamera i geometri maksimum `3300 MS / 100`; sammenhængende S1 `4920/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Kamera ikke bestået; objektkrav og manglende fil bestået |
 | Side 7, `_DSF7379.JPG` | Kræver notering af kold tid, to yderligere genstarter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
 
-Den aktuelle artefakt med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846` er bygget og består de portable kameratests, men har endnu intet destinationsresultat. De følgende målinger tilhører derfor den foregående artefakt og må ikke overføres til den nye version.
+Den aktuelle artefakt med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a16cd43c39e7794846` har nu et destinationsresultat fra en delvis kørsel. Den blev afbrudt med HOME ved `1873/6000` S1-billeder og `0/9` controllerforløb. Kameraet er destinationsbekræftet som OK i denne delvise kørsel, mens controllertildelingen på `3769 MS` stadig overskrider grænsen. Alle syv resultatsider er arkiveret:
+
+| Side og billede | Registrerede råværdier | Vurdering |
+| --- | --- | --- |
+| Side 1, `_DSF7381.JPG` | `KOMPLET: FEJL`, `BILLEDDER: FEJL`, `HUK: OK`, `INDLAESNING: OK`, `OBJEKTER: OK`, `CONTROLLERE: FEJL`, `KAMERA: OK`, `MANGLENDE FIL: OK`, `TEKNISK SAMLET: FEJL` | Kamerafremskridt; afbrudt forløb og controllerfejl |
+| Side 2, `_DSF7382.JPG` | `1873/6000` billeder, `1872` intervaller; arbejde p95 `778 US`, p99 `779 US`, maksimum `784 US`; intervaller ≥40 ms `0`, `0,00 %` | Numeriske grænser overholdt for den delvise måling |
+| Side 3, `_DSF7383.JPG` | MEM1 min fri `22.950.016 B`; MEM2 min fri `54.182.592 B`; tab efter 10 cykler `0 B` på begge arenaer; topforbrug MEM1 `1.195.488 B`, MEM2 `204.096 B`; newlib maksimum `1.195.488 B`, fri ved minimum `16.512 B` | Bestået |
+| Side 4, `_DSF7384.JPG` | Kold denne start `1339 MS`; varm maksimum `3679 MS`; release maksimum `0 MS`; `10/10` cykler | Under grænserne, men diagnostiske markører gør tiderne uegnede til endelig kontraktgodkendelse |
+| Side 5, `_DSF7385.JPG` | Tildeling `3769 MS / 2000`; afbryd/genforbind `0/9`; inddata p95 `1 US / 60000`, `19` prøver; C1/C2/C3 `9/5/5` | Tildeling ikke bestået; ni forløb mangler; inddata bestået |
+| Side 6, `_DSF7386.JPG` | Kamera alle synlige `100,00 %`; fuld okklusion maksimum `0 MS`; kamera i geometri maksimum `0 MS`; sammenhængende S1 `1873/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Objektive kamerakrav og objektkrav bestået i den delvise kørsel |
+| Side 7, `_DSF7387.JPG` | Kræver tre kolde starter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
+
+Disse målinger erstatter ikke den foregående artefakts historik ovenfor. En komplet S1-måling, ni controllerforløb, tre kolde starter og den subjektive kameravurdering mangler fortsat.
 
 Den tidligere S1-observation `_DSF7360.JPG` viste samme forløb ved `4472/6000` med kanalmaske `7`, `E12 PR32 PA256 LYD16`, S1-serie `4471`, arbejde `1454 US`, interval `20000 US` og inddata `32/30/34`. Resultatside 2 præciserer den endelige afbrudte tælling til `4920/6000`.
 
 Den aktuelle artefakt er kun til fejllokalisering. Den præsenterer `DI SUBMIT` umiddelbart efter IOS-submission og `DI CALLBACK` efter ventetiden, derefter `FIL OK` for hver fil. Efter lydfilen registreres parse, sceneinitialisering, `ASND_Init`, cacheflush, hver stemmes start, `ASND_Pause` og `SCENE KLAR`. Første interaktive billede opdeles i simulation, kamera, grafik og billedkopi. Den sidst viste markør på linje 16 skal noteres sammen med linje 15 og 17. Den aktuelle version retter desuden farveformatet til 24 bit `GX_RGB8`, så det svarer til de tre bytes, som `GX_Color3u8` sender. De ekstra præsentationer påvirker indlæsningstiderne, så denne artefakt kan ikke bestå kontraktens tidsbudgetter.
 
-Coveret `GRFP02.png` er et separat 160×224 RGB-billede fremstillet fra de samme bane-, grafik- og startobjektdata. Det indeholder ikke fotografiets resultattekst og ændrer hverken WBFS-filen eller måleforløbet. Det skal ligge i USB Loader GX' faktiske 2D-covermappe som `GRFP02.png`.
+Coveret `GRFP02.png` er et separat 160×224 RGB-billede fremstillet fra de samme bane-, grafik- og startobjektdata. Det indeholder ikke fotografiets resultattekst og ændrer hverken WBFS-filen eller måleforløbet. Destinationsscriptet bekræftede filen `/run/media/cric/WII/apps/usbloader_gx/images/2D/GRFP02.png` med SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Loaderbilledet `_DSF7389.JPG` viser alligevel et pladsholderikon for `stopport`, ikke coveret. Den aktive `covers2d_path`, loaderens viste DiscID og en eventuel mellemlagring er derfor stadig uafklarede. Filens eksistens og hash alene beviser ikke den sti, som den kørende loader bruger.
 
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
