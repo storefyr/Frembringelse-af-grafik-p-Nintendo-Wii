@@ -45,6 +45,8 @@ Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de n
 
 Destinationscriptets standardkommando er også kørt mod den fastlåste raw-URL. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `KLAR`. Python-klienten `urllib` blev afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
 
+GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen med `OK` for alle fire filer.
+
 De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengivelse, lyd, controllertid eller kamera på Wii.
 
 ## Aktuel artefaktidentitet for stopporten
