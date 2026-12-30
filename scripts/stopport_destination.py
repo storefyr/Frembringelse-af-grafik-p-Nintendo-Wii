@@ -16,6 +16,14 @@ ARTEFAKT_URL = (
     + ARTEFAKT_COMMIT
     + "/artefakter/stopport%20%5BGRFP02%5D.wbfs"
 )
+COVER_COMMIT = "93cfdf589ace4777c9564ac2eaf2fcf560985478"
+COVER_FILNAVN = "GRFP02.png"
+FORVENTET_COVER_SHA256 = "d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b"
+COVER_URL = (
+    "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/"
+    + COVER_COMMIT
+    + "/artefakter/GRFP02.png"
+)
 
 
 class DestinationError(Exception):
@@ -33,7 +41,7 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def hent_kandidat(destination, local_source):
+def hent_kandidat(destination, local_source, url):
     if local_source is not None:
         source = Path(local_source).expanduser().resolve()
         if not source.is_file():
@@ -51,7 +59,7 @@ def hent_kandidat(destination, local_source):
             "20",
             "--max-time",
             "120",
-            ARTEFAKT_URL,
+            url,
             "-o",
             str(destination),
         ],
@@ -63,18 +71,40 @@ def hent_kandidat(destination, local_source):
         raise DestinationError(f"Download fejlede: {detail}")
 
 
-def forbered(usb_sti, local_source):
+def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None):
     usb = Path(usb_sti).expanduser().resolve()
     if not usb.is_dir():
         raise DestinationError(f"USB-stien er ikke en eksisterende mappe: {usb}")
     with tempfile.TemporaryDirectory(prefix="stopport-destination-") as temporary:
         candidate = Path(temporary) / FILNAVN
-        hent_kandidat(candidate, local_source)
+        hent_kandidat(candidate, local_source, ARTEFAKT_URL)
         actual = sha256_file(candidate)
         if actual != FORVENTET_SHA256:
             raise DestinationError(
                 f"SHA256 for kilden er {actual}, men {FORVENTET_SHA256} blev forventet"
             )
+        cover_candidate = None
+        cover_destination = None
+        if cover_mappe is not None:
+            cover_directory = Path(cover_mappe).expanduser().resolve()
+            if not cover_directory.is_dir():
+                raise DestinationError(f"Covermappen findes ikke: {cover_directory}")
+            cover_candidate = Path(temporary) / COVER_FILNAVN
+            hent_kandidat(cover_candidate, local_cover, COVER_URL)
+            cover_actual = sha256_file(cover_candidate)
+            if cover_actual != FORVENTET_COVER_SHA256:
+                raise DestinationError(
+                    f"SHA256 for coveret er {cover_actual}, men {FORVENTET_COVER_SHA256} blev forventet"
+                )
+            cover_destination = cover_directory / COVER_FILNAVN
+            if cover_destination.exists():
+                if not cover_destination.is_file():
+                    raise DestinationError(f"Coverdestinationen er ikke en fil: {cover_destination}")
+                existing_cover = sha256_file(cover_destination)
+                if existing_cover != FORVENTET_COVER_SHA256:
+                    raise DestinationError(
+                        f"Coverdestinationen har en afvigende SHA256 ({existing_cover}); overskrivning afvist"
+                    )
         wbfs_directory = usb / "wbfs"
         destination = wbfs_directory / FILNAVN
         if destination.exists():
@@ -105,30 +135,65 @@ def forbered(usb_sti, local_source):
                     temporary_name.unlink(missing_ok=True)
         if sha256_file(destination) != FORVENTET_SHA256:
             raise DestinationError("Den kopierede fil bestod ikke den afsluttende SHA256-kontrol")
+        if cover_candidate is not None:
+            if cover_destination.exists():
+                print(f"Allerede kontrolleret: {cover_destination}")
+            else:
+                temporary_name = None
+                try:
+                    with tempfile.NamedTemporaryFile(
+                        prefix=".grfp02-", dir=cover_destination.parent, delete=False
+                    ) as temporary_file:
+                        temporary_name = Path(temporary_file.name)
+                    shutil.copyfile(cover_candidate, temporary_name)
+                    if sha256_file(temporary_name) != FORVENTET_COVER_SHA256:
+                        raise DestinationError("SHA256 ændrede sig under coverkopieringen")
+                    os.replace(temporary_name, cover_destination)
+                    temporary_name = None
+                finally:
+                    if temporary_name is not None:
+                        temporary_name.unlink(missing_ok=True)
+            if sha256_file(cover_destination) != FORVENTET_COVER_SHA256:
+                raise DestinationError("Coveret bestod ikke den afsluttende SHA256-kontrol")
     print("Stopportdestination: KLAR")
     print(f"Commit: {ARTEFAKT_COMMIT}")
     print(f"SHA256: {FORVENTET_SHA256} (bekræftet)")
     print(f"USB-fil: {destination}")
+    if cover_destination is not None:
+        print(f"Cover: {cover_destination}")
+        print(f"Covercommit: {COVER_COMMIT}")
+        print(f"Cover-SHA256: {FORVENTET_COVER_SHA256} (bekræftet)")
+        print("Genstart USB Loader GX, hvis coveret ikke vises med det samme.")
     print("Afmonter USB-lageret sikkert, og tilslut det til Wii.")
-    print("Tilslut tre controllere, sænk lydstyrken og start filen gennem USBLoader GX.")
+    print("Tilslut tre controllere, sænk lydstyrken og start filen gennem USB Loader GX.")
     return destination
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Forbered den fastlåste stopport-WBFS på et USB-lager uden at bygge programmel."
+        description="Forbered fastlåst stopport-WBFS og valgfrit cover uden at bygge programmel."
     )
     subparsers = parser.add_subparsers(dest="kommando", required=True)
-    prepare = subparsers.add_parser("forbered", help="Hent, kontrollér og kopier WBFS-filen")
+    prepare = subparsers.add_parser("forbered", help="Hent, kontrollér og kopier WBFS og valgfrit cover")
     prepare.add_argument("--usb-sti", required=True, help="Eksisterende monteringspunkt for USB-lageret")
     prepare.add_argument(
         "--kilde",
         help="Lokal WBFS-fil til offlinebrug og tests; standard henter den fastlåste commit",
     )
+    prepare.add_argument(
+        "--cover-mappe",
+        help="Eksisterende 2D-covermappe fra USB Loader GX",
+    )
+    prepare.add_argument(
+        "--cover-kilde",
+        help="Lokal GRFP02.png til offlinebrug; kræver --cover-mappe",
+    )
     args = parser.parse_args(argv)
+    if args.cover_kilde is not None and args.cover_mappe is None:
+        parser.error("--cover-kilde kræver --cover-mappe")
     try:
         if args.kommando == "forbered":
-            forbered(args.usb_sti, args.kilde)
+            forbered(args.usb_sti, args.kilde, args.cover_mappe, args.cover_kilde)
         return 0
     except (DestinationError, OSError) as error:
         print(f"Fejl: {error}", file=sys.stderr)

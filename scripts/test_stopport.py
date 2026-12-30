@@ -72,7 +72,7 @@ def main():
         print("Stopporttests: GX farveformat er 24 bit RGB")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
-        print("Destinationscripttests: 5 til fælde OK")
+        print("Destinationsscripttests: 8 til fælde OK")
 
 
 if __name__ == "__main__":

@@ -9,13 +9,15 @@ Den aktuelle artefakt har følgende identitet:
 ```text
 5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
 72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
+d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
+Artefaktcommit for DOL og WBFS: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
+Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Den destinationsbekræftede version viser farverige kasser og partikler efter RGB8-rettelsen. Resultatoversigten har fortsat `FEJL`, fordi de fulde målinger ikke er gennemført. Stopporten er derfor ikke bestået.
 
-Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version retter den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. `GRAFIK OK` og `FOERSTE BILLEDE OK` skal bekræfte, om det tidligere stopsted er passeret.
+Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
 Denne version er kun til fejllokalisering. De ekstra billedpræsentationer påvirker kolde og varme indlæsningstider, så målinger fra denne artefakt må ikke bruges til at bestå kontraktens tidsbudgetter. En efterfølgende ren måleartefakt skal fjerne markørerne, når stopstedet er fundet.
 
@@ -51,6 +53,8 @@ Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal i
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
 En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives ikke. Ved offlinebrug kan en allerede hentet fil angives med `--kilde "/sti/til/stopport [GRFP02].wbfs"`.
+
+Coveret kan installeres i samme kommando med `--cover-mappe "/sti/til/loaderens/2D"`. Mappen skal findes på forhånd og skal være den mappe, som USB Loader GX faktisk bruger til 2D-cover. Standardplaceringen er typisk `apps/usbloader_gx/images/2D`, men loaderens egne stier kan pege på et SD-kort eller en anden mappe. Scriptet opretter eller gætter ikke denne mappe. Det henter `GRFP02.png` fra covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`, kontrollerer SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` og afviser overskrivning af en afvigende fil. Ved offlinebrug angives coveret med `--cover-kilde "/sti/til/GRFP02.png"`. Genstart USB Loader GX, hvis et mellemlagret cover ikke opdateres med det samme.
 
 Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions. Når scriptet melder `KLAR`, skal kun disse fysiske trin udføres:
 
@@ -160,15 +164,16 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 - WIT-lignende FST med delt navn-offset for rod og øverste mappe.
 - Validering af de faktisk genererede bane-, grafik- og lyddata.
 - To uafhængige datagenereringer med byte-sammenligning.
+- To byteidentiske covergenereringer samt uafhængig kontrol af PNG-signatur, CRC, 160×224-dimensioner, RGB-format og rå billeddata.
 - Afvisning af ugyldig lydkonfiguration.
-- Fem tests af destinationscriptet: kopiering, gentagelse, forkert kilde, afvigende destination og manglende USB-sti.
+- Otte tests af destinationsscriptet: WBFS og cover, gentagelse, forkerte kilder, afvigende destinationer og manglende USB- eller covermappe.
 
 Testene kan også køres med AddressSanitizer og UndefinedBehaviorSanitizer via `CC`.
 
 `GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh` kontrollerer desuden:
 
 - PPC-kompilering med `-Wall -Wextra -Werror`.
-- To byteidentiske datagenereringer.
+- To byteidentiske datagenereringer og to byteidentiske covergenereringer.
 - WITs partitionsverifikation.
 - Den faktisk udpakkede FST med en uafhængig Pythonparser.
 - Byteidentitet for `level.bin`, `graphics.bin` og `audio.bin` efter udpakning.

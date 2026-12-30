@@ -11,7 +11,7 @@ USB_PATH=""
 
 usage() {
 	printf 'Brug: %s [--usb-sti MONTERINGSSTI]\n' "$0"
-	printf '%s\n' 'Bygger og validerer stopportprogrammet som DOL og WBFS.'
+	printf '%s\n' 'Bygger og validerer stopportprogrammet som DOL, WBFS og cover.'
 	printf '%s\n' '--usb-sti kopierer WBFS til wbfs med DiscID i filnavnet.'
 }
 

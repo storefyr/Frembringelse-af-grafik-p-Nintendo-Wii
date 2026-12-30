@@ -9,9 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "stopport_destination.py"
 ARTEFAKT = ROOT / "artefakter" / "stopport [GRFP02].wbfs"
+COVER = ROOT / "artefakter" / "GRFP02.png"
 FILNAVN = "stopport [GRFP02].wbfs"
 FORVENTET_SHA256 = "72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437"
 COMMIT = "bf012cec78d2c34178eb4ba402a61a03c5b4e7b9"
+COVER_COMMIT = "93cfdf589ace4777c9564ac2eaf2fcf560985478"
+FORVENTET_COVER_SHA256 = "d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b"
 
 
 def run_script(*arguments):
@@ -77,12 +80,68 @@ class DestinationTests(unittest.TestCase):
             self.assertIn("eksisterende mappe", result.stderr)
             self.assertFalse(missing.exists())
 
+    def test_cover_forberedelse_og_gentagelse(self):
+        with tempfile.TemporaryDirectory(prefix="stopport-cover-destination-test-") as temporary:
+            base = Path(temporary)
+            usb = base / "usb"
+            cover_directory = base / "images" / "2D"
+            usb.mkdir()
+            cover_directory.mkdir(parents=True)
+            arguments = (
+                "forbered", "--usb-sti", usb, "--kilde", ARTEFAKT,
+                "--cover-mappe", cover_directory, "--cover-kilde", COVER,
+            )
+            first = run_script(*arguments)
+            self.assert_success(first)
+            destination = cover_directory / "GRFP02.png"
+            self.assertEqual(file_hash(destination), FORVENTET_COVER_SHA256)
+            self.assertIn(str(destination), first.stdout)
+            second = run_script(*arguments)
+            self.assert_success(second)
+            self.assertIn("Allerede kontrolleret", second.stdout)
+            self.assertEqual(file_hash(destination), FORVENTET_COVER_SHA256)
+
+    def test_afvigende_cover_bevares_foer_wbfs_aendres(self):
+        with tempfile.TemporaryDirectory(prefix="stopport-cover-destination-test-") as temporary:
+            base = Path(temporary)
+            usb = base / "usb"
+            cover_directory = base / "2D"
+            usb.mkdir()
+            cover_directory.mkdir()
+            destination = cover_directory / "GRFP02.png"
+            destination.write_bytes(b"andet-cover")
+            result = run_script(
+                "forbered", "--usb-sti", usb, "--kilde", ARTEFAKT,
+                "--cover-mappe", cover_directory, "--cover-kilde", COVER,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("overskrivning afvist", result.stderr)
+            self.assertEqual(destination.read_bytes(), b"andet-cover")
+            self.assertFalse((usb / "wbfs" / FILNAVN).exists())
+
+    def test_manglende_cover_mappe_afvises(self):
+        with tempfile.TemporaryDirectory(prefix="stopport-cover-destination-test-") as temporary:
+            base = Path(temporary)
+            usb = base / "usb"
+            usb.mkdir()
+            missing = base / "mangler"
+            result = run_script(
+                "forbered", "--usb-sti", usb, "--kilde", ARTEFAKT,
+                "--cover-mappe", missing, "--cover-kilde", COVER,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Covermappen findes ikke", result.stderr)
+            self.assertFalse((usb / "wbfs" / FILNAVN).exists())
+
     def test_download_er_fastlaast_til_commit(self):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn(COMMIT, source)
         self.assertIn("raw.githubusercontent.com", source)
         self.assertNotIn("/main/", source)
         self.assertIn(FORVENTET_SHA256, source)
+        self.assertIn(COVER_COMMIT, source)
+        self.assertIn(FORVENTET_COVER_SHA256, source)
+        self.assertIn("GRFP02.png", source)
 
 
 if __name__ == "__main__":

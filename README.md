@@ -27,13 +27,19 @@ Aktuelle artefakter:
 ```text
 5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
 72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
+d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
+Artefaktcommit for DOL og WBFS: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
+Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående artefakt nåede `FIL OK stopport/audio.bin` og `GRAFIK START`, før Wii frøs. Det bekræftede, at disclæsning, parsning, ASND, simulation og kamera var gennemført, og lokaliserede stoppet til gengivelsen.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den destinationsbekræftede RGB8-version viser nu farverige kasser og partikler på Wii og har dermed passeret det tidligere stop ved `GRAFIK START`. Resultatoversigten viser fortsat `FEJL`, fordi de fulde målinger ikke er gennemført. Stopporten er ikke bestået.
 
-Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 24 bit RGB, men GX var konfigureret til 32 bit `GX_RGBA8`. Farveformatet er nu 24 bit `GX_RGB8`, og en regressionstest kontrollerer kombinationen. De diagnostiske markører er bevaret, så `GRAFIK OK` og `FOERSTE BILLEDE OK` skal vise, om rettelsen passerer det tidligere stopsted. De ekstra billedpræsentationer påvirker fortsat indlæsningstiderne, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 24 bit RGB, men GX var konfigureret til 32 bit `GX_RGBA8`. Farveformatet er nu 24 bit `GX_RGB8`, og en regressionstest kontrollerer kombinationen. De diagnostiske markører og deres påvirkning af indlæsningstiderne er bevaret, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+
+## Cover til USB Loader GX
+
+`artefakter/GRFP02.png` er et originalt 160×224 RGB-cover fremstillet deterministisk fra banens egne data med `scripts/pak_stopport_cover.py`. Det ligger uden for WBFS-filen og installeres i loaderens eksisterende 2D-covermappe med `--cover-mappe`. Standardplaceringen er typisk `apps/usbloader_gx/images/2D/GRFP02.png`, men USB Loader GX tillader ændrede stier. Destinationsscriptet gætter ikke mappen og overskriver ikke et afvigende cover.
 
 ## Destinationshistorik
 
@@ -49,7 +55,7 @@ Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 
 | `3c2b46fb...` | Nåede sidste lydblok `00084000 22560`; derefter blev HOME, FST-parserfejl og ny frysning observeret i en ikke fuldt afklaret rækkefølge. |
 | `0235b394...` | Vedvarende `FIL READ stopport/audio.bin` og sidste `DI READ 00084000 22560: 0 MS`; det præcise stopsted var ikke synligt. |
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
-| `5ffd0729...` | Retter farveformatet fra 32 bit RGBA til 24 bit RGB og afventer destinationsresultat. |
+| `5ffd0729...` | Farverige kasser og partikler vises efter RGB8-rettelsen. Resultatoversigten har `FEJL`, fordi de fulde målinger ikke er gennemført. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 
@@ -71,6 +77,7 @@ Resultater:
 
 - `artefakter/stopport.dol`
 - `artefakter/stopport [GRFP02].wbfs`
+- `artefakter/GRFP02.png`
 - `artefakter/SHA256SUMS`
 
 De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagnostisk historik.
@@ -79,12 +86,13 @@ De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagn
 
 1. `scripts/test_stopport.py` kompilerer de portable FST- og dataparsere med strenge C99-advarsler og afprøver gyldige samt korrupte data.
 2. `scripts/pak_stopport_data.py` genererer `level.bin`, `graphics.bin` og `audio.bin` to gange fra de redigerbare tekstkilder med byteidentisk resultat.
-3. `program/source/main.c`, `fst.c` og `data.c` kompileres med devkitPPC og libogc 3.0.4 under `-Wall -Wextra -Werror`.
-4. `elf2dol` frembringer `stopport.dol`.
-5. DOLfilen lægges som `sys/main.dol`, og de tre datafiler lægges under `files/stopport/` i den åbne diskskabelon fra HackMii.
-6. WIT genererer FST, ændrer DiscID til `GRFP02`, titel til `stopport` og region til `EUROPE`, og verificerer partitionen.
-7. TMDsystemversion ændres fra IOS 21 til IOS 53, og `common_key_index` ændres fra 151 til 0.
-8. `scripts/valider_stopport_fst.py` kontrollerer bootmetadata, den faktisk udpakkede FST og byteidentiteten for alle tre datafiler.
-9. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkt, discmetadata, IOS, nøgleindeks og de tilladte metadataændringer.
+3. `scripts/pak_stopport_cover.py` genererer `GRFP02.png` to gange fra bane- og grafikdata med byteidentisk resultat.
+4. `program/source/main.c`, `fst.c` og `data.c` kompileres med devkitPPC og libogc 3.0.4 under `-Wall -Wextra -Werror`.
+5. `elf2dol` frembringer `stopport.dol`.
+6. DOLfilen lægges som `sys/main.dol`, og de tre datafiler lægges under `files/stopport/` i den åbne diskskabelon fra HackMii.
+7. WIT genererer FST, ændrer DiscID til `GRFP02`, titel til `stopport` og region til `EUROPE`, og verificerer partitionen.
+8. TMDsystemversion ændres fra IOS 21 til IOS 53, og `common_key_index` ændres fra 151 til 0.
+9. `scripts/valider_stopport_fst.py` kontrollerer bootmetadata, den faktisk udpakkede FST og byteidentiteten for alle tre datafiler.
+10. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkt, discmetadata, IOS, nøgleindeks og de tilladte metadataændringer.
 
 Kilder og licenser for den medfølgende apploader og HackMii ISO er beskrevet i [tredjepart/KILDE.md](tredjepart/KILDE.md). De faktiske valideringsresultater findes i [VALIDERING.md](VALIDERING.md).
