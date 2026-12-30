@@ -15,7 +15,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den registrerer nu controllertildelingen efter VIDEO og WPAD, men før GX-initialiseringen. Resultatside 5 viser separate VIDEO-, WPAD- og GX-tider. Den aktuelle artefakt afventer Wii-kørsel. Den foregående kameraartefakt målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri i en delvis kørsel, men controllertildelingen tog `3769 MS` mod grænsen 2000 ms. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. Den registrerer nu controllertildelingen efter VIDEO og WPAD, men før GX-initialiseringen. Resultatside 5 viser separate VIDEO-, WPAD- og GX-tider. Det første Wii-forsøg med den aktuelle artefakt blev afbrudt ved controllertest `7/9`, da POWER på fjernbetjeningen slukkede konsollen. Et gyldigt komplet resultat afventer. Den foregående kameraartefakt målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri i en delvis kørsel, men controllertildelingen tog `3769 MS` mod grænsen 2000 ms. Alle syv resultatsider er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
@@ -106,10 +106,12 @@ Tryk ikke HOME under S1. HOME afbryder og åbner resultatoversigten, og en afbru
 
 Der gennemføres tre afbrydelses- og genforbindelsesforløb pr. kanal, i alt ni. Følg den aktuelle skærmtekst præcist:
 
-1. Ved afbrydelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter slukke den controller, som skal afbrydes.
+1. Ved afbrydelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter tage batterierne ud af den controller, som skal afbrydes.
 2. Programmet venter på, at WPAD melder `WPAD_ERR_NO_CONTROLLER`.
-3. Ved genforbindelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter tænde den afbrudte controller.
+3. Ved genforbindelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter sætte batterierne i den afbrudte controller igen og vække den med en knap undtagen POWER.
 4. Programmet venter på `WPAD_ERR_NONE` og går videre til næste forløb.
+
+På den bekræftede destinationsopsætning slukker POWER på fjernbetjeningen Wii-konsollen under stopporttesten. POWER og SYNC må derfor ikke bruges til afbrydelse eller genforbindelse under målingen. Hvis alle fire dioder fortsat blinker efter genindsættelse, afbrydes testen, og årsagen fejlfindes før en ny komplett kørsel.
 
 Markeringen ligger før den fysiske handling. Derfor inkluderer den målte tid både operatorens reaktionstid og systemets detekteringstid. Resultatet er konservativt, men ikke en instrumentpræcis måling af det fysiske afbrydelsesøjeblik.
 

@@ -33,7 +33,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `461a29a3944bb3c9d672c7ca11384a26dd665b6c`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den nyeste artefakt registrerer controllertildelingen før GX-initialiseringen og viser separate VIDEO-, WPAD- og GX-tider. Den afventer Wii-kørsel. Den foregående kameraartefakt blev afbrudt ved `1873/6000` og målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri, men `3769 MS` controllertildeling. Alle syv resultatsider er arkiveret. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Den nyeste artefakt registrerer controllertildelingen før GX-initialiseringen og viser separate VIDEO-, WPAD- og GX-tider. Det første Wii-forsøg blev afbrudt ved `7/9`, da POWER på fjernbetjeningen slukkede konsollen. Et gyldigt komplet resultat afventer. Den foregående kameraartefakt blev afbrudt ved `1873/6000` og målte `100,00 %` synlighed, `0 MS` okklusion og `0 MS` inde i geometri, men `3769 MS` controllertildeling. Alle syv resultatsider er arkiveret. Stopporten er ikke bestået.
 
 Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. RGB8-rettelsen og de diagnostiske markører er bevaret. Markørerne påvirker indlæsningstiderne, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
@@ -57,7 +57,7 @@ Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
 | `5ffd0729...` | S1 blev afbrudt ved `4920/6000`. Delmålinger for billedtid, hukommelse, objekter og inddata holdt grænserne. Kameraet og controllertildelingen overskred deres grænser; alle syv resultatsider er arkiveret. |
 | `2102371e...` | Delvis Wii-kørsel afbrudt ved `1873/6000`. Kameraet målte `100,00 %` synlighed og `0 MS` okklusion/geometri; controllertildelingen var `3769 MS`. |
-| `fb10a21b...` | Controllertildeling flyttet før GX-initialisering med separate init-tider. To byteidentiske bygninger bestået; Wii-resultat afventer. |
+| `fb10a21b...` | Controllertildeling flyttet før GX-initialisering med separate init-tider. Første Wii-forsøg afbrudt ved `7/9`, da POWER slukkede konsollen. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 
