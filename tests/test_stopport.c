@@ -44,8 +44,7 @@ static size_t add_string(char *strings, size_t offset, const char *value)
 static size_t make_fst(uint8_t *data)
 {
     char strings[256] = {0};
-    size_t strings_size = 1;
-    uint32_t stopport_name = (uint32_t)strings_size;
+    size_t strings_size = 0;
     uint32_t level_name;
     uint32_t graphics_name;
     uint32_t audio_name;
@@ -62,7 +61,7 @@ static size_t make_fst(uint8_t *data)
     strings_size = add_string(strings, strings_size, "root.txt");
     memset(data, 0, 512u);
     put_entry(data, 0, 1, 0, 0, 6);
-    put_entry(data, 1, 1, stopport_name, 0, 5);
+    put_entry(data, 1, 1, 0, 0, 5);
     put_entry(data, 2, 0, level_name, 0x1234, 568);
     put_entry(data, 3, 0, graphics_name, 0x2345, 80);
     put_entry(data, 4, 0, audio_name, 0x3456, 153632);

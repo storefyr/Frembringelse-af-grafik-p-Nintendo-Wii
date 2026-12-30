@@ -23,6 +23,7 @@ extern void *SYS_AllocArena2MemLo(u32 size, u32 align);
 #define DIO_CHUNK_SIZE (32u * 1024u)
 #define DIO_BOUNCE_SIZE (DIO_CHUNK_SIZE + 64u)
 #define DI_LOW_READ 0x71
+#define BOOT_HEADER_SIZE 0x430u
 #define S1_FRAME_COUNT 6000u
 #define INPUT_CAPACITY (S1_FRAME_COUNT * 3u)
 #define LOAD_CYCLE_COUNT 10u
@@ -109,10 +110,12 @@ static void *xfb;
 static GXRModeObj *rmode;
 static void *gp_fifo;
 static void *dio_bounce;
+static void *fst_data;
 static int disc_fd = -1;
 static int disc_ready;
 static u32 disc_command[8] __attribute__((aligned(32)));
 static const char disc_path[] __attribute__((aligned(32))) = "/dev/di";
+static u8 boot_header[BOOT_HEADER_SIZE] __attribute__((aligned(32)));
 static int fst_ready;
 static FstView fst_view;
 static u8 *sound_buffer;
@@ -317,13 +320,25 @@ static u32 any_button_down(u32 buttons)
     return 0;
 }
 
+static u32 read_be32(const u8 *data)
+{
+    return ((u32)data[0] << 24) |
+        ((u32)data[1] << 16) |
+        ((u32)data[2] << 8) |
+        (u32)data[3];
+}
+
+static int disc_read(u32 offset_shifted, u8 *destination, u32 size);
+
 static int ensure_disc(void)
 {
-    volatile void *fst_pointer;
-    volatile u32 *fst_size_pointer;
-    void *fst_data;
+    u32 fst_offset;
+    u32 fst_size_shifted;
+    u32 fst_max_shifted;
+    u64 fst_size_wide;
+    u64 fst_max_wide;
     u32 fst_size;
-    u32 invalidate_size;
+    int result;
 
     if (disc_ready && fst_ready) {
         return 1;
@@ -346,19 +361,41 @@ static int ensure_disc(void)
         disc_ready = 1;
     }
     if (!fst_ready) {
-        DCInvalidateRange((void *)0x80000020, 32);
-        fst_pointer = *(volatile void **)0x80000038;
-        fst_size_pointer = (volatile u32 *)0x8000003c;
-        fst_data = (void *)fst_pointer;
-        fst_size = *fst_size_pointer;
-        if (fst_data == NULL || fst_size < 13u || fst_size > MAX_DISC_FILE_SIZE) {
-            set_error("UGYLDIG FST-PEGER ELLER STORRELSE: %u", fst_size);
+        result = disc_read(0, boot_header, BOOT_HEADER_SIZE);
+        if (result != 0) {
+            set_error("BOOT READ FEJLEDE: %d", result);
             return 0;
         }
-        invalidate_size = (fst_size + ((u32)fst_data & 31u) + 31u) & ~31u;
-        DCInvalidateRange((void *)((u32)fst_data & ~31u), invalidate_size);
+        if (memcmp(boot_header, "GRFP02", 6) != 0) {
+            set_error("BOOT ID FEJL: %.6s", boot_header);
+            return 0;
+        }
+        fst_offset = read_be32(boot_header + 0x424);
+        fst_size_shifted = read_be32(boot_header + 0x428);
+        fst_max_shifted = read_be32(boot_header + 0x42c);
+        fst_size_wide = (u64)fst_size_shifted << 2;
+        fst_max_wide = (u64)fst_max_shifted << 2;
+        if (fst_offset == 0u || fst_size_wide < 13u ||
+            fst_size_wide > MAX_DISC_FILE_SIZE || fst_size_wide > fst_max_wide) {
+            set_error("FST META FEJL: %08X %08X %08X",
+                fst_offset, fst_size_shifted, fst_max_shifted);
+            return 0;
+        }
+        fst_size = (u32)fst_size_wide;
+        if (fst_data == NULL) {
+            fst_data = memalign(32, fst_size);
+            if (fst_data == NULL) {
+                set_error("ALLOKERING AF FST FEJLEDE: %u", fst_size);
+                return 0;
+            }
+        }
+        result = disc_read(fst_offset, fst_data, fst_size);
+        if (result != 0) {
+            set_error("FST READ FEJLEDE: %d", result);
+            return 0;
+        }
         if (!fst_view_init(&fst_view, fst_data, fst_size)) {
-            set_error("FST-PARSING FEJLEDE");
+            set_error("FST PARSING FEJLEDE: %08X %u", fst_offset, fst_size);
             return 0;
         }
         fst_ready = 1;
@@ -1811,6 +1848,8 @@ int main(void)
     WPAD_Shutdown();
     VIDEO_SetBlack(TRUE);
     VIDEO_Flush();
+    free(fst_data);
+    free(dio_bounce);
     free(gp_fifo);
     return 0;
 }
