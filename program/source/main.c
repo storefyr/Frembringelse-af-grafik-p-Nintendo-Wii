@@ -287,6 +287,19 @@ static void update_controller_activity(void)
     }
 }
 
+static u32 controller_count(void)
+{
+    u32 index;
+    u32 count = 0;
+
+    for (index = 0; index < STOPPORT_PLAYER_COUNT; index++) {
+        if (controller_mask & (1u << index)) {
+            count++;
+        }
+    }
+    return count;
+}
+
 static u32 any_button_down(u32 buttons)
 {
     u32 index;
@@ -314,7 +327,7 @@ static int ensure_disc(void)
     if (!disc_ready) {
         result = DI_Init();
         if (result < 0 || di_fd < 0) {
-            set_error("DI_INIT FEJLEDE: %d FD %d", result, di_fd);
+            set_error("DI_INIT FEJLEDE: %d FD %d - KRAEVER AHBPROT OG USBLOADER GX", result, di_fd);
             return 0;
         }
         dio_bounce = memalign(32, DIO_BOUNCE_SIZE);
@@ -1048,15 +1061,9 @@ static void render_geometry(void)
 
 static void update_s1_load_stats(void)
 {
-    u32 player_count = 0;
+    u32 player_count = controller_count();
     u32 voices = active_voice_count();
-    u32 index;
 
-    for (index = 0; index < STOPPORT_PLAYER_COUNT; index++) {
-        if (controller_mask & (1u << index)) {
-            player_count++;
-        }
-    }
     if (player_count < min_players) min_players = player_count;
     if (STOPPORT_ENEMY_COUNT < min_enemies) min_enemies = STOPPORT_ENEMY_COUNT;
     if (STOPPORT_PROJECTILE_COUNT < min_projectiles) min_projectiles = STOPPORT_PROJECTILE_COUNT;
@@ -1115,7 +1122,8 @@ static void draw_hud(void)
     hud_row(1, "STOPPORT GRFP02 - PAL 50 HZ");
     switch (phase) {
         case PHASE_ASSIGN:
-            hud_format(3, "CONTROLLERE KLAR: %u/3  TID: %u MS", controller_mask, diff_msec(boot_start, gettime()));
+            hud_format(3, "CONTROLLERE KLAR: %u/3  MASKE: %u  TID: %u MS",
+                controller_count(), controller_mask, diff_msec(boot_start, gettime()));
             hud_row(5, "TILSLUT OG TAEND TRE WII-CONTROLLERE");
             hud_row(6, "KANAL 1/2/3 = SPILLER 1/2/3");
             hud_row(8, "GRAENSE FOR TILDELING: 2000 MS");
