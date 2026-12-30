@@ -202,6 +202,10 @@ static TestPhase phase;
 static unsigned summary_page;
 static char error_message[192];
 static u64 boot_start;
+static int gx_ready;
+static u32 video_init_ms;
+static u32 wpad_init_ms;
+static u32 gx_init_ms;
 
 static u32 elapsed_us(u64 start, u64 end)
 {
@@ -1209,7 +1213,9 @@ static void draw_hud(void)
     if (phase != PHASE_ERROR) {
         hud_row(15, disc_status);
         hud_row(16, load_status);
-        if (disc_io_pending) {
+        if (!gx_ready) {
+            hud_row(19, "HOME BLOKERET FOER GX ER KLAR");
+        } else if (disc_io_pending) {
             hud_format(17, "%s: %u MS", disc_step, disc_wait_ms);
             hud_row(19, "HOME BLOKERET UNDER IOS-KALD");
         } else {
@@ -1511,6 +1517,8 @@ static void draw_summary(void)
                 hud_format(8u + index, "C%u #%u: AFBRYD %u MS  GEN %u MS",
                     index % 3u + 1u, index / 3u + 1u, disconnect_times[index], reconnect_times[index]);
             }
+            hud_format(17, "INIT VIDEO %u MS WPAD %u MS GX %u MS",
+                video_init_ms, wpad_init_ms, gx_init_ms);
             hud_row(18, "INDDATA: REGISTRERET TAST TIL SIMULERINGSSVAR");
             hud_row(19, "KANALBASERET TILDELING - IKKE CONTROLLER ID");
             break;
@@ -1673,8 +1681,10 @@ int main(void)
 {
     u32 index;
     s32 wpad_status;
+    u64 stage_start;
 
     boot_start = gettime();
+    stage_start = boot_start;
     capture_memory(&memory_boot);
     memory_min = memory_boot;
     memory_heap_max = memory_boot;
@@ -1690,15 +1700,10 @@ int main(void)
     if (rmode->viTVMode & VI_NON_INTERLACE) {
         VIDEO_WaitVSync();
     }
-    if (!initialize_gx() || !allocate_samples()) {
-        hud_row(1, "INITIALISERING FEJLEDE");
-        hud_row(3, "FIFO ELLER MEM2-SAMPLES KUNNE IKKE ALLOKERES");
-        for (index = 0; index < 300u; index++) {
-            VIDEO_WaitVSync();
-        }
-        return 1;
-    }
+    video_init_ms = diff_msec(stage_start, gettime());
+    stage_start = gettime();
     wpad_status = WPAD_Init();
+    wpad_init_ms = diff_msec(stage_start, gettime());
     if (wpad_status != 0) {
         hud_row(1, "WPAD-INITIALISERING FEJLEDE");
         hud_format(3, "FEJLKODE: %d", wpad_status);
@@ -1718,7 +1723,7 @@ int main(void)
     while (running && SYS_MainLoop()) {
         WPAD_ScanPads();
         update_controller_activity();
-        if (!disc_io_pending && any_button_down(WPAD_BUTTON_HOME)) {
+        if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME)) {
             if (phase == PHASE_SUMMARY || phase == PHASE_ERROR) {
                 running = 0;
                 continue;
@@ -1732,9 +1737,21 @@ int main(void)
             case PHASE_ASSIGN:
                 if (controller_mask == 0x7u) {
                     assignment_ms = diff_msec(boot_start, gettime());
+                    stage_start = gettime();
+                    if (!initialize_gx() || !allocate_samples()) {
+                        hud_row(1, "INITIALISERING FEJLEDE");
+                        hud_row(3, "FIFO ELLER MEM2-SAMPLES KUNNE IKKE ALLOKERES");
+                        for (index = 0; index < 300u; index++) {
+                            VIDEO_WaitVSync();
+                        }
+                        return 1;
+                    }
+                    gx_init_ms = diff_msec(stage_start, gettime());
+                    gx_ready = 1;
                     phase = PHASE_COLD;
                 } else {
-                    present_empty();
+                    draw_hud();
+                    VIDEO_WaitVSync();
                 }
                 break;
             case PHASE_COLD: {

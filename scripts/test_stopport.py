@@ -26,8 +26,19 @@ def validate_gx_color_format():
         raise RuntimeError("GX_VA_CLR0 skal bruge GX_CLR_RGB og 24 bit GX_RGB8 til GX_Color3u8")
 
 
+def validate_controller_assignment_order():
+    source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
+    assignment = source.index("assignment_ms = diff_msec(boot_start, gettime())")
+    initialization = source.index("if (!initialize_gx() || !allocate_samples())")
+    if initialization < assignment:
+        raise RuntimeError("Controllertildelingen skal registreres før GX-initialiseringen")
+    if "if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME))" not in source:
+        raise RuntimeError("HOME skal være blokeret, indtil GX er klar")
+
+
 def main():
     validate_gx_color_format()
+    validate_controller_assignment_order()
     with tempfile.TemporaryDirectory(prefix="stopport-tests-") as temporary:
         base = Path(temporary)
         first = base / "first"
@@ -81,6 +92,7 @@ def main():
         print(result.stdout.strip())
         print(camera_result.stdout.strip())
         print("Stopporttests: GX farveformat er 24 bit RGB")
+        print("Stopporttests: Controllertildeling registreres før GX-initialisering")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationsscripttests: 9 til fælde OK")
