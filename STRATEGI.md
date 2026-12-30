@@ -4,7 +4,7 @@
 
 Dette dokument er det reviderede arbejdsgrundlag for Session01spor01. Den foreløbige kontrakt revideres efter begge prototyper.
 
-Den nuværende kubeprototype er en diagnose af GX og ikke et bevis for maskinellets og kameraets stopport. Prototypen mangler tre controllere med spillertildeling, repræsentative figurer og fjender, gruppekamera i banegeometri, indlæsning og frigivelse samt målinger af MEM1 og MEM2. Prototype A må ikke påbegyndes, før stopporten er bestået.
+Den aktuelle stopportartefakt implementerer tre controllere, repræsentative figurer og fjender, gruppekamera i banegeometri, indlæsning og frigivelse samt målinger af MEM1, MEM2, billedtid og objekttal. Artefakten er bygget og automatisk valideret, men endnu ikke målt på destinationsmaskinellen. Prototype A må ikke påbegyndes, før stopporten er dokumenteret som bestået.
 
 ## Mål og afgrænsning
 
@@ -23,7 +23,7 @@ Kontrakten er foreløbig og revideres efter begge prototyper.
 
 ## 2. Gennemfør maskinellets og kameraets stopport
 
-Da den nuværende prototype ikke har tilstrækkelig gengivelse med GX, skal der først bygges en minimal, belastet test på den fysiske Wii. Den skal dække:
+Den minimale, belastede test er implementeret og skal nu gennemføres på den fysiske Wii. Den dækker:
 
 - Tre controllere med spillertildeling, afbrydelse og genforbindelse.
 - Repræsentativ grafik med figurer, fjender og effekter.
@@ -70,8 +70,8 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 ## Nuværende placering
 
 - Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
-- Budgetterne skal måles på destinationsmaskinellen i stopporten. En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
-- Den seneste diagnostiske artefakt har SHA256 `8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82` for DOL og `5a8f1c3414433e4a32580fd236fe7fd7be3c3f56bf88fce95c063a17189c43d9` for WBFS.
-- Den diagnostiske artefakt er bygget og reproduceret på GitHub Actions, men destinationsresultatet er endnu ikke registreret.
-- Næste artefakt er den minimale, belastede test for stopporten som specificeret i [KONTRAKT.md](KONTRAKT.md) afsnit 8.
+- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837` og WBFS SHA256 `3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502`.
+- Den lokale bygning og de automatiske kontroller er bestået. Destinationsresultatet er endnu ikke registreret, og en bygning alene lukker ikke porten.
+- Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md), arkivere alle resultatsider, gennemføre tre kolde starter og vurdere kameraets spilbarhed.
+- En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.

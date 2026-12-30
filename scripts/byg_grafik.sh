@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 BUILD_ROOT="$ROOT_DIR/.bygning"
-BUILD_DIR="$BUILD_ROOT/grafik"
+BUILD_DIR="$BUILD_ROOT/stopport"
 TOOLS_DIR="$BUILD_ROOT/vaerktoejer"
 PACKAGE_CACHE=${GRAFIK_PACKAGE_CACHE:-$BUILD_ROOT/pakker}
 ARTIFACT_DIR="$ROOT_DIR/artefakter"
@@ -11,7 +11,7 @@ USB_PATH=""
 
 usage() {
 	printf 'Brug: %s [--usb-sti MONTERINGSSTI]\n' "$0"
-	printf '%s\n' 'Bygger og validerer grafikprogrammet som DOL og WBFS.'
+	printf '%s\n' 'Bygger og validerer stopportprogrammet som DOL og WBFS.'
 	printf '%s\n' '--usb-sti kopierer WBFS til wbfs med DiscID i filnavnet.'
 }
 
@@ -163,20 +163,32 @@ WIT="$TOOLS_DIR/wit-v3.05a-r8638-x86_64/bin/wit"
 make -C "$ROOT_DIR/program" clean
 make -C "$ROOT_DIR/program" all
 
-cp -a "$BUILD_DIR/skabelon/composing-template" "$BUILD_DIR/fst"
-cp "$ROOT_DIR/program/grafik.dol" "$BUILD_DIR/fst/sys/main.dol"
+DATA_DIR="$BUILD_DIR/data"
+DATA_CHECK_DIR="$BUILD_DIR/data-kontrol"
+python3 "$ROOT_DIR/scripts/pak_stopport_data.py" "$ROOT_DIR/program/data" "$DATA_DIR"
+python3 "$ROOT_DIR/scripts/pak_stopport_data.py" "$ROOT_DIR/program/data" "$DATA_CHECK_DIR"
+for data_name in level.bin graphics.bin audio.bin; do
+	cmp "$DATA_DIR/$data_name" "$DATA_CHECK_DIR/$data_name"
+done
 
-build_grafik_wbfs() {
+cp -a "$BUILD_DIR/skabelon/composing-template" "$BUILD_DIR/fst"
+cp "$ROOT_DIR/program/stopport.dol" "$BUILD_DIR/fst/sys/main.dol"
+mkdir -p "$BUILD_DIR/fst/files/stopport"
+for data_name in level.bin graphics.bin audio.bin; do
+	cp "$DATA_DIR/$data_name" "$BUILD_DIR/fst/files/stopport/$data_name"
+done
+
+build_stopport_wbfs() {
 	local source=$1
 	local output=$2
 	local extraction=$3
-	local basis="$BUILD_DIR/grafik-ios21.wbfs"
+	local basis="$BUILD_DIR/stopport-ios21.wbfs"
 	local basis_extraction="$BUILD_DIR/ios21-udpakning"
-	local ios53="$BUILD_DIR/grafik-ios53.wbfs"
+	local ios53="$BUILD_DIR/stopport-ios53.wbfs"
 	local compose_ios53="$BUILD_DIR/compose-ios53"
 	local compose_key="$BUILD_DIR/compose-key"
 
-	"$WIT" copy --overwrite --id GRFP01 --name grafik --region EUROPE \
+	"$WIT" copy --overwrite --id GRFP02 --name stopport --region EUROPE \
 		"$source" "$basis"
 	"$WIT" verify "$basis"
 	mkdir -p "$basis_extraction"
@@ -212,28 +224,38 @@ PY
 	"$WIT" verify "$output"
 	mkdir -p "$extraction"
 	"$WIT" extract --overwrite "$output" "$extraction"
+	python3 "$ROOT_DIR/scripts/valider_stopport_fst.py" \
+		--fst "$extraction/sys/fst.bin" \
+		--udpakning "$extraction" \
+		--data "$DATA_DIR"
 	python3 "$ROOT_DIR/scripts/valider_artefakter.py" \
 		--dol "$source/sys/main.dol" \
 		--wbfs "$output" \
 		--udpakning "$extraction" \
 		--skabelon "$source" \
 		--basis-udpakning "$basis_extraction" \
-		--id GRFP01 \
-		--titel grafik \
+		--id GRFP02 \
+		--titel stopport \
 		--region EUROPE \
 		--ios 53 \
 		--common-key 0
 	"$WIT" dump -lll "$output" | grep -E 'DATA 0[[:space:]]+f800000[[:space:]]' >/dev/null
 }
 
-build_grafik_wbfs "$BUILD_DIR/fst" "$BUILD_DIR/grafik.wbfs" "$BUILD_DIR/udpakning"
+build_stopport_wbfs "$BUILD_DIR/fst" "$BUILD_DIR/stopport.wbfs" "$BUILD_DIR/udpakning"
 
-GRAFIK_ARTIFACT="$ARTIFACT_DIR/grafik [GRFP01].wbfs"
-cp "$ROOT_DIR/program/grafik.dol" "$ARTIFACT_DIR/grafik.dol"
-cp --sparse=always "$BUILD_DIR/grafik.wbfs" "$GRAFIK_ARTIFACT"
+STOPPORT_ARTIFACT="$ARTIFACT_DIR/stopport [GRFP02].wbfs"
+cp "$ROOT_DIR/program/stopport.dol" "$ARTIFACT_DIR/stopport.dol"
+cp --sparse=always "$BUILD_DIR/stopport.wbfs" "$STOPPORT_ARTIFACT"
 (
 	cd "$ARTIFACT_DIR"
-	sha256sum grafik.dol 'grafik [GRFP01].wbfs' > SHA256SUMS
+	checksum_files=(stopport.dol 'stopport [GRFP02].wbfs')
+	for legacy_name in grafik.dol 'grafik [GRFP01].wbfs'; do
+		if [[ -f "$legacy_name" ]]; then
+			checksum_files+=("$legacy_name")
+		fi
+	done
+	sha256sum "${checksum_files[@]}" > SHA256SUMS
 )
 
 copy_usb() {
@@ -251,9 +273,9 @@ copy_usb() {
 
 if [[ -n "$USB_PATH" ]]; then
 	mkdir -p "$USB_PATH/wbfs"
-	copy_usb "$GRAFIK_ARTIFACT" "$USB_PATH/wbfs/grafik [GRFP01].wbfs"
+	copy_usb "$STOPPORT_ARTIFACT" "$USB_PATH/wbfs/stopport [GRFP02].wbfs"
 fi
 
-printf 'DOL: %s\n' "$ARTIFACT_DIR/grafik.dol"
-printf 'WBFS: %s\n' "$GRAFIK_ARTIFACT"
+printf 'DOL: %s\n' "$ARTIFACT_DIR/stopport.dol"
+printf 'WBFS: %s\n' "$STOPPORT_ARTIFACT"
 cat "$ARTIFACT_DIR/SHA256SUMS"

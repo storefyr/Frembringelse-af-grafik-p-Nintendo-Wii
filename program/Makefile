@@ -6,7 +6,7 @@ endif
 
 include $(DEVKITPPC)/wii_rules
 
-TARGET := grafik
+TARGET := stopport
 BUILD := build
 SOURCES := source
 INCLUDES :=
@@ -14,7 +14,7 @@ INCLUDES :=
 CFLAGS = -g -O2 -Wall -Wextra -Werror $(MACHDEP) $(INCLUDE)
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = -g $(MACHDEP) -Wl,-Map,$(notdir $@).map
-LIBS := -lwiiuse -lbte -logc -lm
+LIBS := -lwiiuse -lbte -ldi -lasnd -logc -lm
 LIBDIRS :=
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))

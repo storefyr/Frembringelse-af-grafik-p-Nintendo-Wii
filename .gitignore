@@ -2,3 +2,5 @@
 program/build/
 program/grafik.dol
 program/grafik.elf
+program/stopport.dol
+program/stopport.elf

@@ -122,7 +122,7 @@ int fst_view_init(FstView *view, const void *data, size_t size)
         if (memchr(name, '\0', remaining) == NULL) {
             return 0;
         }
-        if ((index == 0u && name[0] != '\0') || (index != 0u && name[0] == '\0')) {
+        if (index != 0u && name[0] == '\0') {
             return 0;
         }
     }

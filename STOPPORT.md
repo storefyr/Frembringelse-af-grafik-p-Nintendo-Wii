@@ -1,0 +1,181 @@
+# Stopporttest på fysisk Wii
+
+## Formål og aktuel status
+
+Dette program er den minimale, belastede test for strategiens trin 2. Det afprøver kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A må åbnes.
+
+Den aktuelle artefakt har følgende identitet:
+
+```text
+383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837  stopport.dol
+3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502  stopport [GRFP02].wbfs
+```
+
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
+
+Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi tre kolde starter og den subjektive kameravurdering ikke kan afsluttes af én automatisk kørsel.
+
+## Indhold i testen
+
+- Tre WPAD-kanaler med fast tildeling: kanal 0, 1 og 2 til spiller 0, 1 og 2.
+- En original bane med gulv, vægge, søjler og en lav platform.
+- Tre spillerfigurer, 12 fjender, 32 projektiler og 256 partikler.
+- 16 samtidige, uendelige ASND-stemmer med original, deterministisk sintetiseret lyd.
+- Et fælles kamera med frustumkontrol, strålebaseret okklusionskontrol og kollisionsjustering.
+- Indlæsning af bane, grafik og lyd direkte fra Wii-discens FST gennem `DI_Read`.
+- Ti automatiske indlæsnings- og frigivelsescykler.
+- En kontrolleret søgning efter den manglende sti `stopport/mangler.bin`.
+- 6.000 målte S1-billeder og ni guidede controllerforløb.
+
+Alle data er originale. De redigerbare kilder ligger i `program/data/`, og de binære filer genereres deterministic af `scripts/pak_stopport_data.py`.
+
+## Forberedelse på destinationsmaskinellen
+
+Den nonstokastiske instans skal udføre disse trin:
+
+1. Hent `stopport [GRFP02].wbfs` fra depotets `artefakter/`-mappe for den commit, som har den ovenstående SHA256.
+2. Kontrollér filens SHA256 mod `artefakter/SHA256SUMS`.
+3. Kopier filen til USB-lageret som `wbfs/stopport [GRFP02].wbfs`.
+4. Tilslut tre Wii-controllere, og tænd dem før programstart.
+5. Sæt TV'ets lydstyrke lavt. Testen starter 16 samtidige lydstemmer.
+6. Start filen gennem USBLoader GX. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz.
+
+Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions.
+
+## Betjening trin for trin
+
+### 1. Controllertildeling og kold indlæsning
+
+Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms.
+
+Den første indlæsning omfatter DI, FST, bane, grafik, lyd, ASND og det første præsenterede interaktive billede. Den målte tid vises på klar-skærmen. Grænsen er 10.000 ms for hver kold start.
+
+### 2. Ti automatiske cykler
+
+Tryk på PLUS på én controller på klar-skærmen. Programmet gennemfører derefter ti cykler uden yderligere inddata. Hver cyklus indlæser alle data, viser et interaktivt billede, stopper alle lydstemmer og frigiver buffere.
+
+Efter cyklerne søger programmet efter `stopport/mangler.bin`. En korrekt afvisning vises i cirka 60 billeder, hvorefter S1-indlæsningen starter.
+
+### 3. Belastning S1
+
+S1 varer 6.000 billeder, svarende til cirka 120 sekunder ved 50 Hz. Alle tre controllere skal forblive tilsluttet.
+
+Den nonstokastiske instans skal trykke på mindst tre retningsknapper på hver controller under S1. Trykkene kan fordeles over forløbet. Programmet tæller prøver pr. kanal og måler svaret fra registreret knaptryk til simuleringssvar.
+
+Scenen skal vise:
+
+- Cyan, gul og pink spillerfigur.
+- 12 røde fjender.
+- 32 gule projektiler.
+- 256 cyan partikler.
+- Bane med gulv, vægge, søjler og lav platform.
+- Et fælles kamera, som følger gruppen.
+
+HOME afbryder og åbner resultatoversigten. En afbrudt kørsel registreres som ikke komplet.
+
+### 4. Ni guidede controllerforløb
+
+Der gennemføres tre afbrydelses- og genforbindelsesforløb pr. kanal, i alt ni. Følg den aktuelle skærmtekst præcist:
+
+1. Ved afbrydelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter slukke den controller, som skal afbrydes.
+2. Programmet venter på, at WPAD melder `WPAD_ERR_NO_CONTROLLER`.
+3. Ved genforbindelsesprompten skal den nonstokastiske instans først trykke på A på den anden angivne controller som tidsmarkering og derefter tænde den afbrudte controller.
+4. Programmet venter på `WPAD_ERR_NONE` og går videre til næste forløb.
+
+Markeringen ligger før den fysiske handling. Derfor inkluderer den målte tid både operatorens reaktionstid og systemets detekteringstid. Resultatet er konservativt, men ikke en instrumentpræcis måling af det fysiske afbrydelsesøjeblik.
+
+Tildelingen er kanalbaseret. Det offentlige WPAD-API beviser ikke, at en bestemt fysisk controller genvinder sin tidligere kanal. Denne begrænsning skal medtages i destinationsvurderingen.
+
+### 5. Resultatoversigt
+
+Brug VENSTRE og HØJRE på en vilkårlig tilsluttet controller til at skifte mellem de syv sider. HOME afslutter fra resultatoversigten.
+
+Værdien `4294967295` betyder, at en måling ikke blev gennemført. Den er initialiseringsværdien for en manglende tid og må ikke tolkes som et reelt resultat.
+
+Den nonstokastiske instans skal arkivere alle sider og de tilhørende observationer i [VALIDERING.md](VALIDERING.md).
+
+## Tre kolde starter
+
+Én programstart kan kun levere én reel kold indlæsningstid. Den nonstokastiske instans skal derfor starte den samme WBFS-artefakt tre gange:
+
+1. Gennemfør første start som beskrevet ovenfor, og notér kold tid på resultatsidens side 4.
+2. Start programmet igen med de samme tre controllere tændt. Vent til klar-skærmen, og notér den viste kolde tid. Tryk på HOME for at åbne resultatoversigten og igen på HOME for at afslutte. Resten af testen skal ikke gennemføres på denne start.
+3. Gentag anden start én gang og notér den tredje kolde tid.
+4. Beregn maksimum af de tre tider. Stopportens kolde indlæsning er kun bestået, hvis maksimum er højst 10.000 ms.
+
+De øvrige målinger fra den første fulde kørsel og de tre kolde tider skal arkiveres sammen med artefaktens SHA256.
+
+## Målemetoder
+
+| Område | Metode og afgrænsning |
+| --- | --- |
+| Arbejdstid | Start før inddata og simulation. Slut efter geometri, første `GX_DrawDone`, `GX_CopyDisp`, anden `GX_DrawDone` og `GX_Flush`. Anden `GX_DrawDone` sikrer, at displaykopien er afsluttet før tidsstemplet. |
+| Billedinterval | Tid mellem starttidspunkterne for præsenterede billeder. HUD, VSync og måleoverhead er derfor med i intervallet, men ikke i arbejdstiden. |
+| Percentiler | Nærmeste rang efter in-place heapsort. Der er op til 6.000 arbejdsprøver og 5.999 intervalprøver. |
+| MEM1 | Fri hukommelse er `SYS_GetArena1Size()` plus newlibs `mallinfo().fordblks`. Topforbrug er den største reduktion fra startmålingen. |
+| MEM2 | Fri hukommelse er `SYS_GetArena2Size()`. Målearrays allokeres én gang fra MEM2-arenaen. Topforbrug er den største reduktion fra startmålingen. |
+| Hukommelsesstabilitet | Fri MEM1 og MEM2 måles i samme frigjorte tilstand før og efter ti cykler. En varig reduktion over 65.536 byte pr. arena er ikke bestået. |
+| Indlæsning | Fra før FSTfilindlæsning til første præsenterede interaktive billede. Maksimum for varm indlæsning og frigivelse bruger de første tre af ti cykler. |
+| Frigivelse | Fra stop af lydstemmer til frigivelse af lydbufferen og scenebufferne er afsluttet. |
+| Inddatasvar | Fra WPAD har registreret et retningsknaptryk til simulationen har anvendt det. Den fysiske overførsel før WPAD-registreringen er ikke inkluderet. |
+| Controllere | Operatørmarkering før fysisk handling. Kanalbaseret tildeling uden bevis for fysisk controlleridentitet. |
+| Kamera | Alle aktive spilleres centre skal være i frustum og uden AABB-stråleokklusion. Lave platforme er undtaget fra okklusion, men medtaget i kameraets inside-kontrol. |
+| Okklusionstid | Antal sammenhængende billeder multipliceret med 20 ms ved PAL 50 Hz. |
+| Lyd | Antal ASND-stemmer med status `SND_WORKING` eller `SND_WAITING`. |
+
+En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md).
+
+## Automatiske kontroller før destinationen
+
+`python3 scripts/test_stopport.py` udfører:
+
+- Kompilering af de portable parsere med C99, `-Wall -Wextra -Werror` og `-pedantic`.
+- Gyldige, manglende og korrupte FST-tilfælde.
+- WIT-lignende FST med delt navn-offset for rod og øverste mappe.
+- Validering af de faktisk genererede bane-, grafik- og lyddata.
+- To uafhængige datagenereringer med byte-sammenligning.
+- Afvisning af ugyldig lydkonfiguration.
+
+Testene kan også køres med AddressSanitizer og UndefinedBehaviorSanitizer via `CC`.
+
+`GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh` kontrollerer desuden:
+
+- PPC-kompilering med `-Wall -Wextra -Werror`.
+- To byteidentiske datagenereringer.
+- WITs partitionsverifikation.
+- Den faktisk udpakkede FST med en uafhængig Pythonparser.
+- Byteidentitet for `level.bin`, `graphics.bin` og `audio.bin` efter udpakning.
+- DOL, discmetadata, IOS 53, `common_key_index = 0` og de tilladte metadataændringer.
+
+Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kameravirkning på den fysiske Wii.
+
+## Tekniske forhold og begrænsninger
+
+- FST-læseren bruger 32-byte-justerede buffere og offsets samt en mellemlager for delvise blokke. `DI_Mount` kaldes ikke, fordi apploaderen allerede har åbnet partitionen.
+- FST-offsets er partitionsrelative. Dolphins IOS-kæde omsætter dem gennem den aktuelt åbnede partition, hvilket svarer til den anvendte `DI_Read`-adressering.
+- WIT kan give rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen og skal derfor ikke kræves tomt.
+- GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
+- Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
+- Testen skriver ikke til NAND og kræver ikke `libfat` eller ISO9660.
+- Den midlertidige pakkekilde `wii.leseratte10.de` er stadig en kendt omgåelse, som skal fjernes, når en officiel forsyningsvej fungerer.
+
+## Registreringsskabelon for destinationen
+
+| Felt | Registreret værdi |
+| --- | --- |
+| DOL SHA256 | Ikke målt |
+| WBFS SHA256 | Ikke målt |
+| Kolde tider, tre starter | Ikke målt |
+| Arbejdstid p95, p99 og maksimum | Ikke målt |
+| Intervalandel på mindst 40 ms | Ikke målt |
+| Minimum fri MEM1 og MEM2 | Ikke målt |
+| MEM1- og MEM2-tab efter ti cykler | Ikke målt |
+| Varm indlæsning og frigivelse, maksimum | Ikke målt |
+| Controllertider og inddatasvar | Ikke målt |
+| Kameraets objektive målinger | Ikke målt |
+| Subjektiv kameravurdering | Ikke målt |
+| Manglende fil | Ikke målt |
+| Synlige grafik- eller lydfejl | Ikke målt |
+| Samlet stopportvurdering | Afventer destinationsresultat |
+
+En overskridelse skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring.

@@ -1,4 +1,4 @@
-name: Byg og valider grafik-WBFS
+name: Byg og valider stopport-WBFS
 
 on:
   pull_request:

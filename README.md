@@ -4,84 +4,76 @@
 
 Depotet følger den reviderede strategi i [STRATEGI.md](STRATEGI.md) og den foreløbige kontrakt i [KONTRAKT.md](KONTRAKT.md). Det langsigtede mål er en original motor til actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde.
 
-Den aktuelle kode er kun en minimal diagnose af GX. Den er hverken en færdig grafikmilepæl eller et bevis for strategiens stopport for maskinel og kamera.
+Den aktuelle kode er den minimale, belastede test for maskinellets og kameraets stopport. Den er ikke prototype A og ikke et bevis for, at stopporten er bestået.
 
 Programmet bygger på den bekræftede startkæde fra [Voxelibre-p-Nintendo-Wii](https://github.com/storefyr/Voxelibre-p-Nintendo-Wii) med IOS 53 og `common_key_index = 0`.
 
 ## Aktuel status
 
-Den aktuelle kilde ved commit `be35549` udskriver videoparametre og gengiver derefter to kuber uden teksturer:
+Stopportprogrammet indeholder:
 
-- Fjerneste kube: grøn vertexfarve, højre side, Z = −4,0.
-- Nærmeste kube: rød vertexfarve, venstre side, Z = −2,0.
-- Baggrund: mørkeblå.
-- Fast perspektiv med `guPerspective` og dybdetest med `GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE)`.
-- HOME afslutter programmet.
+- Tre WPAD-kanaler med tildeling, afbrydelsesdetektering og genforbindelse.
+- En original bane med tre spillerfigurer, 12 fjender, 32 projektiler og 256 partikler.
+- 16 samtidige ASND-stemmer med deterministisk genereret original lyd.
+- Et fælles kamera med frustum-, okklusions- og geometrikontrol.
+- FST-læsning af bane, grafik og lyd direkte fra discen gennem `DI_Read`.
+- Ti indlæsnings- og frigivelsescykler samt en test af en manglende fil.
+- 6.000 målte S1-billeder og syv resultatsider.
+
+Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). Tre kolde starter og den subjektive kameravurdering kræver fortsat registrering på den fysiske Wii.
 
 Aktuelle artefakter:
 
 ```text
-8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82  grafik.dol
-5a8f1c3414433e4a32580fd236fe7fd7be3c3f56bf88fce95c063a17189c43d9  grafik [GRFP01].wbfs
+383610aee3efa7b0a4d3470b7499a72a29e13d747cc0d1fff2c71f0ee575a837  stopport.dol
+3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502  stopport [GRFP02].wbfs
 ```
 
-GitHub Actionskørsel `52644258252` bestod bygning, validering og sammenligning med de versionsstyrede artefakter. Destinationsresultatet for netop denne artefakt er endnu ikke registreret.
+To på hinanden følgende lokale bygninger i den stokastiske symbolsyntetisators sandkasse gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret.
 
 ## Destinationshistorik
 
 | SHA256 for DOL | Registreret resultat |
 | --- | --- |
 | `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
-| `844db2bd...` | Tekstfasen vist korrekt; efterfølgende vist et blåt geometrisk mønster med blokke og lodrette striber. |
-| `8dfb9c6a...` | Afventer registreret destinationsresultat. |
+| `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
+| `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
+| `383610ae...` | Den aktuelle stopportartefakt afventer destinationsresultat. |
 
-Det oprindelige delmål med to procedurelt teksturerede kuber er derfor ikke dokumenteret som bestået på destinationsmaskinellen.
-
-## Teknisk diagnose
-
-Analysen af de anvendte headerfiler fra libogc har verificeret disse dataformater:
-
-| Funktion | Faktisk afsendelse | Passende vertexformat |
-| --- | --- | --- |
-| `GX_Position3f32` | Tre F32værdier, 12 byte | `GX_POS_XYZ`, `GX_F32` |
-| `GX_TexCoord2f32` | To F32værdier, 8 byte | `GX_TEX_ST`, `GX_F32` |
-| `GX_Color3f32` | Tre U8værdier, 3 byte | `GX_CLR_RGB`, `GX_RGBA8` |
-
-Den tidligere beskrivelse af `GX_Color3f32` som afsendelse af tre floatværdier på 12 byte var forkert. Funktionen konverterer argumenterne til U8 og afsender tre byte.
-
-Den aktuelle diagnose bruger det rettede farveformat og `GX_SetCopyFilter` med værdierne fra `TVPal576IntDfScale`. Teksturer er midlertidigt fjernet for at adskille fejl i geometri, projektion og dybdetest fra teksturhåndtering. Denne adskillelse er endnu ikke bekræftet på destinationsmaskinellen.
+Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 
 ## Næste port
 
-Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md). Kontrakten opdeler motorkerne, spilmoduler og indhold, definerer prototype A som Reaktorvagt og prototype B som Trykkammer, og fastlægger genbrugstesten, Belastning S1 samt foreløbige numeriske budgetter.
+Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Næste artefakt er den minimale, belastede test for stopporten. Den skal på den fysiske Wii måle tre controllere, repræsentativ grafik, gruppekamera, indlæsning, frigivelse, billedtid, objekttal samt MEM1 og MEM2 efter kontraktens afsnit 7 og 8.
+Den aktuelle artefakt skal nu køres på den fysiske Wii efter [STOPPORT.md](STOPPORT.md). Først når alle objektive målinger, tre kolde starter og den subjektive kameravurdering er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
 
-Den aktuelle kubeprototype opfylder ikke disse krav. Stopporten er ikke bestået, og prototype A er ikke åbnet.
+En overskridelse skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring.
 
-## Bygning på GitHub Actions
+## Bygning og validering
 
-Alle bygninger køres på GitHub Actions med [.github/workflows/byg.yml](.github/workflows/byg.yml). Workflowen startes ved PRændringer, push til `main` og manuel start. Der skal ikke køres en bygning på den nonstokastiske instans’ maskinel.
+Workflowen [.github/workflows/byg.yml](.github/workflows/byg.yml) kører ved PRændringer, push til `main` og manuel start. Først køres de portable værtstests, derefter bygges alle artefakter i det digestfastlåste `devkitpro/devkitppc:20260127`-image.
 
-Workflowen kører `./scripts/byg_grafik.sh` i det officielle og digestfastlåste image `devkitpro/devkitppc:20260127`. Workflowen sætter midlertidigt `GRAFIK_PACKAGE_ARCHIVE=1`, så de ni devkitPropakker hentes fra de verificerede adresser i `scripts/pakkearkiv.tsv` på `wii.leseratte10.de`. Alle filer kontrolleres mod de oprindelige SHA256krav. Tredjepartsarkivet er en midlertidig løsning, som skal fjernes, når en officiel forsyningsvej igen er mulig.
+Workflowen sætter midlertidigt `GRAFIK_PACKAGE_ARCHIVE=1`, så devkitPropakker hentes fra de verificerede adresser i `scripts/pakkearkiv.tsv` på `wii.leseratte10.de`. Alle filer kontrolleres mod de oprindelige SHA256krav. Tredjepartsarkivet er en midlertidig løsning, som skal fjernes, når en officiel forsyningsvej igen er mulig.
 
 Resultater:
 
-- `artefakter/grafik.dol`
-- `artefakter/grafik [GRFP01].wbfs`
+- `artefakter/stopport.dol`
+- `artefakter/stopport [GRFP02].wbfs`
 - `artefakter/SHA256SUMS`
 
-Artefakterne versionsstyres, så færdige filer kan hentes fra GitHub uden en lokal bygning.
+De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagnostisk historik.
 
 ## Realiseret kæde
 
-1. `program/source/main.c` kompileres med devkitPPC og libogc 3.0.4.
-2. `elf2dol` frembringer det selvstændige program til Wii som DOL.
-3. Programmets DOL lægges som `sys/main.dol` i den åbne diskskabelon fra HackMii.
-4. WIT ændrer DiscID til `GRFP01`, titel til `grafik` og region til `EUROPE`.
-5. TMDsystemversion ændres fra IOS 21 til IOS 53.
-6. `common_key_index` ændres fra `151` til `0`.
-7. WIT skriver WBFSfilen og verificerer partitionskontrolsummer.
-8. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkter, diskmetadata, IOS, nøgleindeks og byteidentitet efter udpakning.
+1. `scripts/test_stopport.py` kompilerer de portable FST- og dataparsere med strenge C99-advarsler og afprøver gyldige samt korrupte data.
+2. `scripts/pak_stopport_data.py` genererer `level.bin`, `graphics.bin` og `audio.bin` to gange fra de redigerbare tekstkilder med byteidentisk resultat.
+3. `program/source/main.c`, `fst.c` og `data.c` kompileres med devkitPPC og libogc 3.0.4 under `-Wall -Wextra -Werror`.
+4. `elf2dol` frembringer `stopport.dol`.
+5. DOLfilen lægges som `sys/main.dol`, og de tre datafiler lægges under `files/stopport/` i den åbne diskskabelon fra HackMii.
+6. WIT genererer FST, ændrer DiscID til `GRFP02`, titel til `stopport` og region til `EUROPE`, og verificerer partitionen.
+7. TMDsystemversion ændres fra IOS 21 til IOS 53, og `common_key_index` ændres fra 151 til 0.
+8. `scripts/valider_stopport_fst.py` kontrollerer den faktisk udpakkede FST og byteidentiteten for alle tre datafiler.
+9. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkt, discmetadata, IOS, nøgleindeks og de tilladte metadataændringer.
 
 Kilder og licenser for den medfølgende apploader og HackMii ISO er beskrevet i [tredjepart/KILDE.md](tredjepart/KILDE.md). De faktiske valideringsresultater findes i [VALIDERING.md](VALIDERING.md).

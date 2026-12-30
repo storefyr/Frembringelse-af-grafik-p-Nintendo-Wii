@@ -96,6 +96,15 @@ static int test_fst(void)
     CHECK(!fst_find(&view, "/stopport/level.bin", &offset, &file_size));
     CHECK(!fst_find(&view, "stopport//level.bin", &offset, &file_size));
     CHECK(!fst_find(&view, "", &offset, &file_size));
+    memset(data, 0, 512u);
+    put_entry(data, 0, 1, 0, 0, 2);
+    put_entry(data, 1, 0, 0, 0x1234, 1);
+    memcpy(data + 24, "root.txt", 9);
+    CHECK(fst_view_init(&view, data, 33));
+    CHECK(fst_find(&view, "root.txt", &offset, &file_size));
+    CHECK(offset == 0x1234u && file_size == 1u);
+    size = make_fst(data);
+    CHECK(fst_view_init(&view, data, size));
     CHECK(!fst_view_init(&view, data, 12));
     CHECK(!fst_find(&view, "root.txt", &offset, &file_size));
 
