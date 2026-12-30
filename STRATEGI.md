@@ -69,8 +69,9 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 
 ## Nuværende placering
 
-- Den foreløbige kontrakt og de to mekanisk forskellige prototypedefinitioner er endnu ikke fastlagt i depotet.
-- Numeriske budgetter for billedtid, MEM1, MEM2, indlæsningstid, objekttal og controllerhåndtering er endnu ikke fastsat.
+- Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
+- Budgetterne skal måles på destinationsmaskinellen i stopporten. En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Den seneste diagnostiske artefakt har SHA256 `8dfb9c6aade6d8635c2ce78cbd9d98798f47d85338c4f86f7a5e62c008167d82` for DOL og `5a8f1c3414433e4a32580fd236fe7fd7be3c3f56bf88fce95c063a17189c43d9` for WBFS.
 - Den diagnostiske artefakt er bygget og reproduceret på GitHub Actions, men destinationsresultatet er endnu ikke registreret.
+- Næste artefakt er den minimale, belastede test for stopporten som specificeret i [KONTRAKT.md](KONTRAKT.md) afsnit 8.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.

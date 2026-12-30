@@ -2,7 +2,7 @@
 
 ## Formål
 
-Depotet følger den reviderede strategi i [STRATEGI.md](STRATEGI.md). Det langsigtede mål er en original motor til actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde.
+Depotet følger den reviderede strategi i [STRATEGI.md](STRATEGI.md) og den foreløbige kontrakt i [KONTRAKT.md](KONTRAKT.md). Det langsigtede mål er en original motor til actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde.
 
 Den aktuelle kode er kun en minimal diagnose af GX. Den er hverken en færdig grafikmilepæl eller et bevis for strategiens stopport for maskinel og kamera.
 
@@ -53,7 +53,9 @@ Den aktuelle diagnose bruger det rettede farveformat og `GX_SetCopyFilter` med v
 
 ## Næste port
 
-[STRATEGI.md](STRATEGI.md) kræver først en foreløbig kontrakt, to mekanisk forskellige prototypedefinitioner og målbare budgetter. Derefter skal en minimal, belastet test på den fysiske Wii dække tre controllere, repræsentativ grafik, gruppekamera, indlæsning, frigivelse samt MEM1 og MEM2.
+Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md). Kontrakten opdeler motorkerne, spilmoduler og indhold, definerer prototype A som Reaktorvagt og prototype B som Trykkammer, og fastlægger genbrugstesten, Belastning S1 samt foreløbige numeriske budgetter.
+
+Næste artefakt er den minimale, belastede test for stopporten. Den skal på den fysiske Wii måle tre controllere, repræsentativ grafik, gruppekamera, indlæsning, frigivelse, billedtid, objekttal samt MEM1 og MEM2 efter kontraktens afsnit 7 og 8.
 
 Den aktuelle kubeprototype opfylder ikke disse krav. Stopporten er ikke bestået, og prototype A er ikke åbnet.
 
