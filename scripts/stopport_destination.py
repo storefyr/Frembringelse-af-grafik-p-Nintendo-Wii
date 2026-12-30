@@ -71,7 +71,7 @@ def hent_kandidat(destination, local_source, url):
         raise DestinationError(f"Download fejlede: {detail}")
 
 
-def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None):
+def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None, opdater=False):
     usb = Path(usb_sti).expanduser().resolve()
     if not usb.is_dir():
         raise DestinationError(f"USB-stien er ikke en eksisterende mappe: {usb}")
@@ -107,18 +107,21 @@ def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None):
                     )
         wbfs_directory = usb / "wbfs"
         destination = wbfs_directory / FILNAVN
+        existing = None
         if destination.exists():
             if not destination.is_file():
                 raise DestinationError(f"Destinationen er ikke en fil: {destination}")
             existing = sha256_file(destination)
-            if existing != FORVENTET_SHA256:
+            if existing == FORVENTET_SHA256:
+                print(f"Allerede kontrolleret: {destination}")
+            elif not opdater:
                 raise DestinationError(
                     f"Destinationen har en afvigende SHA256 ({existing}); overskrivning afvist"
                 )
-            print(f"Allerede kontrolleret: {destination}")
-        else:
+        if existing != FORVENTET_SHA256:
             wbfs_directory.mkdir(parents=True, exist_ok=True)
             temporary_name = None
+            backup_destination = None
             try:
                 with tempfile.NamedTemporaryFile(
                     prefix=".stopport-", dir=wbfs_directory, delete=False
@@ -128,7 +131,19 @@ def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None):
                 copied = sha256_file(temporary_name)
                 if copied != FORVENTET_SHA256:
                     raise DestinationError("SHA256 ændrede sig under USB-kopieringen")
-                os.replace(temporary_name, destination)
+                if existing is not None:
+                    backup_directory = Path(tempfile.mkdtemp(prefix="kontrol-backup-", dir=usb))
+                    backup_destination = backup_directory / FILNAVN
+                    os.replace(destination, backup_destination)
+                    print(f"Forrige WBFS bevaret: {backup_destination}")
+                try:
+                    os.replace(temporary_name, destination)
+                except OSError:
+                    if (backup_destination is not None and backup_destination.exists()
+                            and not destination.exists()):
+                        os.replace(backup_destination, destination)
+                        print(f"Forrige WBFS gendannet: {destination}")
+                    raise
                 temporary_name = None
             finally:
                 if temporary_name is not None:
@@ -188,12 +203,17 @@ def main(argv=None):
         "--cover-kilde",
         help="Lokal GRFP02.png til offlinebrug; kræver --cover-mappe",
     )
+    prepare.add_argument(
+        "--opdater",
+        action="store_true",
+        help="Bevar en afvigende eksisterende WBFS i en unik backupmappe før opdatering",
+    )
     args = parser.parse_args(argv)
     if args.cover_kilde is not None and args.cover_mappe is None:
         parser.error("--cover-kilde kræver --cover-mappe")
     try:
         if args.kommando == "forbered":
-            forbered(args.usb_sti, args.kilde, args.cover_mappe, args.cover_kilde)
+            forbered(args.usb_sti, args.kilde, args.cover_mappe, args.cover_kilde, args.opdater)
         return 0
     except (DestinationError, OSError) as error:
         print(f"Fejl: {error}", file=sys.stderr)

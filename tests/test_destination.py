@@ -72,6 +72,28 @@ class DestinationTests(unittest.TestCase):
             self.assertIn("overskrivning afvist", result.stderr)
             self.assertEqual(destination.read_bytes(), b"anden-fil")
 
+    def test_opdatering_bevarer_forrige_wbfs(self):
+        with tempfile.TemporaryDirectory(prefix="stopport-update-test-") as temporary:
+            usb = Path(temporary) / "usb"
+            destination = usb / "wbfs" / FILNAVN
+            destination.parent.mkdir(parents=True)
+            destination.write_bytes(b"forrige-wbfs")
+            result = run_script(
+                "forbered", "--usb-sti", usb, "--kilde", ARTEFAKT, "--opdater",
+            )
+            self.assert_success(result)
+            self.assertEqual(file_hash(destination), FORVENTET_SHA256)
+            backups = list(usb.glob("kontrol-backup-*"))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual((backups[0] / FILNAVN).read_bytes(), b"forrige-wbfs")
+            self.assertIn("Forrige WBFS bevaret", result.stdout)
+            second = run_script(
+                "forbered", "--usb-sti", usb, "--kilde", ARTEFAKT, "--opdater",
+            )
+            self.assert_success(second)
+            self.assertIn("Allerede kontrolleret", second.stdout)
+            self.assertEqual(len(list(usb.glob("kontrol-backup-*"))), 1)
+
     def test_manglende_usb_sti_afvises(self):
         with tempfile.TemporaryDirectory(prefix="stopport-destination-test-") as temporary:
             missing = Path(temporary) / "mangler"

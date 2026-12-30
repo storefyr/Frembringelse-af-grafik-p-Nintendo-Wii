@@ -52,7 +52,7 @@ Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal i
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
-En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives ikke. Ved offlinebrug kan en allerede hentet fil angives med `--kilde "/sti/til/stopport [GRFP02].wbfs"`.
+En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives ikke. Ved offlinebrug kan en allerede hentet fil angives med `--kilde "/sti/til/stopport [GRFP02].wbfs"`. Ved en bevidst opdatering fra en ældre eller afvigende WBFS tilføjes `--opdater`. Scriptet flytter da den eksisterende fil til en unik `kontrol-backup-`-mappe på USB-lageret, før den nye fil installeres. Uden dette udtrykkelige flag afvises opdateringen som hidtil.
 
 Coveret kan installeres i samme kommando med `--cover-mappe "/sti/til/loaderens/2D"`. Mappen skal findes på forhånd og skal være den mappe, som USB Loader GX faktisk bruger til 2D-cover. Standardplaceringen er typisk `apps/usbloader_gx/images/2D`, men loaderens egne stier kan pege på et SD-kort eller en anden mappe. Scriptet opretter eller gætter ikke denne mappe. Det henter `GRFP02.png` fra covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`, kontrollerer SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` og afviser overskrivning af en afvigende fil. Ved offlinebrug angives coveret med `--cover-kilde "/sti/til/GRFP02.png"`. Genstart USB Loader GX, hvis et mellemlagret cover ikke opdateres med det samme.
 
@@ -167,7 +167,7 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 - To uafhængige datagenereringer med byte-sammenligning.
 - To byteidentiske covergenereringer samt uafhængig kontrol af PNG-signatur, CRC, 160×224-dimensioner, RGB-format og rå billeddata.
 - Afvisning af ugyldig lydkonfiguration.
-- Otte tests af destinationsscriptet: WBFS og cover, gentagelse, forkerte kilder, afvigende destinationer og manglende USB- eller covermappe.
+- Ni tests af destinationsscriptet: WBFS og cover, gentagelse, forkerte kilder, afvigende destinationer, backup ved `--opdater` og manglende USB- eller covermappe.
 
 Testene kan også køres med AddressSanitizer og UndefinedBehaviorSanitizer via `CC`.
 
