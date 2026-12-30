@@ -7,11 +7,11 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689  stopport.dol
-83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3  stopport [GRFP02].wbfs
+57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958  stopport.dol
+7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `60da6b026b6b1521b4e3e50cc4e97275976c6731`.
+Artefaktcommit: `ec86749af9451230addb1e21d13b4132f2ef1e79`.
 
 Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
 
@@ -24,7 +24,7 @@ Programmet viser sin egen resultatoversigt, men markerer altid den samlede port 
 - Tre spillerfigurer, 12 fjender, 32 projektiler og 256 partikler.
 - 16 samtidige, uendelige ASND-stemmer med original, deterministisk sintetiseret lyd.
 - Et fælles kamera med frustumkontrol, strålebaseret okklusionskontrol og kollisionsjustering.
-- Indlæsning af bane, grafik og lyd direkte fra Wii-discens FST gennem `DI_Read`.
+- Indlæsning af bane, grafik og lyd direkte fra Wii-discens FST gennem `IOS_Open` og `IOS_Ioctl` med `DVD_LOW_READ`.
 - Ti automatiske indlæsnings- og frigivelsescykler.
 - En kontrolleret søgning efter den manglende sti `stopport/mangler.bin`.
 - 6.000 målte S1-billeder og ni guidede controllerforløb.
@@ -42,7 +42,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3`.
+2. Kontrollerer, at SHA256 er `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -53,9 +53,9 @@ Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører 
 1. Afmonter USB-lageret sikkert fra computeren, og tilslut det til Wii-maskinellen.
 2. Tilslut tre Wii-controllere, og tænd dem før programstart.
 3. Sæt TV'ets lydstyrke lavt. Testen starter 16 samtidige lydstemmer.
-4. Start filen som disc gennem USBLoader GX med AHBPROT og adgang til `/dev/di`. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz. Start ikke som DOL fra Homebrew Channel; den startform opfylder ikke discadgangens forudsætning.
+4. Start filen som disc gennem USBLoader GX. Programmet forsøger selv at åbne `/dev/di` direkte gennem IOS uden libogcs AHBPROT-portvagt og anvender `TVPal576IntDfScale` ved PAL 50 Hz. Start ikke som DOL fra Homebrew Channel; den startform har ikke den åbnede discpartition, som FST-læsningen forudsætter.
 
-Hvis `DI_INIT FEJLEDE: 0 FD -1` vises, har libogc ikke fået AHBPROT-adgang og har ikke åbnet `/dev/di`. Det er en start- og IOS-konfigurationsfejl, ikke en manglende datafil. Den rå fejlkode og `fd` skal noteres sammen med loader og IOS/cIOS-konfiguration.
+Hvis `DI_OPEN FEJLEDE` vises, skal den rå IOS-kode og AHB-værdi noteres sammen med loaderversion, startmetode og IOS/cIOS-konfiguration. Hvis `DI_READ FEJLEDE` vises, skal filsti og rå resultatkode noteres. Ingen af delene må omgås ved at erstatte discdata med NAND-filer. Den direkte IOS-adgang er ikke destinationsbekræftet, før indlæsningen faktisk er gennemført på Wii.
 
 ## Betjening trin for trin
 
@@ -169,8 +169,8 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 
 ## Tekniske forhold og begrænsninger
 
-- FST-læseren bruger 32-byte-justerede buffere og offsets samt et mellemlager for delvise blokke. `DI_Mount` kaldes ikke, fordi apploaderen allerede har åbnet partitionen.
-- FST-offsets er partitionsrelative. Dolphins IOS-kæde omsætter dem gennem den aktuelt åbnede partition, hvilket svarer til den anvendte `DI_Read`-adressering.
+- FST-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt et mellemlager for delvise blokke. `DI_Mount` kaldes ikke, fordi apploaderen allerede har åbnet partitionen.
+- FST-offsets er partitionsrelative. Dolphins IOS-kæde omsætter dem gennem den aktuelt åbnede partition, hvilket svarer til den anvendte `DVD_LOW_READ`-adressering med FSTens `offset >> 2`.
 - WIT kan give rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen og skal derfor ikke kræves tomt.
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.

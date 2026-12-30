@@ -16,7 +16,7 @@ Stopportprogrammet indeholder:
 - En original bane med tre spillerfigurer, 12 fjender, 32 projektiler og 256 partikler.
 - 16 samtidige ASND-stemmer med deterministisk genereret original lyd.
 - Et fælles kamera med frustum-, okklusions- og geometrikontrol.
-- FST-læsning af bane, grafik og lyd direkte fra discen gennem `DI_Read`.
+- FST-læsning af bane, grafik og lyd direkte fra discen gennem `IOS_Open` og `IOS_Ioctl`.
 - Ti indlæsnings- og frigivelsescykler samt en test af en manglende fil.
 - 6.000 målte S1-billeder og syv resultatsider.
 
@@ -25,13 +25,13 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689  stopport.dol
-83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3  stopport [GRFP02].wbfs
+57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958  stopport.dol
+7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `60da6b026b6b1521b4e3e50cc4e97275976c6731`.
+Artefaktcommit: `ec86749af9451230addb1e21d13b4132f2ef1e79`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående artefakt gav en registreret DI-fejl og en misvisende controllermaskevisning; observationen og rettelsen er dokumenteret i [VALIDERING.md](VALIDERING.md).
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. De to foregående stopportartefakter gav `DI_INIT FEJLEDE: 0 FD -1`. Den aktuelle artefakt erstatter libogcs DI-kald med direkte IOS-adgang til `/dev/di`; virkningen på Wii er ikke dokumenteret endnu. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Destinationshistorik
 
@@ -41,7 +41,8 @@ To på hinanden følgende lokale bygninger gav byteidentiske artefakter med vær
 | `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
 | `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
 | `383610ae...` | DI-init fejlede med `0 FD -1`; controllermasken blev vist som antal, og PLUS nåede ikke klarfasen. |
-| `e74c91cb...` | Den aktuelle stopportartefakt med rettet visning og DI-fejltekst afventer destinationsresultat. |
+| `e74c91cb...` | Rettet controllervisning, men `DI_INIT FEJLEDE: 0 FD -1` gentoges på Wii. |
+| `57a1d031...` | Direkte IOS-discadgang afventer destinationsresultat. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

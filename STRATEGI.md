@@ -70,8 +70,8 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 ## Nuværende placering
 
 - Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
-- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `e74c91cb550a58e1a1f30151dd762a27418678ddd0a72e53ecf419a9d3cd2689` og WBFS SHA256 `83f3a4c88cf6def3e3614368ef48bc5933ad985483b12f5fe64d34738baba8d3`.
-- Den lokale bygning og de automatiske kontroller er bestået. Den foregående destinationsobservation viste en controllermaskevisningsfejl og `DI_INIT FEJLEDE: 0 FD -1`; den aktuelle artefakt afventer retest via USBLoader GX med AHBPROT. En bygning alene lukker ikke porten.
+- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `57a1d0315dcb06bbcc4f4ea1ec74ef3d7a05a9fbd6698b60ee43acd658b44958` og WBFS SHA256 `7f8faf81016cec75817943f8d3609fe681048c9a5e524b0415ee7f5972c55482`.
+- Den lokale bygning og de automatiske kontroller er bestået. To foregående destinationsobservationer viste `DI_INIT FEJLEDE: 0 FD -1`. Den aktuelle artefakt forsøger direkte IOS-adgang til `/dev/di` uden libogcs DI-portvagt og afventer retest via USBLoader GX. En bygning alene lukker ikke porten.
 - Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md), arkivere alle resultatsider, gennemføre tre kolde starter og vurdere kameraets spilbarhed.
 - En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.
