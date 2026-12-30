@@ -15,7 +15,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Den destinationsbekræftede version viser farverige kasser og partikler efter RGB8-rettelsen. Resultatoversigten har fortsat `FEJL`, fordi de fulde målinger ikke er gennemført. Stopporten er derfor ikke bestået.
+Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Den destinationsbekræftede version viser farverige kasser og partikler efter RGB8-rettelsen. Den nyeste resultatoversigt i `_DSF7352.JPG` viser `OK` for `HUK`, `INDLAESNING`, `OBJEKTER` og `MANGLENDE FIL`, men `FEJL` for `KOMPLET`, `BILLEDDER`, `CONTROLLERE`, `KAMERA` og `TEKNISK SAMLET`. De fulde målinger og alle syv resultatsiders råværdier mangler fortsat. Stopporten er derfor ikke bestået.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
