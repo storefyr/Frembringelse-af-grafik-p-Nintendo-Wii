@@ -23,7 +23,7 @@ def validate_gx_color_format():
         source,
     )
     if match is None or match.groups() != ("GX_CLR_RGB", "GX_RGB8"):
-        raise RuntimeError("GX_VA_CLR0 skal bruge GX_CLR_RGB og 24-bit GX_RGB8 til GX_Color3u8")
+        raise RuntimeError("GX_VA_CLR0 skal bruge GX_CLR_RGB og 24 bit GX_RGB8 til GX_Color3u8")
 
 
 def main():
@@ -68,7 +68,7 @@ def main():
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print(result.stdout.strip())
-        print("Stopporttests: GX farveformat er 24-bit RGB")
+        print("Stopporttests: GX farveformat er 24 bit RGB")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationscripttests: 5 til fælde OK")
 

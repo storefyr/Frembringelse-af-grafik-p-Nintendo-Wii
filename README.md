@@ -25,15 +25,15 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f  stopport.dol
-843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8  stopport [GRFP02].wbfs
+5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
+72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `673a98802052b16951084b896a470c83cfb7a92f`.
+Artefaktcommit: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående statusversion blev ved med at vise `FIL READ stopport/audio.bin`, `DI READ 00084000 22560: 0 MS` og `HOME BLOKERET UNDER IOS-KALD`. Dette beviser ikke et hængt disc-kald, fordi billedet kan være forældet efter det sidste læsekald.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Destinationsresultatet for netop denne artefakt er endnu ikke registreret. Den foregående artefakt nåede `FIL OK stopport/audio.bin` og `GRAFIK START`, før Wii frøs. Det bekræftede, at disclæsning, parsning, ASND, simulation og kamera var gennemført, og lokaliserede stoppet til gengivelsen.
 
-Den aktuelle fejllokaliseringsversion præsenterer markører for IOS-submission og callback, afsluttede fillæsninger, lydparsning, `ASND_Init`, hver lydstemme, `ASND_Pause` samt første simulation, kamera, grafik og billedkopi. Den sidst viste markør skal noteres ved et stop. De ekstra billedpræsentationer påvirker indlæsningstiderne, så denne artefakt må ikke bruges til at bestå kontraktens tidsbudgetter. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+Den aktuelle version retter en kildebekræftet formatfejl: `GX_Color3u8` sender 24 bit RGB, men GX var konfigureret til 32 bit `GX_RGBA8`. Farveformatet er nu 24 bit `GX_RGB8`, og en regressionstest kontrollerer kombinationen. De diagnostiske markører er bevaret, så `GRAFIK OK` og `FOERSTE BILLEDE OK` skal vise, om rettelsen passerer det tidligere stopsted. De ekstra billedpræsentationer påvirker fortsat indlæsningstiderne, så artefakten må ikke bruges til at bestå tidsbudgetterne. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Destinationshistorik
 
@@ -48,7 +48,8 @@ Den aktuelle fejllokaliseringsversion præsenterer markører for IOS-submission 
 | `cdbbbc6a...` | Wii frøs ved tredje controller under den direkte bootheader-FST-version; præcist IOS-trin blev ikke registreret. |
 | `3c2b46fb...` | Nåede sidste lydblok `00084000 22560`; derefter blev HOME, FST-parserfejl og ny frysning observeret i en ikke fuldt afklaret rækkefølge. |
 | `0235b394...` | Vedvarende `FIL READ stopport/audio.bin` og sidste `DI READ 00084000 22560: 0 MS`; det præcise stopsted var ikke synligt. |
-| `10466682...` | Trinmarkører for IOS, ASND og første billede afventer destinationsresultat. |
+| `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
+| `5ffd0729...` | Retter farveformatet fra 32 bit RGBA til 24 bit RGB og afventer destinationsresultat. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

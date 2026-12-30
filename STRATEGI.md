@@ -70,8 +70,8 @@ Sæt lofter over fjender, projektiler, partikler og lyde. Undgå unødige alloke
 ## Nuværende placering
 
 - Trin 1 er dokumenteret i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og foreløbige numeriske budgetter.
-- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f` og WBFS SHA256 `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8`.
-- Den lokale bygning og de automatiske kontroller er bestået. Tidligere artefakter viste DI-initfejl, low-memory-FST-fejl og frysning. Statusversionen blev ved med at vise sidste lydblok `00084000 22560: 0 MS` uden at afsløre det præcise stopsted. Den aktuelle fejllokaliseringsversion registrerer IOS-submission og callback, fil-, parse- og ASND-trin samt første simulation, kamera, grafik og billedkopi. Dens ekstra billedpræsentationer udelukker den fra at bestå tidsbudgetterne. En bygning alene lukker ikke porten.
+- Trin 2 er implementeret i den aktuelle stopportartefakt med DOL SHA256 `5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6` og WBFS SHA256 `72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437`.
+- Den lokale bygning og de automatiske kontroller er bestået. Den foregående artefakt bekræftede gennemført disclæsning, parsning, ASND, simulation og kamera, før Wii frøs ved `GRAFIK START`. Den aktuelle version retter den fundne forskel mellem 24 bit RGB-data og GX' 32 bit RGBA-format. Destinationsvirkningen afventer retest. De diagnostiske billedpræsentationer udelukker fortsat artefakten fra at bestå tidsbudgetterne. En bygning alene lukker ikke porten.
 - Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md), arkivere alle resultatsider, gennemføre tre kolde starter og vurdere kameraets spilbarhed.
 - En overskridelse skal registreres som ikke bestået og må ikke skjules gennem en stille budgetændring.
 - Stopporten er ikke bestået. Prototype A, samarbejdsudvidelsen, prototype B og indholdsudvidelsen er derfor ikke åbnet.

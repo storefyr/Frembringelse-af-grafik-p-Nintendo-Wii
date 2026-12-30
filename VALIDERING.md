@@ -8,14 +8,15 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f`, og WBFS SHA256 er `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for begge stopportfiler og begge historiske grafikfiler. DOL SHA256 er `5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6`, og WBFS SHA256 er `72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437`.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
-| Destinationsscript | Fem tests bestået; standarddownload fra den fastlåste commit-URL og USB-kopiering meldt `KLAR` med bekræftet SHA256 |
+| GX-formatkontrol | `GX_CLR_RGB` og 24 bit `GX_RGB8` kontrolleret mod `GX_Color3u8` |
+| Destinationsscript | Fem tests bestået; standarddownload fra den nye fastlåste commit-URL afventer push og efterfølgende verifikation |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
@@ -41,13 +42,13 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Title IDer | Konsistente på tværs af ticket, TMD og boot |
 | Basiskontrol | Kun ticket, TMD og tilladte afledte felter ændret |
 
-GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Kørsel `52793958705` på commit `7f4ad27756989789783f1e87b96b157f38bca153` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende bootheader-FST-artefakt og dens pin. Kørsel `52794245072` på commit `53a7859cdfcdc42eb6e1acf6c0a8ac44cc1d10d3` bestod den efterfølgende dokumentationsopdatering. Kørsel `52795868281` på commit `a4d03e03c19dc7342d02b0094a4a06537e4b579b` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende timeoutartefakt og dens pin. Kørsel `52796117366` på commit `8558901988996b1ec9592f0b3a171ed87e704eec` bestod den efterfølgende dokumentationsopdatering. Kørsel `52817046259` på commit `474d9731073b958bec03bdff68150af2f4746732` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende status- og close-artefakt og dens pin. Kørsel `52817237604` på commit `781f0d652039f2e1603ec39fb964c4af6c2b5b0f` bestod den efterfølgende dokumentationsopdatering. Kørsel `52819988773` på commit `96f6f9a66f5cb3c133f3a97cd7a00cd141a71490` bestod værtstests, Docker-bygning og artefaktsammenligning for den aktuelle trinmarkørartefakt og dens pin.
+GitHub Actionskørsler `52788494489` og `52788789624` bestod for de foregående artefakter. Kørsel `52790806142` på commit `ec86749af9451230addb1e21d13b4132f2ef1e79` stoppede i de portable tests, fordi destinationsscriptet endnu forventede den foregående WBFS-hash. Kørsel `52791135292` på commit `0bff0ad0539d4b6eec8098e4351d2394e6f1fc0a` bestod derefter værtstests, Docker-bygning og artefaktsammenligning med den opdaterede pin og den daværende artefakt. Kørsel `52791400886` på commit `64ae044dc0b98319ab2cb8dd8a69d2ace3747b24` bestod den efterfølgende dokumentationsopdatering. Kørsel `52793958705` på commit `7f4ad27756989789783f1e87b96b157f38bca153` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende bootheader-FST-artefakt og dens pin. Kørsel `52794245072` på commit `53a7859cdfcdc42eb6e1acf6c0a8ac44cc1d10d3` bestod den efterfølgende dokumentationsopdatering. Kørsel `52795868281` på commit `a4d03e03c19dc7342d02b0094a4a06537e4b579b` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende timeoutartefakt og dens pin. Kørsel `52796117366` på commit `8558901988996b1ec9592f0b3a171ed87e704eec` bestod den efterfølgende dokumentationsopdatering. Kørsel `52817046259` på commit `474d9731073b958bec03bdff68150af2f4746732` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende status- og close-artefakt og dens pin. Kørsel `52817237604` på commit `781f0d652039f2e1603ec39fb964c4af6c2b5b0f` bestod den efterfølgende dokumentationsopdatering. Kørsel `52819988773` på commit `96f6f9a66f5cb3c133f3a97cd7a00cd141a71490` bestod værtstests, Docker-bygning og artefaktsammenligning for den daværende trinmarkørartefakt og dens pin. Kørsel `52820288371` på commit `bcdd82c5e18bcac05c2b116cc4e95a6e0d1a60d0` bestod den efterfølgende dokumentationsopdatering.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
 
 Destinationscriptets opdaterede standardkommando er kørt efter push mod den fastlåste raw-URL for commit `e53bc2407a6a13714ff21ada2f4ab8eb09ec6bc7`. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `Stopportdestination: KLAR` og bekræftede WBFS SHA256 `31e7be2f6b482ea8c92a4a4ef1ee85c1b91c20749720ce1f860a2be92f286038`. Python-klienten `urllib` blev tidligere afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
 
-Den aktuelle standardkommando er også kørt fra raw-URL for dokumentationscommit `96f6f9a66f5cb3c133f3a97cd7a00cd141a71490` med en tom, unik midlertidig USB-mappe. Scriptet hentede artefaktcommit `673a98802052b16951084b896a470c83cfb7a92f`, meldte `Stopportdestination: KLAR` og bekræftede WBFS SHA256 `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8` både i scriptet og med en efterfølgende uafhængig `sha256sum`. AddressSanitizer og UndefinedBehaviorSanitizer er desuden kørt igen efter den aktuelle pinopdatering uden fund.
+Den daværende standardkommando er også kørt fra raw-URL for dokumentationscommit `96f6f9a66f5cb3c133f3a97cd7a00cd141a71490` med en tom, unik midlertidig USB-mappe. Scriptet hentede artefaktcommit `673a98802052b16951084b896a470c83cfb7a92f`, meldte `Stopportdestination: KLAR` og bekræftede WBFS SHA256 `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8` både i scriptet og med en efterfølgende uafhængig `sha256sum`. AddressSanitizer og UndefinedBehaviorSanitizer er desuden kørt igen efter den daværende pinopdatering uden fund.
 
 GitHub Actionskørsel `52782847408` på commit `a6d6ce7e2194974e7f3108b86a459b76f3dcacd7` bestod de fem destinationscripttests og artefaktsammenligningen for den daværende scriptversion med `OK` for alle fire filer.
 
@@ -56,11 +57,11 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f  stopport.dol
-843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8  stopport [GRFP02].wbfs
+5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
+72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `673a98802052b16951084b896a470c83cfb7a92f`.
+Artefaktcommit: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
 
 WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 389.408 byte. Begge filer er under FAT32s filstørrelsesgrænse.
 
@@ -68,7 +69,7 @@ WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 389.408 byte. Begge filer 
 
 Der er endnu ikke registreret en kørsel af den aktuelle artefakt på den fysiske Wii. Stopporten er derfor ikke bestået. De foregående artefakter har registrerede fejlobservationer, som er dokumenteret nedenfor. Den nonstokastiske instans skal følge [STOPPORT.md](STOPPORT.md) og udfylde registreringsskabelonen dér samt arkivere alle syv resultatsider efter retest.
 
-Den aktuelle artefakt er kun til fejllokalisering. Den præsenterer `DI SUBMIT` umiddelbart efter IOS-submission og `DI CALLBACK` efter ventetiden, derefter `FIL OK` for hver fil. Efter lydfilen registreres parse, sceneinitialisering, `ASND_Init`, cacheflush, hver stemmes start, `ASND_Pause` og `SCENE KLAR`. Første interaktive billede opdeles i simulation, kamera, grafik og billedkopi. Den sidst viste markør på linje 16 skal noteres sammen med linje 15 og 17. De ekstra præsentationer påvirker indlæsningstiderne, så denne artefakt kan ikke bestå kontraktens tidsbudgetter.
+Den aktuelle artefakt er kun til fejllokalisering. Den præsenterer `DI SUBMIT` umiddelbart efter IOS-submission og `DI CALLBACK` efter ventetiden, derefter `FIL OK` for hver fil. Efter lydfilen registreres parse, sceneinitialisering, `ASND_Init`, cacheflush, hver stemmes start, `ASND_Pause` og `SCENE KLAR`. Første interaktive billede opdeles i simulation, kamera, grafik og billedkopi. Den sidst viste markør på linje 16 skal noteres sammen med linje 15 og 17. Den aktuelle version retter desuden farveformatet til 24 bit `GX_RGB8`, så det svarer til de tre bytes, som `GX_Color3u8` sender. De ekstra præsentationer påvirker indlæsningstiderne, så denne artefakt kan ikke bestå kontraktens tidsbudgetter.
 
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
@@ -108,7 +109,18 @@ HOME BLOKERET UNDER IOS-KALD
 
 Dette er stadig sidste lydblok. `0 MS` beviser ikke et hængt disc-kald, fordi visningen oprettes før asynkron submission og ventetiden først måles derefter. Da `FIL OK` ikke præsenteres umiddelbart i denne version, kan billedet også være forældet efter et fuldført kald. Det præcise stopsted er derfor ikke lokaliseret.
 
-Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den sjette diagnostiske artefakt viste varige `BOOT`-, `FST`- og `FIL`-statusser, rapporterede parserens kilde-linje og rodmetadata, blokerede HOME under aktive kald og brugte asynkron `DI CLOSE` med samme timeoutbeskyttelse. Den aktuelle syvende artefakt bevarer disse kontroller og tilføjer de præcise trinmarkører beskrevet ovenfor. Formålet er at adskille læse-, parser-, lyd- og førstebilledforløb uden at lade et sent IOS-svar skrive til en genbrugt buffer. Virkningen er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
+Den syvende artefakt havde DOL SHA256 `1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f` og WBFS SHA256 `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8`. Den nonstokastiske instans registrerede følgende vedvarende skærmbillede og en frosset Wii:
+
+```text
+KOLD INDLAESNING OG FOERSTE INTERAKTIVE BILLEDE
+FIL OK stopport/audio.bin
+GRAFIK START
+HOME: AFSLUT OG VIS RESULTATER
+```
+
+`FIL OK` præsenteres først efter det sidste IOS-svar. `GRAFIK START` præsenteres først efter lydparsning, sceneinitialisering, `ASND_Init`, alle 16 stemmer, `ASND_Pause`, simulation og kamera. Disse trin er derfor destinationsbekræftet gennemført. `GRAFIK OK` præsenteres først efter `render_geometry()`, så observationen lokaliserer stoppet til gengivelsen eller kommandostrømmen til GX. HOME-linjen viser samtidig, at intet IOS-kald var aktivt.
+
+Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_Init` returnerer `0` før `IOS_Open`, når `__di_check_ahbprot()` er `0`. Det forklarer fejlen i de to første artefakter. Den sjette diagnostiske artefakt viste varige `BOOT`-, `FST`- og `FIL`-statusser, rapporterede parserens kilde-linje og rodmetadata, blokerede HOME under aktive kald og brugte asynkron `DI CLOSE` med samme timeoutbeskyttelse. Den syvende artefakt bevarede disse kontroller og tilføjede de præcise trinmarkører beskrevet ovenfor. Markørernes virkning er destinationsbekræftet gennem `GRAFIK START`. Den aktuelle ottende artefakt bevarer markørerne og retter den fundne RGB-formatfejl. Formålet er at adskille læse-, parser-, lyd- og førstebilledforløb uden at lade et sent IOS-svar skrive til en genbrugt buffer. Rettelsens virkning er ikke destinationsbekræftet. Ingen S1-måling eller load/release-måling er gennemført, og stopporten er ikke bestået.
 
 ## Tekniske fund for stopporten
 
@@ -118,6 +130,7 @@ Libogc-kilden commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `DI_In
 - To midlertidige byggehypoteser blev afprøvet og forkastet. For artefakt `57a1d031...` er `0x5460 + 0x5df60 = 0x633c0`, så DOL slutter præcist ved FST-start uden overlap. Ekstra generering af `sys/fst.bin` før WIT-komponering ændrede ikke bootmetadata. Disc-layoutet er derfor ikke den påviste årsag til low-memory-parserfejlen.
 - Den fastlåste libogc-kilde commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at `GX_Init` bruger `VIDEO_GetPreferredMode(NULL)`. Den tidligere diagnose konfigurerede `TVPal576IntDfScale` direkte. Stopporten gentager derfor pixelformat, feltmode, viewport, scissor og displaykopi eksplicit efter `GX_Init`. Dette er en kildebaseret hypotese til de tidligere billedfejl, ikke en destinationsbekræftet rodårsag.
 - Disc-læseren bruger 32-byte-justerede buffere, kommandofelter og offsets samt mellemlager for delvise blokke. `DI_Mount` og low-memory-FST-pegeren bruges ikke. IOS-kaldene er asynkrone og sekventielle og bruger ikke libdis statiske mutex. Timeout annullerer ikke kalden; bufferen og filreferencen forbliver aktive, indtil callback er modtaget. HOME blokeres under aktive kald, og `DI CLOSE` følger samme regel. Parserens fejlsted og varige filstatusser registreres separat.
+- Den fastlåste libogc-header commit `20d90e944b83c8991538e88b00b1e5f309428e85` definerer `GX_RGB8` som 24 bit RGB og `GX_RGBA8` som 32 bit RGBA. `emit_vertex()` bruger `GX_Color3u8`, som sender præcist tre U8-værdier. Den tidligere kombination `GX_CLR_RGB` og `GX_RGBA8` lod derfor GX forvente fire farvebytes, mens CPUen sendte tre. Det forskød vertexstrømmen ved første geometri og passer med den destinationslokaliserede frysning ved `GRAFIK START`. Formatet er rettet til `GX_CLR_RGB` og `GX_RGB8`; destinationsvirkningen afventer retest.
 - En dokumentationsnote om `ASND_SetInfiniteVoice` blev efterprøvet mod den fastlåste implementering i libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85`. Implementeringen initialiserer selv stemmens adresser, løkke, lydstyrke og flag og returnerer `SND_OK` for gyldige argumenter. Den kræver ikke et forudgående `ASND_SetVoice`-kald i denne kildeversion. Lyd-API'et er derfor ikke ændret på grundlag af den afvigende dokumentationsnote, og hypotesen er ikke destinationsbekræftet som rodårsag.
 - WITs `files/`-mappe er roden for de reelle filer. `files/stopport/level.bin` svarer derfor til programmets FST-sti `stopport/level.bin`.
 

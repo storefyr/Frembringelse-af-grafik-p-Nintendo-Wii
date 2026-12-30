@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "stopport_destination.py"
 ARTEFAKT = ROOT / "artefakter" / "stopport [GRFP02].wbfs"
 FILNAVN = "stopport [GRFP02].wbfs"
-FORVENTET_SHA256 = "843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8"
-COMMIT = "673a98802052b16951084b896a470c83cfb7a92f"
+FORVENTET_SHA256 = "72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437"
+COMMIT = "bf012cec78d2c34178eb4ba402a61a03c5b4e7b9"
 
 
 def run_script(*arguments):

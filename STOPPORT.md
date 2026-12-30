@@ -7,13 +7,15 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-1046668258eb6fbf8d104ea690e588ef3f85acf6e513b36c7dfc1d9edf7bde5f  stopport.dol
-843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8  stopport [GRFP02].wbfs
+5ffd0729ac0905bdeeb4e42263c9abd3c3110190340c12bce0a672f4baffbcb6  stopport.dol
+72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437  stopport [GRFP02].wbfs
 ```
 
-Artefaktcommit: `673a98802052b16951084b896a470c83cfb7a92f`.
+Artefaktcommit: `bf012cec78d2c34178eb4ba402a61a03c5b4e7b9`.
 
 Bygning, værtstests, FST-validering og WIT-verifikation er bestået. Der er endnu ikke registreret et destinationsresultat for denne artefakt. Stopporten er derfor ikke bestået.
+
+Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version retter den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. `GRAFIK OK` og `FOERSTE BILLEDE OK` skal bekræfte, om det tidligere stopsted er passeret.
 
 Denne version er kun til fejllokalisering. De ekstra billedpræsentationer påvirker kolde og varme indlæsningstider, så målinger fra denne artefakt må ikke bruges til at bestå kontraktens tidsbudgetter. En efterfølgende ren måleartefakt skal fjerne markørerne, når stopstedet er fundet.
 
@@ -44,7 +46,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `843741f050b19a9917c479c2f6dd9af95a0f75ac66f25af89a8cd06413feedc8`.
+2. Kontrollerer, at SHA256 er `72d42d059b6dcbb093ffcb138b431c848eda80eb42466625a544c28011944437`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -153,6 +155,7 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 `python3 scripts/test_stopport.py` udfører:
 
 - Kompilering af de portable parsere med C99, `-Wall -Wextra -Werror` og `-pedantic`.
+- Statisk kontrol af at `GX_VA_CLR0` bruger `GX_CLR_RGB` og 24 bit `GX_RGB8`, som svarer til `GX_Color3u8`.
 - Gyldige, manglende og korrupte FST-tilfælde.
 - WIT-lignende FST med delt navn-offset for rod og øverste mappe.
 - Validering af de faktisk genererede bane-, grafik- og lyddata.
@@ -181,6 +184,7 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 - FST-parserens fejlsted rapporteres med `fst_error_line()` sammen med offset, størrelse, rodtype og postantal. Varige statuslinjer registrerer sidste fuldførte boot-, FST- og filtrin.
 - WIT kan give rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen og skal derfor ikke kræves tomt.
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
+- `GX_VA_CLR0` bruger `GX_CLR_RGB` og `GX_RGB8`. Det svarer til de tre U8-værdier, som `GX_Color3u8` sender. Den tidligere indstilling `GX_RGBA8` forventede fire bytes og forskød vertexstrømmen.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
 - Testen skriver ikke til NAND og kræver ikke `libfat` eller ISO9660.
 - Den midlertidige pakkekilde `wii.leseratte10.de` er stadig en kendt omgåelse, som skal fjernes, når en officiel forsyningsvej fungerer.
