@@ -53,8 +53,10 @@ def main():
         )
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
+        run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print(result.stdout.strip())
-        print("Stopporttests: deterministiske data og ugyldig input afvist")
+        print("Stopporttests: deterministiske data og ugyldige inddata afvist")
+        print("Destinationscripttests: 5 til fælde OK")
 
 
 if __name__ == "__main__":

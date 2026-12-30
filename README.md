@@ -20,7 +20,7 @@ Stopportprogrammet indeholder:
 - Ti indlæsnings- og frigivelsescykler samt en test af en manglende fil.
 - 6.000 målte S1-billeder og syv resultatsider.
 
-Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). Tre kolde starter og den subjektive kameravurdering kræver fortsat registrering på den fysiske Wii.
+Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). Tre kolde starter og den subjektive kameravurdering kræver fortsat registrering på den fysiske Wii. USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
 
 Aktuelle artefakter:
 

@@ -31,16 +31,27 @@ Alle data er originale. De redigerbare kilder ligger i `program/data/`, og de bi
 
 ## Forberedelse på destinationsmaskinellen
 
-Den nonstokastiske instans skal udføre disse trin:
+Tilslut og monter USB-lageret, og åbn en terminal i depotets rodmappe med Python 3 og `curl` tilgængelig. Kør derefter denne ene kommando:
 
-1. Hent `stopport [GRFP02].wbfs` fra depotets `artefakter/`-mappe for den commit, som har den ovenstående SHA256.
-2. Kontrollér filens SHA256 mod `artefakter/SHA256SUMS`.
-3. Kopier filen til USB-lageret som `wbfs/stopport [GRFP02].wbfs`.
-4. Tilslut tre Wii-controllere, og tænd dem før programstart.
-5. Sæt TV'ets lydstyrke lavt. Testen starter 16 samtidige lydstemmer.
-6. Start filen gennem USBLoader GX. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz.
+```bash
+python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
+```
 
-Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions.
+Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
+
+1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
+2. Kontrollerer, at SHA256 er `3d54025e6175be10673387a4940d46d09c25e912158fe51b3f18c1d14a44b502`.
+3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
+4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
+
+En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives ikke. Ved offlinebrug kan en allerede hentet fil angives med `--kilde "/sti/til/stopport [GRFP02].wbfs"`.
+
+Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions. Når scriptet melder `KLAR`, skal kun disse fysiske trin udføres:
+
+1. Afmonter USB-lageret sikkert fra computeren, og tilslut det til Wii-maskinellen.
+2. Tilslut tre Wii-controllere, og tænd dem før programstart.
+3. Sæt TV'ets lydstyrke lavt. Testen starter 16 samtidige lydstemmer.
+4. Start filen gennem USBLoader GX. Programmet anvender `TVPal576IntDfScale` ved PAL 50 Hz.
 
 ## Betjening trin for trin
 
@@ -135,6 +146,7 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 - Validering af de faktisk genererede bane-, grafik- og lyddata.
 - To uafhængige datagenereringer med byte-sammenligning.
 - Afvisning af ugyldig lydkonfiguration.
+- Fem tests af destinationscriptet: kopiering, gentagelse, forkert kilde, afvigende destination og manglende USB-sti.
 
 Testene kan også køres med AddressSanitizer og UndefinedBehaviorSanitizer via `CC`.
 
@@ -151,7 +163,7 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 
 ## Tekniske forhold og begrænsninger
 
-- FST-læseren bruger 32-byte-justerede buffere og offsets samt en mellemlager for delvise blokke. `DI_Mount` kaldes ikke, fordi apploaderen allerede har åbnet partitionen.
+- FST-læseren bruger 32-byte-justerede buffere og offsets samt et mellemlager for delvise blokke. `DI_Mount` kaldes ikke, fordi apploaderen allerede har åbnet partitionen.
 - FST-offsets er partitionsrelative. Dolphins IOS-kæde omsætter dem gennem den aktuelt åbnede partition, hvilket svarer til den anvendte `DI_Read`-adressering.
 - WIT kan give rod og øverste mappe samme navn-offset. Rodnavnet indgår ikke i stisøgningen og skal derfor ikke kræves tomt.
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.

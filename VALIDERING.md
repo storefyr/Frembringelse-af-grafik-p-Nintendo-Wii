@@ -15,6 +15,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Kontrol | Resultat |
 | --- | --- |
 | Portable værtstests | FST, korrupte data og deterministisk generering bestået |
+| Destinationsscript | Fem tests bestået for kopiering, gentagelse og fejltilfælde; standarddownload og SHA256 bekræftet |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | DiscID og bootID | `GRFP02` |
@@ -41,6 +42,8 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 GitHub Actionskørsel `52773963136` på commit `4b632f7599ce2b8f177d5162ad71a89891313af1` bestod værtstests, Docker-bygning og artefaktsammenligning. Loggen viser de samme DOL- og WBFS-hashes som de lokale bygninger og `OK` for begge stopportfiler og begge historiske grafikfiler.
 
 Den tidligere kørsel `52770979136` for checkpoint `0d5901f` fejlede, fordi de nye portable objektfiler ændrede det gamle `grafik`-link og dets hashes. Checkpoint `4b632f7` adskiller `stopport` som eget mål og bevarer de historiske filer uændrede. Den efterfølgende beståede kørsel kontrollerer netop denne adskillelse.
+
+Destinationscriptets standardkommando er også kørt mod den fastlåste raw-URL. Download med `curl`, USB-kopiering og afsluttende SHA256-kontrol meldte `KLAR`. Python-klienten `urllib` blev afvist af sandkassens forbindelse med `Remote end closed connection without response`; `curl` er derfor et eksplicit krav og ikke en skjult reservevej.
 
 De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengivelse, lyd, controllertid eller kamera på Wii.
 
