@@ -21,6 +21,7 @@ To på hinanden følgende standardbygninger gav byteidentiske filer for DOL, WBF
 | Målestartsregression | `validate_measurement_start_documented()` kontrollerer ét `boot_start` i begyndelsen af `main()` og DOL-indgangspunkt `0x80003f00`. Det diagnostiske målepunkt må ikke flyttes udokumenteret |
 | Controllergrænser | Indledende tildeling venter på maske `7` uden numerisk timeout. Genforbindelse har ingen numerisk maksimumgrænse. Afbrydelse højst 500 ms og de uændrede inddatakrav bevares |
 | Controllertiming | Otte portable tilfælde bestået for tildelingsmasker, radiotilstande, operatørforsinkelse, mislykkede forsøg, ugyldige overgange, prøvefejl og nulstilling |
+| Controllerprøveudtagning | Fire deterministiske modelstilfælde bestået for observeret og oversprunget håndtryk, vedvarende afbrydelse og ugyldig tidsrækkefølge. Modellen beviser en prøveudtagningsbegrænsning, ikke et bestemt Wii-forløb |
 | Covergenerering | To byteidentiske 160×224 RGB PNG-filer på 2.753 byte; signatur, CRC, dimensioner og rå data kontrolleret |
 | Destinationsscript | Ni tests bestået; WBFS og cover kopieres med bekræftet SHA256, og `--opdater` bevarer den foregående WBFS i en unik backupmappe. Scriptet starter ikke Wii eller manuelle tests |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
@@ -77,6 +78,14 @@ For den samme uændrede WBFS rapporterede den nonstokastiske instans først `S1 
 Der er senere rapporteret genforbindelsessignaler for C1, C2 og C3. Det dokumenterer fremdrift i signalrækkefølgen, men ikke at forløbene er gyldige. Gyldighed og tider kan først afgøres fra resultatside 5 efter det niende forløb. Ingen komplet resultatoversigt er modtaget, og stopporten er derfor fortsat ikke bestået.
 
 Den fulde kørsel er en yderligere programstart efter den registrerede koldstartserie. Kontraktens ”maksimum af tre kørsler” kan læses som maksimumsværdien over tre målinger, men det tidligere arbejdsgrundlag har også omtalt kravet som højst tre starter. Samme formulering bruges for varm genindlæsning og frigivelse, hvor programmet tager den største af de første tre målinger ud af ti cykler. Forskellen må ikke afgøres stille. Den fulde kørsels egen viste koldtid holdes derfor separat, og dens formelle anvendelse afventer en udtrykkelig afklaring. Råmålingerne arkiveres, men hele forløbet erklæres ikke kontraktgyldigt på dette grundlag. Arbejdsdelingen er samtidig præciseret: Den stokastiske symbolsyntetisator arkiverer resultater, opretter checkpoints og overvåger CI. Den nonstokastiske instans skal kun udføre uundværlige fysiske handlinger og subjektive vurderinger samt stille slutresultatet til rådighed samlet.
+
+## Kildebaseret prøveudtagningsbegrænsning for controllermåling
+
+Libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` sætter `WIIMOTE_STATE_CONNECTED` og `WIIMOTE_STATE_HANDSHAKE` i `__wiiuse_connected()` og starter derefter `wiiuse_handshake()`. Funktionen i `wiiuse/io.c` gennemfører flere asynkrone trin for status og kalibrering, før `WIIMOTE_STATE_HANDSHAKE_COMPLETE` sættes. `WPAD_Probe()` returnerer `WPAD_ERR_NOT_READY`, når radioflaget er sat uden det afsluttende håndtryksflag, og `WPAD_ERR_NONE`, når begge flag er sat.
+
+Stopporten kalder `update_controller_test()` én gang efter hvert `run_frame()` i controllerfasen. `WPAD_Probe()` er et øjebliksbillede og gemmer ikke en mellemliggende tilstand til senere aflæsning. En overgang fra `WPAD_ERR_NO_CONTROLLER` til `WPAD_ERR_NONE` mellem to aflæsninger kan derfor opstå, selv om `WPAD_ERR_NOT_READY` har eksisteret i intervallet. Den deterministiske model i `tests/test_controller_sampling_model.py` har fire beståede tilfælde for observeret håndtryk, oversprunget håndtryk, vedvarende afbrydelse og ugyldig tidsrækkefølge. Modellen er ikke et bevis for, at den aktuelle Wii-kørsel har haft en oversprunget tilstand eller for håndtrykkets faktiske varighed.
+
+Den aktuelle regel markerer en direkte klar-overgang som `UGYLDIG MAALING`, fordi håndtrykstiden ikke kan opløses med den anvendte prøveudtagning. Det er ikke i sig selv bevis for en controllerfejl. Hverken artefakten eller gyldighedsreglen er ændret under det igangværende destinationsforløb; en ændret målemetode kræver et separat teknisk og kontraktmæssigt grundlag samt ny destinationsvalidering.
 
 ## Historiske artefakt- og destinationsresultater
 

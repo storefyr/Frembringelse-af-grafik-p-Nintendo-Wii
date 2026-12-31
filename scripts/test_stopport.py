@@ -200,6 +200,7 @@ def main():
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
         run([sys.executable, str(ROOT / "tests" / "test_cover.py")])
         run([sys.executable, str(ROOT / "tests" / "test_loader_queue_model.py")])
+        run([sys.executable, str(ROOT / "tests" / "test_controller_sampling_model.py")])
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print("Stopporttests: målestart er dokumenteret som main()")
         print(result.stdout.strip())
@@ -212,6 +213,7 @@ def main():
         print("Stopporttests: standardbygning udelader diagnostiske frame-markører")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Loaderkømodel: tabt opvågning og efterfølgende vækning OK")
+        print("Controllerprøveudtagning: observeret og oversprunget håndtryk OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationsscripttests: 9 tilfælde OK")
 
