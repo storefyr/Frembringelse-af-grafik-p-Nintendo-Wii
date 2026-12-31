@@ -184,6 +184,7 @@ def main():
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
         run([sys.executable, str(ROOT / "tests" / "test_cover.py")])
+        run([sys.executable, str(ROOT / "tests" / "test_loader_queue_model.py")])
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
         print("Stopporttests: målestart er fastlåst indtil kontraktbeslutning")
         print(result.stdout.strip())
@@ -194,6 +195,7 @@ def main():
         print("Stopporttests: Controllermåling bruger radiotilstande uden operatørmarkering")
         print("Stopporttests: standardbygning udelader diagnostiske frame-markører")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
+        print("Loaderkømodel: tabt opvågning og efterfølgende vækning OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationsscripttests: 9 tilfælde OK")
 
