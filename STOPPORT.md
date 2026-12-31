@@ -4,30 +4,28 @@
 
 Dette program er den minimale, belastede test for strategiens trin 2. Det afprøver kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A må åbnes.
 
-**Aktiv arbejdspause:** Den nonstokastiske instans har valgt `Uafklaret — pause` for kontraktens målestart. Der gennemføres ingen nye målinger, Wii-starter eller manuelle tests, før starttidspunktet er afklaret separat. Den aktuelle `boot_start` i `main()` er derfor fastlåst med en regressionstest og ikke godkendt som kontraktens endelige startpunkt. Den foregående artefakt gav dokumenterede timeout-resultater, og den aktuelle maskefiksering har intet destinationsresultat.
+**Aktuel kontraktrevision:** Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat som diagnostik fra `main()`, men der er ingen numerisk beståelsesgrænse for dem. Controllerfunktionen skal vurderes subjektivt. Afbrydelsesgrænsen på 500 ms, inddatasvar og de øvrige budgetter er uændrede.
 
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-176db28ff8d0d8cb5467f3082f5e7cf7277c050994c528bea511aed5503bbc87  stopport.dol
-aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173  stopport [GRFP02].wbfs
+f3a00f4bd2d10fdad4882215574488eef7dcfd428300d29df2ed9739509cb935  stopport.dol
+93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `9ee153822a18717be96ff618784d127fbd582606`.
+Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `9e81c2025604acc81075c658d582dbc5379a0a319bed8f4bc4a8ab66a8b749ad`. `WPAD_Init()` starter nu efter det uændrede målestartpunkt og før `VIDEO_Init()`, mens fejl først vises efter konsolinitialiseringen. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. `assignment_mask` fryses ved både klar tildeling og timeout, så resultatsiden ikke viser en senere maske som måleresultatet. Kanaltiderne må fortsat registreres efter timeout og er udtrykkeligt mærket som sådanne. Den aktuelle artefakt afventer destinationsresultat og er ikke maskinelt godkendt.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har intet destinationsresultat.
 
-Den foregående artefakt gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt, men controllertildelingen tog `14649 MS` mod grænsen `2000 MS`. Dens afbrydelses- og genforbindelsestider inkluderede operatørens separate A-tryk og er derfor ikke gyldige fysiske responstmålinger. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået; tre kolde starter, en gyldig controllermåling og den subjektive kameravurdering mangler.
+Programmet venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse, initialiserer GX og åbner resultatside 5. `assignment_mask` fryses ved både klar tildeling og manuel afbrydelse. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Genforbindelsestider skal være gyldigt målt, men har ingen numerisk maksimumgrænse.
 
-Den umiddelbart foregående artefakt med tidlig WPAD blev installeret med WBFS SHA256 `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b`. De modtagne sider `_DSF7414.JPG`, `_DSF7415.JPG`, `_DSF7417.JPG` og `_DSF7418.JPG` viste alle `TILDELING TIMEOUT: 2010 MS / 2000`. WPAD var klar efter `230–250 MS`, men kanaltiderne viste, at tildelingen ikke var komplett inden grænsen. Den viste maske kunne opdatere efter timeout; det er rettet i den aktuelle artefakt uden at ændre det ikke beståede resultat. De præcise værdier er arkiveret i [VALIDERING.md](VALIDERING.md).
+Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). De er ikke gældende beståelseskriterier for den aktuelle artefakt. Stopporten er ikke bestået; destinationsmålinger, tre kolde starter og subjektive vurderinger af kamera og controllerfunktion mangler.
 
-Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
+RGB8rettelsen fra den tidligere GXfejl er bevaret. Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
 
-Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
-
-Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi tre kolde starter og den subjektive kameravurdering ikke kan afsluttes af én automatisk kørsel.
+Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi tre kolde starter og de subjektive vurderinger af kamera og controllerfunktion ikke kan afsluttes af én automatisk kørsel.
 
 ## Indhold i testen
 
@@ -54,7 +52,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173`.
+2. Kontrollerer, at SHA256 er `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -81,13 +79,13 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ### 1. Controllertildeling og kold indlæsning
 
-Programmet venter, til alle tre kanaler svarer, eller til tidsgrænsen er overskredet. Tildelingen måles fra programstart og har en grænse på 2.000 ms. `WPAD_Init()` kaldes efter `boot_start` og før `VIDEO_Init()`, så den asynkrone Bluetooth-initialisering kan fortsætte under videoopsætningen uden at flytte målestartpunktet. GX initialiseres først efter registreringen eller timeout, så grafikklargøring ikke forsinker tildelingen. Samme aflæste millisekundværdi bruges til maskevurdering og registrering, så grænsen ikke kan skifte mellem to aflæsninger i samme billede.
+Programmet venter, til alle tre kanaler svarer med maske `7`. Der er ingen numerisk tidsgrænse eller automatisk tildelingstimeout. Tildelingstiden registreres som diagnostik fra `boot_start` i `main()`. `WPAD_Init()` kaldes efter `boot_start` og før `VIDEO_Init()`. GX initialiseres først efter klar tildeling eller manuel afbrydelse. HOME under ventetiden viser resultatside 5 og markerer kørslen som afbrudt; det er en manuel afbrydelse og ikke en skjult budgetgrænse.
 
-USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Ved en senere udtrykkeligt valgt test er det tidligste pålidelige visuelle handlingssignal, at `WPAD KLAR` skifter fra `4294967295` til et reelt millisekundtal. Sort skærm og første terminaltekst alene er ikke tilstrækkelige signaler, fordi WPAD initialiseres asynkront. A skal da trykkes på hver controller i hurtig rækkefølge. Den sorte loaderpause ligger før `main()` og er ikke inkluderet i artefaktens nuværende `boot_start`; denne måleafgrænsning skal registreres og må ikke omgås. Maske `7` ved højst 2.000 ms fortsætter til den kolde indlæsning. Hvis tildelingen ikke er klar inden da, registrerer første aflæsning efter grænsen `TILDELING TIMEOUT`, markerer kørslen som afbrudt og åbner resultatside 5 uden S1-forløb eller controllercykler. Timeout er et ikke bestået resultat, ikke en bestået måling.
+USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Der skal ikke trykkes under den sorte skærm. Det entydige handlingssignal er teksten `TRYK A NU PAA ALLE TRE CONTROLLERE`; A trykkes derefter én gang på hver controller. `WPAD KLAR` og kanaltiderne viser, hvad programmet faktisk har registreret. Der er ingen grund til gentagne blinde tryk eller til at skynde sig for at overholde en bortfaldet grænse. Maske `7` fortsætter til den kolde indlæsning. HOME kan bruges til at afbryde ventetiden manuelt.
 
-Den kildebaserede startkæde fra loaderens `AppCleanUp()` gennem apploader, `Disc_JumpToEntrypoint()`, `__app_start`, `SYS_Init()` og `SYS_PreMain()` til `main()` er dokumenteret i [VALIDERING.md](VALIDERING.md). DOL’ens indgangspunkt er `__app_start` på `0x80003f00`, mens `main` ligger på `0x8000403c`. Kilderne fastlægger rækkefølgen, men ikke varigheden af den sorte pause. Regressionstesten `validate_measurement_start_unchanged()` forhindrer en stille flytning af `boot_start` eller DOL-indgangspunktet, indtil den nonstokastiske instans har truffet en separat kontraktbeslutning.
+Den kildebaserede startkæde fra loaderens `AppCleanUp()` gennem apploader, `Disc_JumpToEntrypoint()`, `__app_start`, `SYS_Init()` og `SYS_PreMain()` til `main()` er dokumenteret i [VALIDERING.md](VALIDERING.md). DOL’ens indgangspunkt er `__app_start` på `0x80003f00`, mens `main` ligger på `0x8000403c`. Regressionstesten `validate_measurement_start_documented()` forhindrer en udokumenteret flytning af det diagnostiske målepunkt. Loaderpausen og CRT0-initialiseringen før `main()` er ikke inkluderet i den viste tildelingstid og må ikke præsenteres som en samlet måling fra programmets indgangspunkt.
 
-Ved den indledende tildeling inkluderer den nuværende måling den nødvendige A-vækning fra `boot_start` i `main()`. Om dette opfylder kontraktens starttidspunkt er uafklaret. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetiden før A ikke inkluderes der.
+Ved den indledende tildeling inkluderer den diagnostiske måling den nødvendige A-vækning fra `boot_start` i `main()`. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetid før A ikke inkluderes. Begge tidsserier registreres uden numerisk beståelsesgrænse og indgår i den nonstokastiske instans’ subjektive vurdering.
 
 Maske `1` betyder kun kanal 1, maske `3` betyder kanal 1 og 2, og maske `7` betyder alle tre kanaler. `3/3` som maske er altså ikke tre controllere. PLUS behandles først, når alle tre kanaler er klar og programmet har nået klarskærmen.
 
@@ -134,9 +132,9 @@ Tildelingen er kanalbaseret. Det offentlige WPAD-API beviser ikke, at en bestemt
 
 Brug VENSTRE og HØJRE på en vilkårlig tilsluttet controller til at skifte mellem de syv sider. HOME afslutter fra resultatoversigten.
 
-Værdien `4294967295` betyder, at en måling ikke blev gennemført. Den er initialiseringsværdien for en manglende tid og må ikke tolkes som et reelt resultat. På resultatside 5 er `MASKE` den fastlagte værdi fra tildelingen eller timeout. C1/C2/C3 er første registrerede klare tid pr. kanal og kan efter timeout vise værdier over 2.000 ms; siden markerer dette med `KANALTIDER KAN LIGGE EFTER TIMEOUT`.
+Værdien `4294967295` betyder, at en måling ikke blev gennemført. Den er initialiseringsværdien for en manglende tid og må ikke tolkes som et reelt resultat. På resultatside 5 er `MASKE` den fastlagte værdi fra klar tildeling eller manuel afbrydelse. C1/C2/C3 er første registrerede klare tid pr. kanal. Tiderne for tildeling og genforbindelse vises uden numeriske grænser og skal indgå i den subjektive vurdering.
 
-Den nonstokastiske instans skal arkivere alle sider og de tilhørende observationer i [VALIDERING.md](VALIDERING.md).
+Den nonstokastiske instans skal arkivere alle sider og de tilhørende observationer i [VALIDERING.md](VALIDERING.md) samt registrere separate subjektive vurderinger af kameraets spilbarhed og controllerfunktionens tilfredsstillende virkning.
 
 ## Tre kolde starter
 
@@ -162,13 +160,14 @@ De øvrige målinger fra den første fulde kørsel og de tre kolde tider skal ar
 | Indlæsning | Fra før FSTfilindlæsning til første præsenterede interaktive billede. Maksimum for varm indlæsning og frigivelse bruger de første tre af ti cykler. |
 | Frigivelse | Fra stop af lydstemmer til frigivelse af lydbufferen og scenebufferne er afsluttet. |
 | Inddatasvar | Fra WPAD har registreret et retningsknaptryk til simulationen har anvendt det. Den fysiske overførsel før WPAD-registreringen er ikke inkluderet. |
-| Controllerafbrydelse | Fra sidste `WPAD_ERR_NONE`-prøve før `WPAD_ERR_NO_CONTROLLER`. Konservativ øvre grænse med højst ét prøveinterval før den fysiske handling og uden separat operatørmarkering. |
-| Controllergenforbindelse | Fra første `WPAD_ERR_NOT_READY` efter afbrydelsen til `WPAD_ERR_NONE`. Direkte overgang uden `WPAD_ERR_NOT_READY` er ugyldig. Kanalbaseret tildeling uden bevis for fysisk controlleridentitet. |
+| Controllertildeling | Fra `boot_start` i `main()` til kanalmaske `7`. Registreres uden numerisk grænse; loaderpause og CRT0 før `main()` er ikke inkluderet. |
+| Controllerafbrydelse | Fra sidste `WPAD_ERR_NONE`-prøve før `WPAD_ERR_NO_CONTROLLER`. Konservativ øvre grænse på 500 ms med højst ét prøveinterval før den fysiske handling og uden separat operatørmarkering. |
+| Controllergenforbindelse | Fra første `WPAD_ERR_NOT_READY` efter afbrydelsen til `WPAD_ERR_NONE`. Direkte overgang uden `WPAD_ERR_NOT_READY` er ugyldig. Der er ingen numerisk maksimumgrænse. Kanalbaseret tildeling uden bevis for fysisk controlleridentitet. |
 | Kamera | Alle aktive spilleres centre skal være i frustum og uden AABB-stråleokklusion. Lave platforme er undtaget fra okklusion, men medtaget i kameraets inside-kontrol. |
 | Okklusionstid | Antal sammenhængende billeder multipliceret med 20 ms ved PAL 50 Hz. |
 | Lyd | Antal ASND-stemmer med status `SND_WORKING` eller `SND_WAITING`. |
 
-En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md).
+En MiB er 1.048.576 byte. De gældende budgetter og den separate subjektive controllervurdering følger den reviderede [KONTRAKT.md](KONTRAKT.md).
 
 ## Automatiske kontroller før destinationen
 
@@ -176,7 +175,7 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 
 - Kompilering af de portable parsere og kameramodulet med C99, `-Wall -Wextra -Werror` og `-pedantic`.
 - Fem kamerascenarier på 6.000 billeder hver med krav om mindst 95 % synlighed, højst 1.000 ms sammenhængende okklusion og højst 100 ms inde i geometri.
-- Otte controllertimingtilfælde for tildelingsgrænser, konservativ afbrydelsestid, radiomæssig genforbindelse, operatørforsinkelse, mislykkede forsøg, direkte klar-overgang, prøvefejl og nulstilling mellem cykler.
+- Otte controllertimingtilfælde for tildelingsmasker uden tidsgrænse, konservativ afbrydelsestid, radiomæssig genforbindelse uden numerisk maksimum, operatørforsinkelse, mislykkede forsøg, direkte klar-overgang, prøvefejl og nulstilling mellem cykler.
 - Statisk kontrol af at `GX_VA_CLR0` bruger `GX_CLR_RGB` og 24 bit `GX_RGB8`, som svarer til `GX_Color3u8`, og at controllermålingen ikke bruger den gamle operatørmarkering.
 - Gyldige, manglende og korrupte FST-tilfælde.
 - WIT-lignende FST med delt navn-offset for rod og øverste mappe.
@@ -209,8 +208,8 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 - GX sættes eksplicit efter `GX_Init` med pixelformat, feltmode, viewport, scissor, displaykopi og channel-ctrl. Dette fjerner afhængigheden af libogcs internt valgte video-mode. Det er en kildebaseret rettelse, ikke en destinationsbekræftet rodårsag for de tidligere striber.
 - `GX_VA_CLR0` bruger `GX_CLR_RGB` og `GX_RGB8`. Det svarer til de tre U8-værdier, som `GX_Color3u8` sender. Den tidligere indstilling `GX_RGBA8` forventede fire bytes og forskød vertexstrømmen.
 - Kameraet bruger offset `(0, 40, 12)` fra gruppens centrum. Afstanden multipliceres kun, når gruppens horisontale radius overstiger 8, og kamerapositionen hæves til mindst 1 over hver obstacles top. Den tidligere roterende enkeltstråle med ni afstande og en mulig kolliderende reservekandidat er fjernet. Værtsresultatet er ikke en destinationsbekræftelse.
-- Controllertildelingen måles fra `boot_start` til kanalmaske `7`. VIDEO- og WPAD-initialisering er inkluderet, mens GX og sampleallokering først udføres efter registreringen. Resultatside 5 viser init-tider, WPAD-klar-tid og første klare tid for hver kanal. HOME er blokeret, indtil GX er klar.
-- USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` før springet til spillets indgangspunkt. Det er kildebekræftet, at loaderen afbryder WPAD under startoverdragelsen. Den nonstokastiske instans har destinationsbekræftet, at A vækker controlleren med øjeblikkelig forbindelse; den samlede tid fra programstart til tre klare kanaler skal måles med straks efterfølgende A-tryk.
+- Controllertildelingen måles diagnostisk fra `boot_start` i `main()` til kanalmaske `7` uden numerisk grænse. VIDEO- og WPAD-initialisering er inkluderet, mens GX og sampleallokering først udføres efter registreringen eller manuel afbrydelse. Resultatside 5 viser init-tider, WPAD-klar-tid og første klare tid for hver kanal. HOME kan afbryde ventetiden før GX og åbne resultatsiden.
+- USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` før springet til spillets indgangspunkt. Det er kildebekræftet, at loaderen afbryder WPAD under startoverdragelsen. Den nonstokastiske instans har destinationsbekræftet, at A vækker controlleren med øjeblikkelig forbindelse. A skal først trykkes efter det synlige handlingssignal, ikke under sort skærm.
 - Libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` returnerer `WPAD_ERR_NOT_READY`, når radioforbindelsen er etableret, men håndtrykket ikke er færdigt, og `WPAD_ERR_NONE`, når `WPAD_Probe` er klar. Det portable modul `controller_timing.c` bruger disse tilstande og er værtstestet; destinationsvirkningen er endnu ikke bekræftet.
 - Konsollens standardfont er ASCII. Skærmtekster bruger derfor danske betegnelser uden æ, ø og å, mens dokumentationen bevarer det fulde danske sprog.
 - Testen skriver ikke til NAND og kræver ikke `libfat` eller ISO9660.
@@ -231,8 +230,9 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 | Controllertider og inddatasvar | Ikke målt |
 | Kameraets objektive målinger | Ikke målt |
 | Subjektiv kameravurdering | Ikke målt |
+| Subjektiv controllervurdering | Ikke målt |
 | Manglende fil | Ikke målt |
 | Synlige grafik- eller lydfejl | Ikke målt |
 | Samlet stopportvurdering | Afventer destinationsresultat |
 
-En overskridelse skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring.
+En overskridelse af et gældende budget skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring. De bortfaldne tosekundersgrænser må ikke genindføres som skjulte timeouts.

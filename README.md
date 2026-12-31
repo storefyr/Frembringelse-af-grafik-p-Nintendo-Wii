@@ -20,22 +20,22 @@ Stopportprogrammet indeholder:
 - Ti indlæsnings- og frigivelsescykler samt en test af en manglende fil.
 - 6.000 målte S1-billeder og syv resultatsider.
 
-Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). Tre kolde starter og den subjektive kameravurdering kræver fortsat registrering på den fysiske Wii. USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
+Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). Tre kolde starter samt subjektive vurderinger af kamera og controllerfunktion kræver fortsat registrering på den fysiske Wii. USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
 
 Aktuelle artefakter:
 
 ```text
-176db28ff8d0d8cb5467f3082f5e7cf7277c050994c528bea511aed5503bbc87  stopport.dol
-aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173  stopport [GRFP02].wbfs
+f3a00f4bd2d10fdad4882215574488eef7dcfd428300d29df2ed9739509cb935  stopport.dol
+93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `9ee153822a18717be96ff618784d127fbd582606`.
+Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Standardartefakten er en ren måleversion uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `9e81c2025604acc81075c658d582dbc5379a0a319bed8f4bc4a8ab66a8b749ad`. Controllerresponser måles gennem WPADs radiotilstande uden den gamle operatørmarkering. Den aktuelle artefakt har intet destinationsresultat. Den foregående diagnostiske artefakt gennemførte `6000/6000` S1-billeder og `9/9` controllerforløb med beståede billed-, hukommelses-, objekt- og objektive kameramålinger, men controllertildelingen tog `14649 MS`. Dens responstider inkluderede ventetid før A og er ikke gyldige fysiske responstmålinger. Stopporten er ikke bestået.
+To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har intet destinationsresultat.
 
-Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. `WPAD_Init()` kaldes efter det uændrede `boot_start` og før `VIDEO_Init()`. Den foregående artefakt med denne startrækkefølge blev installeret på det fysiske USB-lager; fire modtagne resultatsider viste timeout ved `2010 MS` og kanaltider efter grænsen. Den aktuelle version fryser `assignment_mask` ved både klar tildeling og timeout, viser den fastlagte maske på resultatside 5 og markerer, at kanaltider kan ligge efter timeout. Det retter den misvisende præsentation, men ikke start- eller inputarkitekturen. RGB8-rettelsen er bevaret, og standardbygget udelader diagnostiske markører. Den aktuelle maskefiksering har intet destinationsresultat. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Der kræves stadig ni gyldige controllerforløb, afbrydelsesdetektering inden for 500 ms og de uændrede inddatakrav. Controllerfunktionen skal vurderes subjektivt sammen med kameraets spilbarhed. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået, fordi destinationsmålinger og manuelle vurderinger stadig mangler.
 
 ## Cover til USB Loader GX
 
@@ -43,8 +43,11 @@ Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `
 
 ## Destinationshistorik
 
+Historiske vurderinger mod de daværende grænser bevares uændrede. Tosekundersgrænserne for controllertildeling og genforbindelse er senere bortfaldet og er ikke gældende for den aktuelle artefakt.
+
 | SHA256 for DOL | Registreret resultat |
 | --- | --- |
+| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. To byteidentiske standardbygninger og sanitizere bestået; destinationsresultat afventer. |
 | `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
 | `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
 | `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
@@ -70,9 +73,9 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Destinationsarbejdet er parkeret, og den nonstokastiske instans har valgt `Uafklaret — pause` for målestarten. Der gennemføres ingen nye målinger eller manuelle tests, før det er afklaret, om de 2 sekunder skal regnes fra loaderens START eller fra `main()`. Regressionstesten bevarer det nuværende målepunkt uden at godkende det som kontraktens endelige startpunkt. Først når alle objektive målinger, tre kolde starter og den subjektive kameravurdering senere er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
+Den tidligere pause om målestart er ophævet som beståelsesblokering, fordi de numeriske grænser for tildeling og genforbindelse er bortfaldet. Den aktuelle diagnostiske måling starter udtrykkeligt i `main()` og må ikke præsenteres som en måling fra loaderens START. Først når alle gældende objektive målinger, tre kolde starter og de subjektive vurderinger af kamera og controllerfunktion senere er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
 
-En overskridelse skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring.
+En overskridelse af et gældende budget skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring. De bortfaldne controllergrænser må ikke genindføres som skjulte timeouts.
 
 ## Bygning og validering
 

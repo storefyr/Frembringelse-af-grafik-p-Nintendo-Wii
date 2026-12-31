@@ -11,8 +11,8 @@ SCRIPT = ROOT / "scripts" / "stopport_destination.py"
 ARTEFAKT = ROOT / "artefakter" / "stopport [GRFP02].wbfs"
 COVER = ROOT / "artefakter" / "GRFP02.png"
 FILNAVN = "stopport [GRFP02].wbfs"
-FORVENTET_SHA256 = "aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173"
-COMMIT = "9ee153822a18717be96ff618784d127fbd582606"
+FORVENTET_SHA256 = "93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd"
+COMMIT = "230041794e5929ab8c8b67ff6a7c924292f29d07"
 COVER_COMMIT = "93cfdf589ace4777c9564ac2eaf2fcf560985478"
 FORVENTET_COVER_SHA256 = "d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b"
 
@@ -44,9 +44,9 @@ class DestinationTests(unittest.TestCase):
             self.assertTrue(destination.is_file())
             self.assertEqual(file_hash(destination), FORVENTET_SHA256)
             self.assertIn("Stopportdestination: KLAR", first.stdout)
-            self.assertIn("Destinationsarbejde: PARKERET", first.stdout)
-            self.assertIn("udtrykkeligt destinationsvalg", first.stdout)
-            self.assertIn("senere teknisk validering", first.stdout)
+            self.assertIn("Destinationsfiler: KLAR", first.stdout)
+            self.assertIn("Scriptet starter ikke Wii eller manuelle tests.", first.stdout)
+            self.assertIn("aktuelle STOPPORT.md", first.stdout)
             self.assertNotIn("Afmonter USB", first.stdout)
             self.assertNotIn("Tilslut tre", first.stdout)
             second = run_script("forbered", "--usb-sti", usb, "--kilde", ARTEFAKT)
