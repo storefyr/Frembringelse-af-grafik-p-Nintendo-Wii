@@ -17,7 +17,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har en minimal destinationsobservation med første kolde start på `1178 MS` og tildeling på `9070 MS`, men intet komplet måleresultat.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har minimale destinationsobservationer med to kolde starter på `1178 MS` og `218 MS` samt tildeling på `9070 MS`, men intet komplet måleresultat.
 
 Programmet venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse, initialiserer GX og åbner resultatside 5. `assignment_mask` fryses ved både klar tildeling og manuel afbrydelse. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Genforbindelsestider skal være gyldigt målt, men har ingen numerisk maksimumgrænse.
 

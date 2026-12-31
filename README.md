@@ -33,7 +33,7 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har en minimal destinationsobservation med første kolde start på `1178 MS` og tildeling på `9070 MS`, men intet komplet måleresultat.
+To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har minimale destinationsobservationer med to kolde starter på `1178 MS` og `218 MS` samt tildeling på `9070 MS`, men intet komplet måleresultat.
 
 Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Der kræves stadig ni gyldige controllerforløb, afbrydelsesdetektering inden for 500 ms og de uændrede inddatakrav. Controllerfunktionen skal vurderes subjektivt sammen med kameraets spilbarhed. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået, fordi destinationsmålinger og manuelle vurderinger stadig mangler.
 
@@ -47,7 +47,7 @@ Historiske vurderinger mod de daværende grænser bevares uændrede. Tosekunders
 
 | SHA256 for DOL | Registreret resultat |
 | --- | --- |
-| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. Minimal Wii-kørsel registreret med kold start `1178 MS` og tildeling `9070 MS`; komplet resultat afventer. |
+| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. Minimale Wii-kørsler registreret med kolde starter `1178 MS` og `218 MS` samt tildeling `9070 MS`; komplet resultat afventer. |
 | `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
 | `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
 | `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
