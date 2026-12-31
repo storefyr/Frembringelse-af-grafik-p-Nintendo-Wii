@@ -60,7 +60,13 @@ Følgende bilag er modtaget og aflæst. De skal ikke sendes igen.
 
 Den nonstokastiske instans har desuden oplyst, at batterier er taget ud og sat i igen gentagne gange i alle tre fjernbetjeninger. Det anerkendes som gennemført manuelt arbejde, men er ikke i sig selv bevis for ni gyldige målinger eller for, hvilken WBFS de tilhører. Registreringen bestiller ingen nye fysiske handlinger.
 
-DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. For den aktuelle WBFS er der modtaget delresultater, men ikke en komplet og gyldig resultatoversigt for netop denne hash i det gennemgåede materiale. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret nedenfor; de kan ikke overføres til den aktuelle artefakt, som derfor ikke er maskinelt godkendt. Afgrænsningen er ikke en anmodning om gensending eller nye målinger.
+## Bekræftet slutforløb og subjektive vurderinger
+
+Den nonstokastiske instans har efter genbruget bekræftet, at den aktuelle kørsel med WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` nåede den automatiske slutoversigt efter 6.000 S1-billeder og 9/9 gyldige controllerforløb. Kameraet er vurderet som spilbart, og fjernbetjeningerne fungerer tilfredsstillende. De to subjektive krav er derfor bestået for den aktuelle artefakt.
+
+Bekræftelsen dokumenterer gennemførelse og subjektiv funktion, men ikke de numeriske værdier på slutoversigtens sider. Arbejdstid, intervaller, hukommelse, varm indlæsning, frigivelse, afbrydelsestider, inddatasvar og objektive kameraværdier er ikke tilgængelige for den aktuelle hash i det gennemgåede materiale og kan ikke afgøres ud fra bekræftelsen alene. Den samlede stopport kan derfor ikke bestås endnu. Historiske værdier fra WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` genbruges kun som historik og ikke som målinger for den aktuelle hash.
+
+DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. For den aktuelle WBFS er det fulde forløb nu bekræftet, men den komplette numeriske resultatoversigt er ikke transskriberet i det gennemgåede materiale. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret nedenfor; de kan ikke overføres til den aktuelle artefakt, som derfor ikke er samlet maskinelt godkendt. Afgrænsningen er ikke en anmodning om gensending eller nye målinger.
 
 DOL, WBFS og cover er hentet direkte fra raw-URL’er med fuldt commit-SHA for binarycheckpoint `230041794e5929ab8c8b67ff6a7c924292f29d07` og covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Alle tre downloads var byteidentiske med de versionsstyrede filer. Det aktuelle destinationsscript kopierede dem til en tom, unik simuleret USB-mappe og meldte `Stopportdestination: KLAR` samt `Destinationsfiler: KLAR`. Uafhængig SHA256-kontrol bekræftede WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager var ikke ændret under denne simulering.
 
@@ -80,15 +86,15 @@ Den nonstokastiske instans rapporterede, at alle tre controllere blev registrere
 | WPAD klar | `230 MS` | Første registrerede WPAD-klar-tid fra `main()` |
 | C1 / C2 / C3 | `2670 / 7050 / 9070 MS` | Første klare tid for hver kanal fra `main()` |
 
-Tre kolde starter er registreret for den aktuelle WBFS med tiderne `1178 MS`, `218 MS` og `218 MS`. Deres maksimum er `1178 MS`, så det numeriske koldstartkrav på højst 10.000 ms er bestået for denne artefakt. De øvrige stopportkrav og de subjektive vurderinger er ikke lukket af dette resultat.
+Tre kolde starter er registreret for den aktuelle WBFS med tiderne `1178 MS`, `218 MS` og `218 MS`. Deres maksimum er `1178 MS`, så det numeriske koldstartkrav på højst 10.000 ms er bestået for denne artefakt. Dette kolde resultat lukker ikke de øvrige krav; de subjektive vurderinger er registreret separat i afsnittet om det bekræftede slutforløb.
 
-Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det synlige A-signal og den nonstokastiske instans’ efterfølgende enkelttryk på de tre controllere. De er derfor ikke rene radiomålinger af forbindelsestiden. Kørslen blev stoppet manuelt med HOME før PLUS, så ti indlæsningscykler, S1 og de ni controllerforløb er ikke gennemført for denne artefakt. Den kolde start tælles som første gyldige start, mens resten af stopporten og den subjektive controllervurdering fortsat er åbne.
+Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det synlige A-signal og den nonstokastiske instans’ efterfølgende enkelttryk på de tre controllere. De er derfor ikke rene radiomålinger af forbindelsestiden. Den tidligere minimale kørsel blev stoppet manuelt med HOME før PLUS, så ti indlæsningscykler, S1 og de ni controllerforløb ikke blev gennemført i netop det forløb. Den efterfølgende fulde kørsel og dens bekræftede slutresultat er registreret nedenfor.
 
 ## Seneste rapporterede forløb for den aktuelle WBFS
 
 For den samme uændrede WBFS rapporterede den nonstokastiske instans først `S1 BILLEDE 3000/6000` og derefter `CONTROLLERTEST 1/9: KANAL 1 CYKLUS 1`. Den aktuelle kilde åbner kun controllerfasen, når `work_count == S1_FRAME_COUNT`. Det rapporterede handlingssignal viser derfor, at programmet havde registreret 6.000 S1-billeder og forud havde gennemført ti indlæsningscykler og testen af den manglende fil. Det er ikke i sig selv bevis for, at percentiler, hukommelse, inddatasvar, kamera eller de øvrige budgetter er bestået.
 
-Der er senere rapporteret genforbindelsessignaler for C1, C2 og C3, og den nonstokastiske instans har oplyst, at batterier er taget ud og sat i igen gentagne gange i alle tre fjernbetjeninger. Det dokumenterer gennemført manuelt arbejde, men ikke i sig selv ni gyldige målinger. Gyldighed og tider kan kun afgøres fra de registrerede resultater for den pågældende WBFS. I det gennemgåede bilagmateriale er der ikke en komplet resultatoversigt for netop WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. De modtagne komplette sider `_DSF7398.JPG`–`_DSF7405.JPG` tilhører den historiske WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`. Stopporten er derfor ikke dokumenteret som bestået for den aktuelle artefakt.
+Der er senere rapporteret genforbindelsessignaler for C1, C2 og C3, og den nonstokastiske instans har oplyst, at batterier er taget ud og sat i igen gentagne gange i alle tre fjernbetjeninger. Efter genbruget har den nonstokastiske instans bekræftet, at det aktuelle forløb nåede den automatiske slutoversigt efter 6.000 S1-billeder og 9/9 gyldige controllerforløb. Det lukker spørgsmålet om gennemførelse for WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. De modtagne komplette sider `_DSF7398.JPG`–`_DSF7405.JPG` tilhører stadig den historiske WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` og kan ikke udfylde de numeriske felter for den aktuelle hash. Stopporten er derfor ikke samlet dokumenteret som bestået, før de øvrige objektive slutværdier er registreret.
 
 Den nonstokastiske instans har udtrykkeligt fastlagt, at koldstartkravets ”maksimum af tre kørsler” betyder den største værdi af tre målinger og ikke et loft over antallet af programstarter. Den fulde kørsel er en yderligere diagnostisk start efter den registrerede serie på `1178 MS`, `218 MS` og `218 MS`. Dens egen viste koldtid registreres separat for netop den kørsel og erstatter eller udglatter ikke de tre målinger; deres maksimum forbliver `1178 MS`, og koldstartkravet er bestået. Arbejdsdelingen er samtidig præciseret: Den stokastiske symbolsyntetisator arkiverer resultater, opretter checkpoints og overvåger CI. Den nonstokastiske instans skal kun udføre fysiske handlinger, når de er strengt nødvendige for en konkret og begrundet validering, samt foretage de subjektive vurderinger. Allerede modtagne slutresultater genbruges og skal ikke stilles til rådighed igen.
 
@@ -244,7 +250,7 @@ Kamerartefakten med DOL SHA256 `2102371e10e5e011be0b629401f7756bb60cdc4f5d6f67a1
 | Side 6, `_DSF7386.JPG` | Kamera alle synlige `100,00 %`; fuld okklusion maksimum `0 MS`; kamera i geometri maksimum `0 MS`; sammenhængende S1 `1873/60`; minimum P/E/PR/PA/lyd `3/12/32/256/16`; manglende fil `OK` | Objektive kamerakrav og objektkrav bestået i den delvise kørsel |
 | Side 7, `_DSF7387.JPG` | Kræver tre kolde starter, subjektiv kameravurdering og arkivering | Manuelle restpunkter er ikke lukket |
 
-Disse målinger erstatter ikke den foregående artefakts historik ovenfor. Det første forsøg med den nyeste artefakt nåede controllertest `7/9`, før C1 mistede forbindelsen efter en genforbindelse og blinkede i alle fire dioder. Batterikontakten blev kontrolleret og fundet fin. POWER på fjernbetjeningen slukkede Wii-konsollen under testen, så det forsøg er afbrudt og ikke kan bruges som en komplet måling. Den efterfølgende kompletterede kørsel er registreret separat øverst med sine råværdier og metodebegrænsninger. Tre kolde starter, en gyldig controllerresponsmåling og den subjektive kameravurdering mangler fortsat.
+Disse målinger erstatter ikke den foregående artefakts historik ovenfor. Det første forsøg med den daværende nyeste artefakt nåede controllertest `7/9`, før C1 mistede forbindelsen efter en genforbindelse og blinkede i alle fire dioder. Batterikontakten blev kontrolleret og fundet fin. POWER på fjernbetjeningen slukkede Wii-konsollen under testen, så det forsøg er afbrudt og ikke kan bruges som en komplet måling. Den efterfølgende kompletterede kørsel er registreret separat øverst med sine råværdier og metodebegrænsninger. På det daværende tidspunkt manglede tre kolde starter, en gyldig controllerresponsmåling og den subjektive kameravurdering; den senere bekræftelse for den aktuelle artefakt er registreret øverst.
 
 Den tidligere S1-observation `_DSF7360.JPG` viste samme forløb ved `4472/6000` med kanalmaske `7`, `E12 PR32 PA256 LYD16`, S1-serie `4471`, arbejde `1454 US`, interval `20000 US` og inddata `32/30/34`. Resultatside 2 præciserer den endelige afbrudte tælling til `4920/6000`.
 
@@ -262,12 +268,17 @@ Den deterministiske værtsmodel `tests/test_loader_queue_model.py` gengiver kun 
 
 ## Aktuelle restpunkter
 
-Følgende restpunkter skal lukkes for den aktuelle artefakt, før porten kan bestås:
+Følgende evidenshuller findes stadig i det gennemgåede materiale for den aktuelle artefakt, før porten kan bestås:
 
-- Den rene aktuelle måleartefakt skal gennemføre 6.000 komplette S1-billeder, ti indlæsningscykler og ni gyldige controllerforløb samt levere de endelige indlæsningstider uden diagnostiske billedmarkører.
-- Afbrydelsesdetektering skal overholde 500 ms. Genforbindelsestider skal være gyldigt målt uden operatørens separate reaktionstid, men har ingen numerisk maksimumgrænse. De uændrede inddatakrav skal overholdes.
-- Den nonstokastiske instans skal separat vurdere kameraets spilbarhed og om tildeling samt genforbindelse fungerer tilfredsstillende. De numeriske tider uden grænser er ikke alene et beståelsesbevis.
-- Visuel observation af farverig GXgrafik er dokumenteret for en tidligere artefakt; grafik og lyd skal observeres for den aktuelle artefakt.
+- De numeriske slutværdier for arbejdstid, billedintervaller, MEM1, MEM2, hukommelsesstabilitet, varm indlæsning, frigivelse, afbrydelsesdetektering, inddatasvar, objektive kameramålinger og manglende fil er ikke transskriberet for WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Den bekræftede gennemførelse erstatter ikke disse målinger.
+- Visuel observation af farverig GXgrafik er dokumenteret for en tidligere artefakt; grafik og lyd er ikke separat registreret for den aktuelle artefakt.
+
+Følgende punkter er derimod lukket for den aktuelle artefakt:
+
+- Det fulde forløb med 6.000 S1-billeder og 9/9 gyldige controllerforløb er bekræftet af den nonstokastiske instans.
+- Kameraet er subjektivt vurderet som spilbart.
+- Fjernbetjeningerne er subjektivt vurderet som tilfredsstillende.
+- Tre kolde starter er registreret med maksimum `1178 MS` og bestået mod grænsen på 10.000 ms.
 
 Coverdiagnosen er et separat spor og ikke et yderligere kontraktkrav for stopporten. Den kildebaserede synkroniseringsfejl i billedkøen er dokumenteret ovenfor og afventer en konkret loaderrettelse, før en minimal destinationsvalidering kan planlægges.
 
