@@ -17,15 +17,15 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har minimale destinationsobservationer med to kolde starter på `1178 MS` og `218 MS` samt tildeling på `9070 MS`, men intet komplet måleresultat.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har minimale destinationsobservationer med tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`, men det komplette måleresultat mangler.
 
 Programmet venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse, initialiserer GX og åbner resultatside 5. `assignment_mask` fryses ved både klar tildeling og manuel afbrydelse. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Genforbindelsestider skal være gyldigt målt, men har ingen numerisk maksimumgrænse.
 
-Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). De er ikke gældende beståelseskriterier for den aktuelle artefakt. Stopporten er ikke bestået; destinationsmålinger, tre kolde starter og subjektive vurderinger af kamera og controllerfunktion mangler.
+Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). De er ikke gældende beståelseskriterier for den aktuelle artefakt. Stopporten er ikke bestået; det fulde destinationsforløb og subjektive vurderinger af kamera og controllerfunktion mangler. De tre kolde starter er derimod registreret som beståede.
 
 RGB8rettelsen fra den tidligere GXfejl er bevaret. Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
 
-Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi tre kolde starter og de subjektive vurderinger af kamera og controllerfunktion ikke kan afsluttes af én automatisk kørsel.
+Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi det fulde måleforløb og de subjektive vurderinger af kamera og controllerfunktion ikke kan afsluttes af de minimale startobservationer.
 
 ## Indhold i testen
 

@@ -60,12 +60,13 @@ Den nonstokastiske instans rapporterede, at alle tre controllere blev registrere
 | --- | ---: | --- |
 | Kold start 1 | `1178 MS` | Under 10.000 ms-grænsen. Første interaktive 3Dbanevisning blev nået, så dette er den første af højst tre kolde starter for den aktuelle WBFS |
 | Kold start 2 | `218 MS` | Under 10.000 ms-grænsen. Den nonstokastiske instans rapporterede værdien fra resultatside 4 ved samme uændrede WBFS |
+| Kold start 3 | `218 MS` | Under 10.000 ms-grænsen. Den nonstokastiske instans rapporterede værdien fra resultatside 4 ved samme uændrede WBFS |
 | Indledende tildeling | `9070 MS` fra `main()` til maske `7` | Registreret uden numerisk grænse og derfor ikke et ikke bestået resultat efter kontraktrevisionen |
 | WPAD-initialisering | `2 MS` | Diagnostisk init-tid |
 | WPAD klar | `230 MS` | Første registrerede WPAD-klar-tid fra `main()` |
 | C1 / C2 / C3 | `2670 / 7050 / 9070 MS` | Første klare tid for hver kanal fra `main()` |
 
-To kolde starter er nu registreret for den aktuelle WBFS. Deres maksimum er foreløbigt `1178 MS`, og begge er under 10.000 ms-grænsen. Én tredje start mangler, før det endelige maksimum kan beregnes.
+Tre kolde starter er registreret for den aktuelle WBFS med tiderne `1178 MS`, `218 MS` og `218 MS`. Deres maksimum er `1178 MS`, så det numeriske koldstartkrav på højst 10.000 ms er bestået for denne artefakt. De øvrige stopportkrav og de subjektive vurderinger er ikke lukket af dette resultat.
 
 Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det synlige A-signal og den nonstokastiske instans’ efterfølgende enkelttryk på de tre controllere. De er derfor ikke rene radiomålinger af forbindelsestiden. Kørslen blev stoppet manuelt med HOME før PLUS, så ti indlæsningscykler, S1 og de ni controllerforløb er ikke gennemført for denne artefakt. Den kolde start tælles som første gyldige start, mens resten af stopporten og den subjektive controllervurdering fortsat er åbne.
 
@@ -233,7 +234,6 @@ Den deterministiske værtsmodel `tests/test_loader_queue_model.py` gengiver kun 
 
 Følgende restpunkter skal lukkes for den aktuelle artefakt, før porten kan bestås:
 
-- Én yderligere kold start med samme aktuelle WBFS. De to første målte `1178 MS` og `218 MS`; maksimum for alle tre starter skal beregnes og registreres efter den tredje start.
 - Den rene aktuelle måleartefakt skal gennemføre 6.000 komplette S1-billeder, ti indlæsningscykler og ni gyldige controllerforløb samt levere de endelige indlæsningstider uden diagnostiske billedmarkører.
 - Afbrydelsesdetektering skal overholde 500 ms. Genforbindelsestider skal være gyldigt målt uden operatørens separate reaktionstid, men har ingen numerisk maksimumgrænse. De uændrede inddatakrav skal overholdes.
 - Den nonstokastiske instans skal separat vurdere kameraets spilbarhed og om tildeling samt genforbindelse fungerer tilfredsstillende. De numeriske tider uden grænser er ikke alene et beståelsesbevis.
