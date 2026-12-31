@@ -10,7 +10,7 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 GRAFIK_DIAGNOSTIC=0 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd`, WBFS SHA256 er `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Standardbygget udelader diagnostiske frame-markører; `GRAFIK_DIAGNOSTIC=1` gav igen den tidligere diagnostiske DOL `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5` byteidentisk.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `f996c0c46a04caa84f7ea69a25965a102175567e9c034a856ec243e72d65feb0`, WBFS SHA256 er `322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Standardbygget udelader diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `f20cf5d52547786f8803a6c3dde52008d03fb88aee77124e01dac33bbe882773`; den er ikke installeret som den versionsstyrede standardartefakt.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
@@ -20,13 +20,14 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Kameratests | Fem forløb på 6.000 billeder; mindst `99,07 %` synlige, højst `80 MS` okklusion og `0 MS` inde i geometri |
 | GX-formatkontrol | `GX_CLR_RGB` og 24 bit `GX_RGB8` kontrolleret mod `GX_Color3u8` |
 | Controllerrækkefølge | Tildeling registreres før GX-initialisering, og HOME er blokeret indtil GX er klar |
-| Controllertiming | Syv portable tilfælde bestået for radiotilstande, operatørforsinkelse, mislykkede forsøg, ugyldige overgange, prøvefejl og nulstilling; den gamle A-markering er fjernet |
+| Controllertildeling | Maske `7` ved 2.000 ms accepteres; 2.001 ms giver timeout. Samme `now_ms` bruges til evaluering og registrering, og timeout åbner resultatside 5 som afbrudt |
+| Controllertiming | Otte portable tilfælde bestået for tildelingsgrænser, radiotilstande, operatørforsinkelse, mislykkede forsøg, ugyldige overgange, prøvefejl og nulstilling; den gamle A-markering er fjernet |
 | Covergenerering | To byteidentiske 160×224 RGB PNG-filer på 2.753 byte; signatur, CRC, dimensioner og rå data kontrolleret |
 | Destinationsscript | Ni tests bestået; WBFS og cover kopieres med bekræftet SHA256, og `--opdater` bevarer den foregående WBFS i en unik backupmappe |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | Ren standardbygning | Diagnostiske statuskald, markørlinjer, IOS-ventepræsentationer og ekstra frame-præsentationer er fjernet med præprocessorafgrænsning; to fulde bygninger er byteidentiske. DOL-strengkontrol fandt ingen startmarkører, men bevarede ASND-fejlteksten |
-| Diagnostisk bygvalg | `GRAFIK_DIAGNOSTIC=1` kompileret og byteidentisk med den tidligere diagnostiske DOL `00e546c9…` |
+| Diagnostisk bygvalg | `GRAFIK_DIAGNOSTIC=1` kompileret separat med DOL SHA256 `f20cf5d52547786f8803a6c3dde52008d03fb88aee77124e01dac33bbe882773`; standardartefakten forblev uændret |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
 | DiscID og bootID | `GRFP02` |
 | Disctitel | `stopport` |
@@ -77,21 +78,21 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd  stopport.dol
-e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814  stopport [GRFP02].wbfs
+f996c0c46a04caa84f7ea69a25965a102175567e9c034a856ec243e72d65feb0  stopport.dol
+322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `05214ec33e46341ec1657b94d5671e6bc7e9c24a`.
+Artefaktcommit for DOL og WBFS: `ce4810ae122a17f13be29656cbfc942050be3d1b`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Den aktuelle artefakt er en ren standardbygning uden diagnostiske frame-markører og har endnu intet destinationsresultat. Artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a` indeholder kildeændringen og de byteidentiske artefakter fra to fulde bygninger. Den foregående diagnostiske artefakt `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dens GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
+Den aktuelle artefakt er en ren standardbygning uden diagnostiske frame-markører og har endnu intet destinationsresultat. Artefaktcommit `ce4810ae122a17f13be29656cbfc942050be3d1b` indeholder fail-fast-kildeændringen og de byteidentiske artefakter fra to fulde bygninger. Den portable evaluering bruger én `now_ms`-værdi pr. billede: maske `7` ved højst 2.000 ms fortsætter, mens første aflæsning efter grænsen uden en bestået tildeling registrerer timeout, markerer kørslen som afbrudt og åbner resultatside 5. Det forhindrer en lang ugyldig kørsel, men ændrer ikke loaderens startoverdragelse og er ikke et maskinelt resultat. Den foregående diagnostiske artefakt `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dens GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
 
 Det foregående raw-script fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Scriptet meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`. Uafhængig SHA256-kontrol bekræftede den daværende WBFS `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager er ikke ændret under denne verifikation.
 
-Den rene artefakt er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a`. DOL `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd` og WBFS `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814` var byteidentiske med de versionsstyrede filer. Det publicerede script fra pin-commit `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` blev derefter eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Det meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`; uafhængig SHA256-kontrol bekræftede den nye WBFS og coveret `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52953626854` på `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` bestod værtstests, PPC-bygning og artefaktsammenligning. Den fysiske Wii og det fysiske USB-lager er ikke ændret.
+Den foregående rene artefakt er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a`. DOL `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd` og WBFS `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814` var byteidentiske med de versionsstyrede filer. Det publicerede script fra pin-commit `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` blev derefter eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Det meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`; uafhængig SHA256-kontrol bekræftede den nye WBFS og coveret `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52953626854` på `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` bestod værtstests, PPC-bygning og artefaktsammenligning. Den fysiske Wii og det fysiske USB-lager er ikke ændret.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.456 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.096 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
 ## Seneste komplette destinationskørsel
 

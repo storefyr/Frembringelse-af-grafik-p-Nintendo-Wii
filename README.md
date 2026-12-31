@@ -25,17 +25,17 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd  stopport.dol
-e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814  stopport [GRFP02].wbfs
+f996c0c46a04caa84f7ea69a25965a102175567e9c034a856ec243e72d65feb0  stopport.dol
+322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `05214ec33e46341ec1657b94d5671e6bc7e9c24a`.
+Artefaktcommit for DOL og WBFS: `ce4810ae122a17f13be29656cbfc942050be3d1b`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Standardartefakten er nu en ren måleversion uden diagnostiske frame-markører. `GRAFIK_DIAGNOSTIC=1` bevarer den tidligere diagnostiske version byteidentisk med DOL `00e546c9…`. Controllerresponser måles gennem WPADs radiotilstande uden den gamle operatørmarkering. Den rene artefakt har intet destinationsresultat. Den foregående diagnostiske artefakt gennemførte `6000/6000` S1-billeder og `9/9` controllerforløb med beståede billed-, hukommelses-, objekt- og objektive kameramålinger, men controllertildelingen tog `14649 MS`. Dens responstider inkluderede ventetid før A og er ikke gyldige fysiske responstmålinger. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Standardartefakten er en ren måleversion uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `f20cf5d52547786f8803a6c3dde52008d03fb88aee77124e01dac33bbe882773`. Controllerresponser måles gennem WPADs radiotilstande uden den gamle operatørmarkering. Den aktuelle artefakt har intet destinationsresultat. Den foregående diagnostiske artefakt gennemførte `6000/6000` S1-billeder og `9/9` controllerforløb med beståede billed-, hukommelses-, objekt- og objektive kameramålinger, men controllertildelingen tog `14649 MS`. Dens responstider inkluderede ventetid før A og er ikke gyldige fysiske responstmålinger. Stopporten er ikke bestået.
 
-Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. RGB8-rettelsen er bevaret. Standardbygget udelader diagnostiske markører og ekstra frame-præsentationer; den diagnostiske variant kan stadig bygges udtrykkeligt til fejllokalisering. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. En fælles tidsværdi pr. billede afgør både masken og grænsen: maske `7` ved højst 2.000 ms er klar. Hvis tildelingen ikke er klar inden da, åbner første aflæsning efter grænsen resultatside 5 med `TILDELING TIMEOUT` og markerer kørslen som afbrudt. RGB8-rettelsen er bevaret. Standardbygget udelader diagnostiske markører og ekstra frame-præsentationer; den diagnostiske variant kan stadig bygges udtrykkeligt til fejllokalisering. Fail-fast ændrer ikke start- eller inddataarkitekturen og er ikke en maskinel godkendelse. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Cover til USB Loader GX
 

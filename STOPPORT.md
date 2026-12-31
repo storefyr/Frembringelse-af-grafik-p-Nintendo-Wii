@@ -9,15 +9,15 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd  stopport.dol
-e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814  stopport [GRFP02].wbfs
+f996c0c46a04caa84f7ea69a25965a102175567e9c034a856ec243e72d65feb0  stopport.dol
+322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `05214ec33e46341ec1657b94d5671e6bc7e9c24a`.
+Artefaktcommit for DOL og WBFS: `ce4810ae122a17f13be29656cbfc942050be3d1b`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. `GRAFIK_DIAGNOSTIC=1` bevarer den tidligere diagnostiske DOL byteidentisk med SHA256 `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5`. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Den rene artefakt afventer destinationsresultat.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `f20cf5d52547786f8803a6c3dde52008d03fb88aee77124e01dac33bbe882773`. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Den aktuelle artefakt afventer destinationsresultat og er ikke maskinelt godkendt.
 
 Den foregående artefakt gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt, men controllertildelingen tog `14649 MS` mod grænsen `2000 MS`. Dens afbrydelses- og genforbindelsestider inkluderede operatørens separate A-tryk og er derfor ikke gyldige fysiske responstmålinger. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået; tre kolde starter, en gyldig controllermåling og den subjektive kameravurdering mangler.
 
@@ -52,7 +52,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814`.
+2. Kontrollerer, at SHA256 er `322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -79,9 +79,9 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ### 1. Controllertildeling og kold indlæsning
 
-Programmet venter, til alle tre kanaler svarer. Tildelingen måles fra programstart og har en grænse på 2.000 ms. MS-tælleren fortsætter derfor, mens der ventes på controllere. GX initialiseres først efter registreringen, så grafikklargøring ikke forsinker tildelingen.
+Programmet venter, til alle tre kanaler svarer, eller til tidsgrænsen er overskredet. Tildelingen måles fra programstart og har en grænse på 2.000 ms. GX initialiseres først efter registreringen eller timeout, så grafikklargøring ikke forsinker tildelingen. Samme aflæste millisekundværdi bruges til maskevurdering og registrering, så grænsen ikke kan skifte mellem to aflæsninger i samme billede.
 
-USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Tænd og forbind alle tre før START, og tryk derefter A på hver controller straks efter START. Den nonstokastiske instans har observeret, at A vækker controlleren med øjeblikkelig forbindelse. Skærmen viser separat WPAD-klar-tid og første klare tid for kanal 1, 2 og 3. Hvis masken ikke er `7` efter 2.000 ms, er tildelingen ikke bestået; tryk A på de manglende controllere for at fortsætte den diagnostiske kørsel.
+USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Tænd og forbind alle tre før START, og tryk derefter A på hver controller straks efter START. Den nonstokastiske instans har observeret, at A vækker controlleren med øjeblikkelig forbindelse. Skærmen viser separat WPAD-klar-tid og første klare tid for kanal 1, 2 og 3. Maske `7` ved højst 2.000 ms fortsætter til den kolde indlæsning. Hvis tildelingen ikke er klar inden da, registrerer første aflæsning efter grænsen `TILDELING TIMEOUT`, markerer kørslen som afbrudt og åbner resultatside 5 uden S1-forløb eller controllercykler. Timeout er et ikke bestået resultat, ikke en bestået måling.
 
 Ved den indledende tildeling inkluderer målingen den nødvendige A-vækning, fordi kontraktens starttidspunkt er programstart. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetiden før A ikke inkluderes der.
 
@@ -172,7 +172,7 @@ En MiB er 1.048.576 byte. Budgetterne er uændrede fra [KONTRAKT.md](KONTRAKT.md
 
 - Kompilering af de portable parsere og kameramodulet med C99, `-Wall -Wextra -Werror` og `-pedantic`.
 - Fem kamerascenarier på 6.000 billeder hver med krav om mindst 95 % synlighed, højst 1.000 ms sammenhængende okklusion og højst 100 ms inde i geometri.
-- Syv controllertimingtilfælde for konservativ afbrydelsestid, radiomæssig genforbindelse, operatørforsinkelse, mislykkede forsøg, direkte klar-overgang, prøvefejl og nulstilling mellem cykler.
+- Otte controllertimingtilfælde for tildelingsgrænser, konservativ afbrydelsestid, radiomæssig genforbindelse, operatørforsinkelse, mislykkede forsøg, direkte klar-overgang, prøvefejl og nulstilling mellem cykler.
 - Statisk kontrol af at `GX_VA_CLR0` bruger `GX_CLR_RGB` og 24 bit `GX_RGB8`, som svarer til `GX_Color3u8`, og at controllermålingen ikke bruger den gamle operatørmarkering.
 - Gyldige, manglende og korrupte FST-tilfælde.
 - WIT-lignende FST med delt navn-offset for rod og øverste mappe.
