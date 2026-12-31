@@ -7,10 +7,10 @@
 Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sandkasse med:
 
 ```bash
-GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_grafik.sh
+GRAFIK_PACKAGE_ARCHIVE=1 GRAFIK_DIAGNOSTIC=0 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5`, WBFS SHA256 er `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd`, WBFS SHA256 er `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Standardbygget udelader diagnostiske frame-markører; `GRAFIK_DIAGNOSTIC=1` gav igen den tidligere diagnostiske DOL `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5` byteidentisk.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
@@ -25,6 +25,8 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Destinationsscript | Ni tests bestået; WBFS og cover kopieres med bekræftet SHA256, og `--opdater` bevarer den foregående WBFS i en unik backupmappe |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
+| Ren standardbygning | Diagnostiske statuskald, markørlinjer, IOS-ventepræsentationer og ekstra frame-præsentationer er fjernet med præprocessorafgrænsning; to fulde bygninger er byteidentiske. DOL-strengkontrol fandt ingen startmarkører, men bevarede ASND-fejlteksten |
+| Diagnostisk bygvalg | `GRAFIK_DIAGNOSTIC=1` kompileret og byteidentisk med den tidligere diagnostiske DOL `00e546c9…` |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
 | DiscID og bootID | `GRFP02` |
 | Disctitel | `stopport` |
@@ -75,19 +77,19 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5  stopport.dol
-43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753  stopport [GRFP02].wbfs
+01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd  stopport.dol
+e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110`.
+Artefaktcommit for DOL og WBFS: `05214ec33e46341ec1657b94d5671e6bc7e9c24a`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Den aktuelle artefakt har en ny portabel controllertidsmåler og separate tider for WPAD og hver kanal, men har endnu intet destinationsresultat. Artefaktcommit `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dets GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
+Den aktuelle artefakt er en ren standardbygning uden diagnostiske frame-markører og har endnu intet destinationsresultat. Artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a` indeholder kildeændringen og de byteidentiske artefakter fra to fulde bygninger. Den foregående diagnostiske artefakt `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dens GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
 
-Raw-scriptet fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Scriptet meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`. Uafhængig SHA256-kontrol bekræftede WBFS `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager er ikke ændret under denne verifikation.
+Det foregående raw-script fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Scriptet meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`. Uafhængig SHA256-kontrol bekræftede den daværende WBFS `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager er ikke ændret under denne verifikation.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.704 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.456 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
 ## Seneste komplette destinationskørsel
 
@@ -162,7 +164,7 @@ De fem nye loaderbilleder præciserer coverresultatet. `_DSF7410.JPG` viser `GRF
 Særligt skal følgende restpunkter lukkes, før porten kan bestås:
 
 - Tre reelle kolde starter med maksimum på højst 10.000 ms; den komplette diagnostiske kørsel leverede den første på `1338 MS`.
-- En ren måleartefakt uden diagnostiske markører skal gentage 6.000 komplette S1-billeder og levere de endelige indlæsningstider.
+- Den rene måleartefakt er bygget uden diagnostiske markører. Efter en konkret start- eller inddataændring skal den gentage 6.000 komplette S1-billeder og levere de endelige indlæsningstider.
 - Controllertildelingen skal overholde 2.000 ms, og en ny metode skal måle fysisk afbrydelse og genforbindelse uden operatørens separate reaktionstid.
 - Objektive kameramålinger er bestået i den komplette diagnostiske kørsel; en separat subjektiv vurdering af spilbarhed mangler.
 - Visuel observation af farverig GX-grafik er dokumenteret; en særskilt lydlig observation skal stadig registreres.

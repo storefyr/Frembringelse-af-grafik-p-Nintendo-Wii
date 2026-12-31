@@ -9,21 +9,21 @@ Dette program er den minimale, belastede test for strategiens trin 2. Det afprø
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5  stopport.dol
-43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753  stopport [GRFP02].wbfs
+01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd  stopport.dol
+e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110`.
+Artefaktcommit for DOL og WBFS: `05214ec33e46341ec1657b94d5671e6bc7e9c24a`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle artefakt. To fulde bygninger gav byteidentiske filer. Den nye controllermåling bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Artefakten afventer destinationsresultat.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. `GRAFIK_DIAGNOSTIC=1` bevarer den tidligere diagnostiske DOL byteidentisk med SHA256 `00e546c9c0041531864cc9a1efbc60320522d5e0a43c61f6a58c798ef52549a5`. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Den rene artefakt afventer destinationsresultat.
 
 Den foregående artefakt gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt, men controllertildelingen tog `14649 MS` mod grænsen `2000 MS`. Dens afbrydelses- og genforbindelsestider inkluderede operatørens separate A-tryk og er derfor ikke gyldige fysiske responstmålinger. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået; tre kolde starter, en gyldig controllermåling og den subjektive kameravurdering mangler.
 
 Den foregående artefakt frøs ved `GRAFIK START`. Den aktuelle version rettede den fundne uoverensstemmelse mellem 24 bit RGB-data fra `GX_Color3u8` og GX' tidligere 32 bit RGBA-format. Det tidligere stopsted er destinationsbekræftet passeret.
 
-Denne version er kun til fejllokalisering. De ekstra billedpræsentationer påvirker kolde og varme indlæsningstider, så målinger fra denne artefakt må ikke bruges til at bestå kontraktens tidsbudgetter. En efterfølgende ren måleartefakt skal fjerne markørerne, når stopstedet er fundet.
+Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
 
 Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi tre kolde starter og den subjektive kameravurdering ikke kan afsluttes af én automatisk kørsel.
 
@@ -52,7 +52,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753`.
+2. Kontrollerer, at SHA256 er `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -71,7 +71,7 @@ Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører 
 
 Under et IOS-kald viser skærmen trin, offset og ventetid. Notér den præcise fejllinje sammen med loaderversion, startmetode og IOS/cIOS-konfiguration. `DI_OPEN FEJLEDE` viser rå IOS-kode og AHB-værdi. `BOOT READ`, `BOOT ID`, `FST META`, `FST READ` og `FST PARSING` identificerer det efterfølgende trin. `FST META` viser rå metadata. `FST PARSING` viser offset, størrelse, parserens kilde-linje efter `L` og rodtype/postantal efter `R`. Den varige statuslinje viser sidste `BOOT OK`, `FST READ OK`, `FST OK` eller `FIL OK <sti>`, så læse- og parserforløb kan skelnes.
 
-Linje 16 viser den aktuelle fejllokaliseringsmarkør. Hvis billedet stopper, skal den nonstokastiske instans notere både linje 15, linje 16 og linje 17 samt undlade at trykke HOME. Mulige markører er `DI SUBMIT`, `DI CALLBACK`, `FIL OK`, `AUDIO PARSE START/OK`, `SCENE INIT START/OK`, `ASND INIT START/OK`, `ASND STEMME <nummer> START`, `ASND PAUSE START/OK`, `SCENE KLAR`, `SIMULATION START`, `KAMERA START`, `GRAFIK START/OK`, `BILLEDKOPI OK` og `FOERSTE BILLEDE OK`. Et nummer efter `ASND STEMME` og før `START` identificerer den præcise stemme. Hvis `DI SUBMIT` vises med løbende millisekunder, er IOS-kaldet indsendt og afventer svar. Hvis `DI CALLBACK` vises, er svaret modtaget.
+I det udtrykkelige diagnostikbyg `GRAFIK_DIAGNOSTIC=1` viser linje 16 den aktuelle fejllokaliseringsmarkør. Hvis billedet stopper, skal den nonstokastiske instans notere både linje 15, linje 16 og linje 17 samt undlade at trykke HOME. Mulige markører er `DI SUBMIT`, `DI CALLBACK`, `FIL OK`, `AUDIO PARSE START/OK`, `SCENE INIT START/OK`, `ASND INIT START/OK`, `ASND STEMME <nummer> START`, `ASND PAUSE START/OK`, `SCENE KLAR`, `SIMULATION START`, `KAMERA START`, `GRAFIK START/OK`, `BILLEDKOPI OK` og `FOERSTE BILLEDE OK`. Et nummer efter `ASND STEMME` og før `START` identificerer den præcise stemme. Hvis `DI SUBMIT` vises med løbende millisekunder, er IOS-kaldet indsendt og afventer svar. Hvis `DI CALLBACK` vises, er svaret modtaget.
 
 Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. Så længe `IOS KALD AKTIV` og den løbende ventetid vises, er kaldet stadig udestående; HOME afslutter ikke programmet. Vent på IOS-svar, eller genstart Wii efter registrering. Når `TRYK HOME` vises, er det aktive læsekald afsluttet. HOME starter derefter `DI CLOSE` asynkront med samme timeoutbeskyttelse. Discdata må ikke erstattes med NAND-filer for at omgå en fejl. Den samlede læsevej er ikke destinationsbekræftet, før indlæsningen faktisk er gennemført på Wii.
 
