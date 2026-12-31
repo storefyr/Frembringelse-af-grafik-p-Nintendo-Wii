@@ -4,20 +4,20 @@
 
 Dette program er den minimale, belastede test for strategiens trin 2. Det afprøver kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A må åbnes.
 
-**Aktiv arbejdspause:** Den nonstokastiske instans skal ikke udføre nye Wii-kørsler, controllercykler eller coverkontroller på det uændrede startlag. Vejledningen nedenfor er kun reference til en senere artefakt med en konkret ændring i start- eller inddatalaget. Der må ikke indsamles flere destinationsdata blot for at gentage den kendte fejl.
+**Aktiv arbejdspause:** Den aktuelle artefakt indeholder en konkret ændring i start- og inddatalaget, men har intet maskinelt resultat. Destinationsarbejdet er stadig parkeret, indtil en minimal starttest udtrykkeligt vælges. Der skal ikke gennemføres fulde S1-forløb, ni controllercykler, coverkontroller eller tre kolde starter som en automatisk følge af det nye checkpoint.
 
 Den aktuelle artefakt har følgende identitet:
 
 ```text
-f996c0c46a04caa84f7ea69a25965a102175567e9c034a856ec243e72d65feb0  stopport.dol
-322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd  stopport [GRFP02].wbfs
+6904e9eadc162ce973bd4a7ebc343e652f597c0db9b1c8f4aaddae04bb3c39b5  stopport.dol
+00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `ce4810ae122a17f13be29656cbfc942050be3d1b`.
+Artefaktcommit for DOL og WBFS: `09855153f0c5a1a7d7708fd466f217b2266e3c37`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `f20cf5d52547786f8803a6c3dde52008d03fb88aee77124e01dac33bbe882773`. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Den aktuelle artefakt afventer destinationsresultat og er ikke maskinelt godkendt.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `3a584831225ef9663365164726646785c9fa49e468b234bd397ef6c13d2f4663`. `WPAD_Init()` starter nu efter det uændrede målestartpunkt og før `VIDEO_Init()`, mens fejl først vises efter konsolinitialiseringen. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Den aktuelle artefakt afventer destinationsresultat og er ikke maskinelt godkendt.
 
 Den foregående artefakt gennemførte `6000/6000` S1-billeder og `9/9` guidede controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter blev overholdt, men controllertildelingen tog `14649 MS` mod grænsen `2000 MS`. Dens afbrydelses- og genforbindelsestider inkluderede operatørens separate A-tryk og er derfor ikke gyldige fysiske responstmålinger. Alle syv resultatsider og råværdier er arkiveret i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået; tre kolde starter, en gyldig controllermåling og den subjektive kameravurdering mangler.
 
@@ -52,7 +52,7 @@ python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"
 Erstat `/sti/til/USB` med USB-lagerets faktiske monteringspunkt. Scriptet skal ikke gætte dette punkt og opretter det ikke. Det udfører automatisk hele filforberedelsen:
 
 1. Henter `stopport [GRFP02].wbfs` fra `raw.githubusercontent.com` med den fastlåste commit-SHA ovenfor.
-2. Kontrollerer, at SHA256 er `322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd`.
+2. Kontrollerer, at SHA256 er `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b`.
 3. Opretter `wbfs`-mappen og kopierer filen sikkert til `wbfs/stopport [GRFP02].wbfs`.
 4. Kontrollerer den kopierede fil igen og skriver `Stopportdestination: KLAR`, når alt er i orden.
 
@@ -79,9 +79,9 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ### 1. Controllertildeling og kold indlæsning
 
-Programmet venter, til alle tre kanaler svarer, eller til tidsgrænsen er overskredet. Tildelingen måles fra programstart og har en grænse på 2.000 ms. GX initialiseres først efter registreringen eller timeout, så grafikklargøring ikke forsinker tildelingen. Samme aflæste millisekundværdi bruges til maskevurdering og registrering, så grænsen ikke kan skifte mellem to aflæsninger i samme billede.
+Programmet venter, til alle tre kanaler svarer, eller til tidsgrænsen er overskredet. Tildelingen måles fra programstart og har en grænse på 2.000 ms. `WPAD_Init()` kaldes efter `boot_start` og før `VIDEO_Init()`, så den asynkrone Bluetooth-initialisering kan fortsætte under videoopsætningen uden at flytte målestartpunktet. GX initialiseres først efter registreringen eller timeout, så grafikklargøring ikke forsinker tildelingen. Samme aflæste millisekundværdi bruges til maskevurdering og registrering, så grænsen ikke kan skifte mellem to aflæsninger i samme billede.
 
-USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Tænd og forbind alle tre før START, og tryk derefter A på hver controller straks efter START. Den nonstokastiske instans har observeret, at A vækker controlleren med øjeblikkelig forbindelse. Skærmen viser separat WPAD-klar-tid og første klare tid for kanal 1, 2 og 3. Maske `7` ved højst 2.000 ms fortsætter til den kolde indlæsning. Hvis tildelingen ikke er klar inden da, registrerer første aflæsning efter grænsen `TILDELING TIMEOUT`, markerer kørslen som afbrudt og åbner resultatside 5 uden S1-forløb eller controllercykler. Timeout er et ikke bestået resultat, ikke en bestået måling.
+USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Tænd og forbind alle tre før START, og tryk derefter A på hver controller straks efter START. Den nonstokastiske instans har observeret, at A vækker controlleren med øjeblikkelig forbindelse. Skærmen viser `TRYK A NU PAA ALLE TRE CONTROLLERE` samt separat WPAD-klar-tid og første klare tid for kanal 1, 2 og 3. Maske `7` ved højst 2.000 ms fortsætter til den kolde indlæsning. Hvis tildelingen ikke er klar inden da, registrerer første aflæsning efter grænsen `TILDELING TIMEOUT`, markerer kørslen som afbrudt og åbner resultatside 5 uden S1-forløb eller controllercykler. Timeout er et ikke bestået resultat, ikke en bestået måling.
 
 Ved den indledende tildeling inkluderer målingen den nødvendige A-vækning, fordi kontraktens starttidspunkt er programstart. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetiden før A ikke inkluderes der.
 
