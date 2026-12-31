@@ -33,6 +33,9 @@ def validate_controller_assignment_order():
         "ControllerAssignment assignment = controller_assignment_evaluate(",
         "controller_mask, now_ms",
         "assignment_ms = now_ms;",
+        "assignment_mask = controller_mask;",
+        "assignment_ms, assignment_mask);",
+        "KANALTIDER KAN LIGGE EFTER TIMEOUT",
         "if (assignment == CONTROLLER_ASSIGN_READY)",
         "} else if (assignment == CONTROLLER_ASSIGN_TIMEOUT) {",
         "assignment_timed_out = 1;",
@@ -47,6 +50,12 @@ def validate_controller_assignment_order():
     for text in required:
         if text not in source:
             raise RuntimeError(f"Controllertildelingen mangler korrekt kobling: {text}")
+    if source.count("assignment_mask = controller_mask;") != 2:
+        raise RuntimeError("Masken skal fryses både ved klar tildeling og timeout")
+    if source.count("assignment_ms, assignment_mask);") != 2:
+        raise RuntimeError("Begge resultattilstande skal vise den fastlagte maske")
+    if "assignment_ms, controller_mask);" in source:
+        raise RuntimeError("Resultatsiden må ikke bruge den levende maske efter timeout")
     if "elapsed_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS" not in timing:
         raise RuntimeError("Tildelingsgrænsen skal håndhæves i den portable modul")
     boot = source.index("boot_start = gettime();")

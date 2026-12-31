@@ -180,6 +180,7 @@ static int have_initial_memory;
 static int have_stability_memory;
 static u32 cold_load_ms = 0xffffffffu;
 static u32 assignment_ms = 0xffffffffu;
+static u32 assignment_mask = 0xffffffffu;
 static u32 warm_loads[LOAD_CYCLE_COUNT];
 static u32 release_times[LOAD_CYCLE_COUNT];
 static u32 cycles_completed;
@@ -1548,9 +1549,9 @@ static void draw_summary(void)
             break;
         case 4:
             if (assignment_timed_out) {
-                hud_format(3, "TILDELING TIMEOUT: %u MS / 2000  MASKE %u", assignment_ms, controller_mask);
+                hud_format(3, "TILDELING TIMEOUT: %u MS / 2000  MASKE %u", assignment_ms, assignment_mask);
             } else {
-                hud_format(3, "TILDELING: %u MS / 2000", assignment_ms);
+                hud_format(3, "TILDELING: %u MS / 2000  MASKE %u", assignment_ms, assignment_mask);
             }
             hud_format(4, "AFBRYD/GENFORBIND GENNEMFOERT: %u/9", controller_completed);
             hud_format(5, "INDDATA P95: %u US / 60000  PROEVER %u", input_p95, input_count);
@@ -1569,6 +1570,9 @@ static void draw_summary(void)
             hud_format(18, "WPAD KLAR %u MS  C1/C2/C3 %u/%u/%u MS", wpad_enabled_ms,
                 channel_ready_ms[0], channel_ready_ms[1], channel_ready_ms[2]);
             hud_row(19, "KANALBASERET TILDELING - IKKE CONTROLLER ID");
+            if (assignment_timed_out) {
+                hud_row(20, "KANALTIDER KAN LIGGE EFTER TIMEOUT");
+            }
             break;
         case 5:
             hud_format(3, "KAMERA ALLE SYNLIGE: %.2f%% / 95%%", camera_all_visible_percent);
@@ -1811,12 +1815,14 @@ int main(void)
 
                 if (assignment == CONTROLLER_ASSIGN_READY) {
                     assignment_ms = now_ms;
+                    assignment_mask = controller_mask;
                     if (!initialize_after_assignment()) {
                         return 1;
                     }
                     phase = PHASE_COLD;
                 } else if (assignment == CONTROLLER_ASSIGN_TIMEOUT) {
                     assignment_ms = now_ms;
+                    assignment_mask = controller_mask;
                     assignment_timed_out = 1;
                     aborted = 1;
                     if (!initialize_after_assignment()) {
