@@ -117,8 +117,20 @@ static int test_new_cycle_resets_previous_result(void)
     return 0;
 }
 
+static int test_assignment_boundaries(void)
+{
+    CHECK(controller_assignment_evaluate(0u, 0u) == CONTROLLER_ASSIGN_WAIT);
+    CHECK(controller_assignment_evaluate(0x7u, 2000u) == CONTROLLER_ASSIGN_READY);
+    CHECK(controller_assignment_evaluate(0x7u, 2001u) == CONTROLLER_ASSIGN_TIMEOUT);
+    CHECK(controller_assignment_evaluate(0x3u, 2000u) == CONTROLLER_ASSIGN_WAIT);
+    CHECK(controller_assignment_evaluate(0x3u, 2001u) == CONTROLLER_ASSIGN_TIMEOUT);
+    CHECK(controller_assignment_evaluate(0xfu, 2000u) == CONTROLLER_ASSIGN_WAIT);
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(test_assignment_boundaries() == 0);
     CHECK(test_disconnect_and_reconnect() == 0);
     CHECK(test_operator_delay_is_excluded() == 0);
     CHECK(test_direct_ready_is_invalid() == 0);
@@ -126,6 +138,6 @@ int main(void)
     CHECK(test_probe_error_invalidates_cycle() == 0);
     CHECK(test_initial_not_ready_invalidates_cycle() == 0);
     CHECK(test_new_cycle_resets_previous_result() == 0);
-    puts("Controllertimingtests: 7 tilfælde OK");
+    puts("Controllertimingtests: 8 tilfælde OK");
     return 0;
 }

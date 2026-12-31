@@ -1,5 +1,16 @@
 #include "controller_timing.h"
 
+ControllerAssignment controller_assignment_evaluate(uint32_t mask, uint32_t elapsed_ms)
+{
+    if (elapsed_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS) {
+        return CONTROLLER_ASSIGN_TIMEOUT;
+    }
+    if (mask == CONTROLLER_ASSIGNMENT_MASK) {
+        return CONTROLLER_ASSIGN_READY;
+    }
+    return CONTROLLER_ASSIGN_WAIT;
+}
+
 void controller_timing_begin(ControllerTiming *timing, ControllerProbe probe, uint32_t now_ms)
 {
     timing->state = CONTROLLER_TIMING_DISCONNECT;

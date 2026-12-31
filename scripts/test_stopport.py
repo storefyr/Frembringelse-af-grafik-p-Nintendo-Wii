@@ -28,12 +28,26 @@ def validate_gx_color_format():
 
 def validate_controller_assignment_order():
     source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
-    assignment = source.index("assignment_ms = diff_msec(boot_start, gettime())")
-    initialization = source.index("if (!initialize_gx() || !allocate_samples())")
-    if initialization < assignment:
+    timing = (ROOT / "program" / "source" / "controller_timing.c").read_text(encoding="utf-8")
+    required = [
+        "ControllerAssignment assignment = controller_assignment_evaluate(",
+        "controller_mask, now_ms",
+        "assignment_ms = now_ms;",
+        "if (assignment == CONTROLLER_ASSIGN_READY)",
+        "} else if (assignment == CONTROLLER_ASSIGN_TIMEOUT) {",
+        "assignment_timed_out = 1;",
+        "if (!initialize_after_assignment())",
+        "static int initialize_after_assignment(void)",
+        "if (!initialize_gx() || !allocate_samples())",
+        "if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME))",
+    ]
+    for text in required:
+        if text not in source:
+            raise RuntimeError(f"Controllertildelingen mangler korrekt kobling: {text}")
+    if "elapsed_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS" not in timing:
+        raise RuntimeError("Tildelingsgrænsen skal håndhæves i den portable modul")
+    if source.index("assignment_ms = now_ms") > source.index("phase = PHASE_COLD"):
         raise RuntimeError("Controllertildelingen skal registreres før GX-initialiseringen")
-    if "if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME))" not in source:
-        raise RuntimeError("HOME skal være blokeret, indtil GX er klar")
 
 
 def validate_controller_timing_wiring():

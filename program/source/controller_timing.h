@@ -16,6 +16,15 @@ typedef enum {
     CONTROLLER_PROBE_ERROR
 } ControllerProbe;
 
+typedef enum {
+    CONTROLLER_ASSIGN_WAIT,
+    CONTROLLER_ASSIGN_READY,
+    CONTROLLER_ASSIGN_TIMEOUT
+} ControllerAssignment;
+
+#define CONTROLLER_ASSIGNMENT_MASK 0x7u
+#define CONTROLLER_ASSIGNMENT_LIMIT_MS 2000u
+
 typedef struct {
     ControllerTimingState state;
     uint32_t last_ready_ms;
@@ -27,5 +36,6 @@ typedef struct {
 
 void controller_timing_begin(ControllerTiming *timing, ControllerProbe probe, uint32_t now_ms);
 int controller_timing_advance(ControllerTiming *timing, ControllerProbe probe, uint32_t now_ms);
+ControllerAssignment controller_assignment_evaluate(uint32_t mask, uint32_t elapsed_ms);
 
 #endif

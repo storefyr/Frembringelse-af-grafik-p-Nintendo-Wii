@@ -198,6 +198,8 @@ static TestPhase phase;
 static unsigned summary_page;
 static char error_message[192];
 static u64 boot_start;
+static u64 stage_start;
+static int assignment_timed_out;
 static int gx_ready;
 static u32 video_init_ms;
 static u32 wpad_init_ms;
@@ -1471,7 +1473,8 @@ static int controllers_ok(void)
 {
     u32 index;
 
-    if (assignment_ms > 2000u || controller_completed != CONTROLLER_TEST_COUNT ||
+    if (assignment_timed_out || assignment_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS ||
+        controller_completed != CONTROLLER_TEST_COUNT ||
         input_p95 > 60000u || input_counts[0] < 3u || input_counts[1] < 3u || input_counts[2] < 3u) {
         return 0;
     }
@@ -1544,7 +1547,11 @@ static void draw_summary(void)
             hud_row(9, "NOTER DENNE VERDI OG GENSTART TO GANGE");
             break;
         case 4:
-            hud_format(3, "TILDELING: %u MS / 2000", assignment_ms);
+            if (assignment_timed_out) {
+                hud_format(3, "TILDELING TIMEOUT: %u MS / 2000  MASKE %u", assignment_ms, controller_mask);
+            } else {
+                hud_format(3, "TILDELING: %u MS / 2000", assignment_ms);
+            }
             hud_format(4, "AFBRYD/GENFORBIND GENNEMFOERT: %u/9", controller_completed);
             hud_format(5, "INDDATA P95: %u US / 60000  PROEVER %u", input_p95, input_count);
             hud_format(6, "INDDATA C1/C2/C3: %u/%u/%u - MINST 3", input_counts[0], input_counts[1], input_counts[2]);
@@ -1720,11 +1727,28 @@ static int allocate_samples(void)
     return 1;
 }
 
+static int initialize_after_assignment(void)
+{
+    u32 index;
+
+    stage_start = gettime();
+    if (!initialize_gx() || !allocate_samples()) {
+        hud_row(1, "INITIALISERING FEJLEDE");
+        hud_row(3, "FIFO ELLER MEM2-SAMPLES KUNNE IKKE ALLOKERES");
+        for (index = 0; index < 300u; index++) {
+            VIDEO_WaitVSync();
+        }
+        return 0;
+    }
+    gx_init_ms = diff_msec(stage_start, gettime());
+    gx_ready = 1;
+    return 1;
+}
+
 int main(void)
 {
     u32 index;
     s32 wpad_status;
-    u64 stage_start;
 
     boot_start = gettime();
     stage_start = boot_start;
@@ -1780,26 +1804,32 @@ int main(void)
             summary_page = 0;
         }
         switch (phase) {
-            case PHASE_ASSIGN:
-                if (controller_mask == 0x7u) {
-                    assignment_ms = diff_msec(boot_start, gettime());
-                    stage_start = gettime();
-                    if (!initialize_gx() || !allocate_samples()) {
-                        hud_row(1, "INITIALISERING FEJLEDE");
-                        hud_row(3, "FIFO ELLER MEM2-SAMPLES KUNNE IKKE ALLOKERES");
-                        for (index = 0; index < 300u; index++) {
-                            VIDEO_WaitVSync();
-                        }
+            case PHASE_ASSIGN: {
+                u32 now_ms = diff_msec(boot_start, gettime());
+                ControllerAssignment assignment = controller_assignment_evaluate(
+                    controller_mask, now_ms);
+
+                if (assignment == CONTROLLER_ASSIGN_READY) {
+                    assignment_ms = now_ms;
+                    if (!initialize_after_assignment()) {
                         return 1;
                     }
-                    gx_init_ms = diff_msec(stage_start, gettime());
-                    gx_ready = 1;
                     phase = PHASE_COLD;
+                } else if (assignment == CONTROLLER_ASSIGN_TIMEOUT) {
+                    assignment_ms = now_ms;
+                    assignment_timed_out = 1;
+                    aborted = 1;
+                    if (!initialize_after_assignment()) {
+                        return 1;
+                    }
+                    phase = PHASE_SUMMARY;
+                    summary_page = 4;
                 } else {
                     draw_hud();
                     VIDEO_WaitVSync();
                 }
                 break;
+            }
             case PHASE_COLD: {
                 u64 start = gettime();
 
