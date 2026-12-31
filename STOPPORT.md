@@ -17,15 +17,15 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har minimale destinationsobservationer med tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`, men det komplette måleresultat mangler.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har modtagne delresultater med tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret i [VALIDERING.md](VALIDERING.md); for den aktuelle WBFS mangler en komplet og gyldig resultatoversigt for netop dens hash.
 
 Programmet venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse, initialiserer GX og åbner resultatside 5. `assignment_mask` fryses ved både klar tildeling og manuel afbrydelse. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Genforbindelsestider skal være gyldigt målt, men har ingen numerisk maksimumgrænse.
 
-Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). De er ikke gældende beståelseskriterier for den aktuelle artefakt. Stopporten er ikke bestået; det fulde destinationsforløb og subjektive vurderinger af kamera og controllerfunktion mangler. De tre kolde starter er derimod registreret som beståede.
+Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). De er ikke gældende beståelseskriterier for den aktuelle artefakt. Stopporten er ikke bestået; et gyldigt fuldt destinationsforløb for den aktuelle WBFS og subjektive vurderinger af kamera og controllerfunktion mangler. Tidligere modtagne resultater er registreret og skal ikke sendes igen. De tre kolde starter er derimod registreret som beståede.
 
 RGB8rettelsen fra den tidligere GXfejl er bevaret. Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
 
-Programmet viser sin egen resultatoversigt, men markerer altid den samlede port som afventende, fordi det fulde måleforløb og de subjektive vurderinger af kamera og controllerfunktion ikke kan afsluttes af de minimale startobservationer.
+Programmet viser sin egen resultatoversigt, men markerer den samlede port som afventende, fordi der ikke er identificeret et gyldigt fuldt måleforløb for netop den aktuelle WBFS i det gennemgåede bilagmateriale, og de subjektive vurderinger af kamera og controllerfunktion ikke er registreret. Allerede modtagne bilag genbruges; denne afgrænsning er ikke en anmodning om nye målinger.
 
 ## Indhold i testen
 
@@ -138,13 +138,13 @@ Brug VENSTRE og HØJRE på en vilkårlig tilsluttet controller til at skifte mel
 
 Værdien `4294967295` betyder, at en måling ikke blev gennemført. Den er initialiseringsværdien for en manglende tid og må ikke tolkes som et reelt resultat. På resultatside 5 er `MASKE` den fastlagte værdi fra klar tildeling eller manuel afbrydelse. C1/C2/C3 er første registrerede klare tid pr. kanal. Tiderne for tildeling og genforbindelse vises uden numeriske grænser og skal indgå i den subjektive vurdering.
 
-Den nonstokastiske instans stiller de syv resultatsider til rådighed samlet og giver separate subjektive vurderinger af kameraets spilbarhed og controllerfunktionens tilfredsstillende virkning. Den stokastiske symbolsyntetisator arkiverer siderne, råværdierne og vurderingerne i [VALIDERING.md](VALIDERING.md).
+Allerede modtagne resultatbilag genbruges og skal ikke sendes igen. Den stokastiske symbolsyntetisator arkiverer bilag, råværdier og artefakttilhør i [VALIDERING.md](VALIDERING.md). Separate subjektive vurderinger af kameraets spilbarhed og controllerfunktionens tilfredsstillende virkning registreres kun, når den nonstokastiske instans har foretaget dem.
 
 ## Koldstartkrav for den aktuelle artefakt
 
 Koldstartkravet er allerede gennemført og bestået for WBFS SHA256 `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. De tre registrerede tider er `1178 MS`, `218 MS` og `218 MS`; maksimum af de tre kørsler er `1178 MS` mod grænsen på 10.000 ms. Der er ikke behov for yderligere kolde starter for at dokumentere dette krav for artefakten.
 
-Resultatside 7 indeholder en generel instruktion om to genstarter. Den er allerede opfyldt for den aktuelle artefakt og må ikke føre til flere starter for at opfylde koldstartkravet. Den nonstokastiske instans har fastlagt, at kravet bruger den største værdi af tre målinger og ikke begrænser antallet af programstarter. Den igangværende fulde kørsels egen koldtid registreres derfor som diagnostik for netop den kørsel og ændrer ikke de tre registrerede tiders maksimum på `1178 MS`. Først en ny artefakt kræver en ny serie på tre kolde målinger. Den stokastiske symbolsyntetisator registrerer de rapporterede tider sammen med artefaktens SHA256.
+Resultatside 7 indeholder en generel instruktion om to genstarter. Den er allerede opfyldt for den aktuelle artefakt og må ikke føre til flere starter for at opfylde koldstartkravet. Den nonstokastiske instans har fastlagt, at kravet bruger den største værdi af tre målinger og ikke begrænser antallet af programstarter. Den senest rapporterede fulde kørsels egen koldtid registreres derfor som diagnostik for netop den kørsel og ændrer ikke de tre registrerede tiders maksimum på `1178 MS`. Først en ny artefakt kræver en ny serie på tre kolde målinger. Den stokastiske symbolsyntetisator registrerer de rapporterede tider sammen med artefaktens SHA256.
 
 ## Målemetoder
 

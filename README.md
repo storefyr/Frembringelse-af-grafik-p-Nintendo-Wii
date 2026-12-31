@@ -20,7 +20,7 @@ Stopportprogrammet indeholder:
 - Ti indlæsnings- og frigivelsescykler samt en test af en manglende fil.
 - 6.000 målte S1-billeder og syv resultatsider.
 
-Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). De tre kolde starter er registreret og bestået. Det fulde måleforløb samt subjektive vurderinger af kamera og controllerfunktion kræver fortsat registrering på den fysiske Wii. USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
+Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). De tre kolde starter er registreret og bestået. Modtagne resultater og deres artefakttilhør er registreret i [VALIDERING.md](VALIDERING.md) og skal ikke sendes igen. For den aktuelle WBFS mangler der i det gennemgåede materiale en komplet gyldig resultatoversigt samt subjektive vurderinger af kamera og controllerfunktion. USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
 
 Aktuelle artefakter:
 
@@ -33,9 +33,9 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har minimale destinationsobservationer med tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`, men det komplette måleresultat mangler.
+To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har modtagne delresultater med tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret; for den aktuelle WBFS mangler en komplet og gyldig resultatoversigt for netop dens hash i det gennemgåede materiale.
 
-Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Der kræves stadig ni gyldige controllerforløb, afbrydelsesdetektering inden for 500 ms og de uændrede inddatakrav. Controllerfunktionen skal vurderes subjektivt sammen med kameraets spilbarhed. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md). Stopporten er ikke bestået, fordi destinationsmålinger og manuelle vurderinger stadig mangler.
+Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Der kræves stadig ni gyldige controllerforløb, afbrydelsesdetektering inden for 500 ms og de uændrede inddatakrav for en gyldig kontraktvurdering. Controllerfunktionen skal vurderes subjektivt sammen med kameraets spilbarhed. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md), mens modtagne bilag og deres artefakttilhør er registreret øverst samme sted. Stopporten er ikke dokumenteret som bestået for den aktuelle WBFS; ældre komplette resultater kan ikke overføres til denne hash.
 
 ## Cover til USB Loader GX
 
@@ -43,11 +43,11 @@ Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indled
 
 ## Destinationshistorik
 
-Historiske vurderinger mod de daværende grænser bevares uændrede. Tosekundersgrænserne for controllertildeling og genforbindelse er senere bortfaldet og er ikke gældende for den aktuelle artefakt.
+Historiske råværdier bevares, mens vurderingerne præciseres mod den daværende kontrakt. Tosekundersgrænserne for controllertildeling og genforbindelse er senere bortfaldet og er ikke gældende for den aktuelle artefakt.
 
 | SHA256 for DOL | Registreret resultat |
 | --- | --- |
-| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. Minimale Wii-kørsler registreret med kolde starter `1178 MS`, `218 MS` og `218 MS` samt tildeling `9070 MS`. Koldstartgrænsen er bestået; komplet resultat afventer. |
+| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. Minimale Wii-kørsler registreret med kolde starter `1178 MS`, `218 MS` og `218 MS` samt tildeling `9070 MS`. Koldstartgrænsen er bestået. Modtagne delresultater og ældre komplette bilag er registreret; ingen komplet gyldig oversigt er identificeret for netop denne hash for WBFS. |
 | `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
 | `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
 | `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
@@ -60,7 +60,7 @@ Historiske vurderinger mod de daværende grænser bevares uændrede. Tosekunders
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
 | `5ffd0729...` | S1 blev afbrudt ved `4920/6000`. Delmålinger for billedtid, hukommelse, objekter og inddata holdt grænserne. Kameraet og controllertildelingen overskred deres grænser; alle syv resultatsider er arkiveret. |
 | `2102371e...` | Delvis Wii-kørsel afbrudt ved `1873/6000`. Kameraet målte `100,00 %` synlighed og `0 MS` okklusion/geometri; controllertildelingen var `3769 MS`. |
-| `fb10a21b...` | Komplet kørsel med `6000/6000` billeder og `9/9` controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter bestået; tildeling `14649 MS` ikke bestået. Responstiderne inkluderede operatørventetid og er metodeugyldige. |
+| `fb10a21b...` | Komplet kørsel med `6000/6000` billeder og `9/9` controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter bestået; tildeling `14649 MS` overskred den daværende grænse. Responstiderne inkluderede operatørventetid og er metodeugyldige. Kørslen kan ikke overføres til den aktuelle WBFS. |
 | `00e546c9...` | Diagnostisk radiotilstandsartefakt med separate WPAD-/kanaltider. Bygning, værtstests, sanitizere og to byteidentiske bygninger bestået; destinationsresultat afventer. |
 | `01312697...` | Ren standardartefakt uden diagnostiske frame-markører og diagnostiske IOS-framepræsentationer. To fulde bygninger er byteidentiske; diagnostikvarianten bevares via `GRAFIK_DIAGNOSTIC=1`. Destinationsresultat afventer. |
 | `f996c0c4...` | Ren artefakt med straksafbrydelse ved controllertildeling. Raw-download og destinationsscript var verificeret; intet fysisk destinationsresultat. |
