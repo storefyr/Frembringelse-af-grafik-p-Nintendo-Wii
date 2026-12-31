@@ -76,6 +76,17 @@ De syv komplette billedsider `_DSF7398.JPG`–`_DSF7405.JPG` kan ikke bruges som
 
 `scripts/resultat_artefakt.py` og `tests/test_resultat_artefakt.py` kontrollerer seks tilfælde af historiske, aktuelle, ufuldstændige, mellemliggende og modstridende formater samt den aktuelle kildemarkør. Kontrollen klassificerer kun tekstformat. Et formatmatch er ikke et SHA256bevis og skelner ikke mellem artefakter, der deler samme format. Den historiske registrering bygger på det daværende destinationsforløb og de versionsstyrede hashes, ikke på billedformatet alene.
 
+### Aktuelt aflæst resultatformat
+
+Den nonstokastiske instans har aflæst følgende linjer fra den resultatoversigt, der stadig vises på Wii:
+
+```text
+TILDELING: 2210 MS  MASKE 7
+TILDELING OG GEN UDEN GRANSE - SUBJEKTIV VURDERING
+```
+
+`scripts/resultat_artefakt.py` klassificerer teksten som `uden_controllergraenser`. Sammen med den seneste registrerede installation og fraværet af senere ændringer i programmet og artefakterne er WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` den bedst underbyggede identifikation for oversigten. Formatmatchet er ikke et selvstændigt SHA256bevis, fordi flere artefakter kan dele formatet. De to linjer dokumenterer heller ikke de øvrige numeriske felter. En fuld aflæsning af de syv sider er derfor stadig nødvendig; ingen genstart eller nye controllerforløb er bestilt.
+
 DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. For den aktuelle WBFS er gennemførelse og subjektiv funktion rapporteret, men den komplette numeriske resultatoversigt er ikke transskriberet i det gennemgåede materiale. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret nedenfor; de kan ikke overføres til den aktuelle artefakt, som derfor ikke er samlet maskinelt godkendt. Afgrænsningen er ikke en anmodning om gensending eller nye målinger.
 
 DOL, WBFS og cover er hentet direkte fra raw-URL’er med fuldt commit-SHA for binarycheckpoint `230041794e5929ab8c8b67ff6a7c924292f29d07` og covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Alle tre downloads var byteidentiske med de versionsstyrede filer. Det aktuelle destinationsscript kopierede dem til en tom, unik simuleret USB-mappe og meldte `Stopportdestination: KLAR` samt `Destinationsfiler: KLAR`. Uafhængig SHA256-kontrol bekræftede WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager var ikke ændret under denne simulering.
@@ -288,13 +299,13 @@ Følgende evidenshuller findes stadig i det gennemgåede materiale for den aktue
 
 - De numeriske slutværdier for arbejdstid, billedintervaller, MEM1, MEM2, hukommelsesstabilitet, varm indlæsning, frigivelse, afbrydelsesdetektering, inddatasvar, objektive kameramålinger og manglende fil er ikke transskriberet for WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Den rapporterede gennemførelse erstatter ikke disse målinger.
 - Visuel observation af farverig GXgrafik er dokumenteret for en tidligere artefakt; grafik og lyd er ikke separat registreret for den aktuelle artefakt.
-- Den rapporterede gennemførelse og de positive subjektive vurderinger skal knyttes entydigt til den aktuelle artefakt, før de kan lukke de pågældende krav. De syv tilgængelige komplette sider har historisk resultatformat.
+- Den aktuelle side 5 er nu formatmatchet, men de fulde numeriske sider og en selvstændig artefaktidentifikation mangler stadig. De syv ældre komplette sider har historisk resultatformat.
 
 Følgende punkt er derimod lukket for den aktuelle artefakt:
 
 - Tre kolde starter er registreret med maksimum `1178 MS` og bestået mod grænsen på 10.000 ms.
 
-Den nonstokastiske instans’ rapporter om et fuldt forløb, spilbart kamera og tilfredsstillende fjernbetjeninger bevares ovenfor. De er ikke slettet, men regnes ikke som entydig artefaktdokumentation, så længe de tilgængelige komplette sider har historisk format. Registreringen bestiller ingen gensending, nye battericykler eller nye kolde starter.
+Den nonstokastiske instans’ rapporter om et fuldt forløb, spilbart kamera og tilfredsstillende fjernbetjeninger bevares ovenfor. De er ikke slettet, men regnes ikke som entydig artefaktdokumentation, før de fulde aktuelle sider er registreret. Det nye formatmatch på side 5 ændrer ikke dette alene. De tidligere bilag skal ikke sendes igen; den viste oversigt skal aflæses uden genstart, nye battericykler eller nye kolde starter.
 
 Coverdiagnosen er et separat spor og ikke et yderligere kontraktkrav for stopporten. Den konkrete loaderpatch og den minimale valideringsplan er dokumenteret ovenfor. Fuld loaderbygning og en separat destinationsvalidering afventer stadig; stopportens åbne målepunkter ændres ikke af coverarbejdet.
 
