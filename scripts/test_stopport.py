@@ -40,12 +40,21 @@ def validate_controller_assignment_order():
         "static int initialize_after_assignment(void)",
         "if (!initialize_gx() || !allocate_samples())",
         "if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME))",
+        "wpad_status = WPAD_Init();",
+        "VIDEO_Init();",
+        "TRYK A NU PAA ALLE TRE CONTROLLERE",
     ]
     for text in required:
         if text not in source:
             raise RuntimeError(f"Controllertildelingen mangler korrekt kobling: {text}")
     if "elapsed_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS" not in timing:
         raise RuntimeError("Tildelingsgrænsen skal håndhæves i den portable modul")
+    boot = source.index("boot_start = gettime();")
+    wpad = source.index("wpad_status = WPAD_Init();")
+    video = source.index("VIDEO_Init();")
+    error = source.index("if (wpad_status != 0)")
+    if not boot < wpad < video < error:
+        raise RuntimeError("WPAD skal starte efter målestart og før VIDEO med fejlfremvisning efter VIDEO")
     if source.index("assignment_ms = now_ms") > source.index("phase = PHASE_COLD"):
         raise RuntimeError("Controllertildelingen skal registreres før GX-initialiseringen")
 

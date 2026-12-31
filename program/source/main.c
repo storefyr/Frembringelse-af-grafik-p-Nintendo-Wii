@@ -1173,7 +1173,7 @@ static void draw_hud(void)
         case PHASE_ASSIGN:
             hud_format(3, "CONTROLLERE KLAR: %u/3  MASKE: %u  TID: %u MS",
                 controller_count(), controller_mask, diff_msec(boot_start, gettime()));
-            hud_row(5, "TAEND TRE CONTROLLERE FOER PROGRAMSTART");
+            hud_row(5, "TRYK A NU PAA ALLE TRE CONTROLLERE");
             hud_format(6, "WPAD KLAR: %u MS", wpad_enabled_ms);
             hud_format(7, "KANAL 1 KLAR: %u MS", channel_ready_ms[0]);
             hud_format(8, "KANAL 2 KLAR: %u MS", channel_ready_ms[1]);
@@ -1755,6 +1755,9 @@ int main(void)
     capture_memory(&memory_boot);
     memory_min = memory_boot;
     memory_heap_max = memory_boot;
+    wpad_status = WPAD_Init();
+    wpad_init_ms = diff_msec(stage_start, gettime());
+    stage_start = gettime();
     VIDEO_Init();
     rmode = &TVPal576IntDfScale;
     xfb = MEM_K0_TO_K1(SYS_AllocateFramebuffer(rmode));
@@ -1768,9 +1771,6 @@ int main(void)
         VIDEO_WaitVSync();
     }
     video_init_ms = diff_msec(stage_start, gettime());
-    stage_start = gettime();
-    wpad_status = WPAD_Init();
-    wpad_init_ms = diff_msec(stage_start, gettime());
     if (wpad_status != 0) {
         hud_row(1, "WPAD-INITIALISERING FEJLEDE");
         hud_format(3, "FEJLKODE: %d", wpad_status);
