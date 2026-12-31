@@ -46,11 +46,25 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. Artefakten har intet destinationsresultat og er ikke maskinelt godkendt.
+DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. Artefakten har en minimal destinationsobservation, men intet komplet måleresultat og er ikke maskinelt godkendt.
 
 DOL, WBFS og cover er hentet direkte fra raw-URL’er med fuldt commit-SHA for binarycheckpoint `230041794e5929ab8c8b67ff6a7c924292f29d07` og covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Alle tre downloads var byteidentiske med de versionsstyrede filer. Det aktuelle destinationsscript kopierede dem til en tom, unik simuleret USB-mappe og meldte `Stopportdestination: KLAR` samt `Destinationsfiler: KLAR`. Uafhængig SHA256-kontrol bekræftede WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager var ikke ændret under denne simulering.
 
-Den nonstokastiske instans har derefter kørt det publicerede destinationsscript fra commit `64e633d75d3dbbea01f9c9f0e18db0f0b6445c22` mod det fysiske USB-lager. Scriptet bevarede den foregående WBFS som `/run/media/cric/WII/kontrol-backup-t9zkmp_z/stopport [GRFP02].wbfs` og installerede den aktuelle fil som `/run/media/cric/WII/wbfs/stopport [GRFP02].wbfs`. Outputtet bekræftede binarycommit `230041794e5929ab8c8b67ff6a7c924292f29d07`, WBFS SHA256 `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og uændret cover SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` samt `Stopportdestination: KLAR` og `Destinationsfiler: KLAR`. Coveret var allerede kontrolleret og blev ikke ændret. Installationen er ikke en destinationsmåling; den aktuelle artefakt har stadig intet måleresultat fra Wii.
+Den nonstokastiske instans har derefter kørt det publicerede destinationsscript fra commit `64e633d75d3dbbea01f9c9f0e18db0f0b6445c22` mod det fysiske USB-lager. Scriptet bevarede den foregående WBFS som `/run/media/cric/WII/kontrol-backup-t9zkmp_z/stopport [GRFP02].wbfs` og installerede den aktuelle fil som `/run/media/cric/WII/wbfs/stopport [GRFP02].wbfs`. Outputtet bekræftede binarycommit `230041794e5929ab8c8b67ff6a7c924292f29d07`, WBFS SHA256 `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og uændret cover SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` samt `Stopportdestination: KLAR` og `Destinationsfiler: KLAR`. Coveret var allerede kontrolleret og blev ikke ændret. Installationen var ikke i sig selv en destinationsmåling.
+
+## Aktuel minimal destinationskørsel
+
+Den nonstokastiske instans rapporterede, at alle tre controllere blev registreret, og at skærmbilledet automatisk gik videre til 3Dbanevisningen. Det bekræfter kanalmaske `7` og en gennemført indledende tildeling for den installerede standardartefakt med WBFS SHA256 `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Følgende værdier blev derefter aflæst fra resultatsiderne:
+
+| Måling | Registreret værdi | Vurdering |
+| --- | ---: | --- |
+| Kold start 1 | `1178 MS` | Under 10.000 ms-grænsen. Første interaktive 3Dbanevisning blev nået, så dette er den første af højst tre kolde starter for den aktuelle WBFS |
+| Indledende tildeling | `9070 MS` fra `main()` til maske `7` | Registreret uden numerisk grænse og derfor ikke et ikke bestået resultat efter kontraktrevisionen |
+| WPAD-initialisering | `2 MS` | Diagnostisk init-tid |
+| WPAD klar | `230 MS` | Første registrerede WPAD-klar-tid fra `main()` |
+| C1 / C2 / C3 | `2670 / 7050 / 9070 MS` | Første klare tid for hver kanal fra `main()` |
+
+Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det synlige A-signal og den nonstokastiske instans’ efterfølgende enkelttryk på de tre controllere. De er derfor ikke rene radiomålinger af forbindelsestiden. Kørslen blev stoppet manuelt med HOME før PLUS, så ti indlæsningscykler, S1 og de ni controllerforløb er ikke gennemført for denne artefakt. Den kolde start tælles som første gyldige start, mens resten af stopporten og den subjektive controllervurdering fortsat er åbne.
 
 ## Historiske artefakt- og destinationsresultater
 
@@ -216,7 +230,7 @@ Den deterministiske værtsmodel `tests/test_loader_queue_model.py` gengiver kun 
 
 Følgende restpunkter skal lukkes for den aktuelle artefakt, før porten kan bestås:
 
-- Tre reelle kolde starter med samme aktuelle WBFS og maksimum på højst 10.000 ms. Den tidligere diagnostiske tid på `1338 MS` tilhører en anden artefakt og tælles ikke med.
+- To yderligere kolde starter med samme aktuelle WBFS. Den første målte `1178 MS` og er under 10.000 ms-grænsen; maksimum for alle tre starter skal stadig beregnes og registreres.
 - Den rene aktuelle måleartefakt skal gennemføre 6.000 komplette S1-billeder, ti indlæsningscykler og ni gyldige controllerforløb samt levere de endelige indlæsningstider uden diagnostiske billedmarkører.
 - Afbrydelsesdetektering skal overholde 500 ms. Genforbindelsestider skal være gyldigt målt uden operatørens separate reaktionstid, men har ingen numerisk maksimumgrænse. De uændrede inddatakrav skal overholdes.
 - Den nonstokastiske instans skal separat vurdere kameraets spilbarhed og om tildeling samt genforbindelse fungerer tilfredsstillende. De numeriske tider uden grænser er ikke alene et beståelsesbevis.
