@@ -200,7 +200,6 @@ static unsigned summary_page;
 static char error_message[192];
 static u64 boot_start;
 static u64 stage_start;
-static int assignment_timed_out;
 static int gx_ready;
 static u32 video_init_ms;
 static u32 wpad_init_ms;
@@ -1179,7 +1178,7 @@ static void draw_hud(void)
             hud_format(7, "KANAL 1 KLAR: %u MS", channel_ready_ms[0]);
             hud_format(8, "KANAL 2 KLAR: %u MS", channel_ready_ms[1]);
             hud_format(9, "KANAL 3 KLAR: %u MS", channel_ready_ms[2]);
-            hud_row(11, "GRAENSE FOR TILDELING: 2000 MS");
+            hud_row(11, "INGEN NUMERISK TIDSGRANSE FOR TILDELING");
             break;
         case PHASE_COLD:
             hud_row(3, "KOLD INDLAESNING OG FOERSTE INTERAKTIVE BILLEDE");
@@ -1249,7 +1248,9 @@ static void draw_hud(void)
         hud_row(15, disc_status);
         hud_row(16, load_status);
 #endif
-        if (!gx_ready) {
+        if (phase == PHASE_ASSIGN) {
+            hud_row(19, "HOME: AFBRYD VENTINGEN");
+        } else if (!gx_ready) {
             hud_row(19, "HOME BLOKERET FOER GX ER KLAR");
         } else if (disc_io_pending) {
 #ifdef STOPPORT_DIAGNOSTIC
@@ -1474,13 +1475,13 @@ static int controllers_ok(void)
 {
     u32 index;
 
-    if (assignment_timed_out || assignment_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS ||
+    if (assignment_mask != CONTROLLER_ASSIGNMENT_MASK || assignment_ms == 0xffffffffu ||
         controller_completed != CONTROLLER_TEST_COUNT ||
         input_p95 > 60000u || input_counts[0] < 3u || input_counts[1] < 3u || input_counts[2] < 3u) {
         return 0;
     }
     for (index = 0; index < CONTROLLER_TEST_COUNT; index++) {
-        if (!controller_valid[index] || disconnect_times[index] > 500u || reconnect_times[index] > 2000u) {
+        if (!controller_valid[index] || disconnect_times[index] > 500u) {
             return 0;
         }
     }
@@ -1548,11 +1549,7 @@ static void draw_summary(void)
             hud_row(9, "NOTER DENNE VERDI OG GENSTART TO GANGE");
             break;
         case 4:
-            if (assignment_timed_out) {
-                hud_format(3, "TILDELING TIMEOUT: %u MS / 2000  MASKE %u", assignment_ms, assignment_mask);
-            } else {
-                hud_format(3, "TILDELING: %u MS / 2000  MASKE %u", assignment_ms, assignment_mask);
-            }
+            hud_format(3, "TILDELING: %u MS  MASKE %u", assignment_ms, assignment_mask);
             hud_format(4, "AFBRYD/GENFORBIND GENNEMFOERT: %u/9", controller_completed);
             hud_format(5, "INDDATA P95: %u US / 60000  PROEVER %u", input_p95, input_count);
             hud_format(6, "INDDATA C1/C2/C3: %u/%u/%u - MINST 3", input_counts[0], input_counts[1], input_counts[2]);
@@ -1570,9 +1567,7 @@ static void draw_summary(void)
             hud_format(18, "WPAD KLAR %u MS  C1/C2/C3 %u/%u/%u MS", wpad_enabled_ms,
                 channel_ready_ms[0], channel_ready_ms[1], channel_ready_ms[2]);
             hud_row(19, "KANALBASERET TILDELING - IKKE CONTROLLER ID");
-            if (assignment_timed_out) {
-                hud_row(20, "KANALTIDER KAN LIGGE EFTER TIMEOUT");
-            }
+            hud_row(20, "TIDER UDEN NUMERISK GRANSE - SUBJEKTIV VURDERING");
             break;
         case 5:
             hud_format(3, "KAMERA ALLE SYNLIGE: %.2f%% / 95%%", camera_all_visible_percent);
@@ -1591,6 +1586,7 @@ static void draw_summary(void)
             hud_row(5, "3. SAMMENLIGN TRE KOLDE TIDER MED 10000 MS");
             hud_row(6, "4. VURDER OM FAELLESKAMERAET ER SPILBART");
             hud_row(7, "5. ARKIVER ALLE SIDER I VALIDERING.MD");
+            hud_row(8, "6. VURDER CONTROLLERFUNKTIONEN SUBJEKTIVT");
             hud_row(9, "VENSTRE/HOJRE: SKIFT SIDE");
             hud_row(10, "HOME: AFSLUT");
             hud_row(12, "SE STOPPORT.MD FOR METODER");
@@ -1797,21 +1793,31 @@ int main(void)
         WPAD_ScanPads();
         update_controller_activity();
         update_assignment_times();
-        if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME)) {
+        if (!disc_io_pending && any_button_down(WPAD_BUTTON_HOME) &&
+            (gx_ready || phase == PHASE_ASSIGN)) {
             if (phase == PHASE_SUMMARY || phase == PHASE_ERROR) {
                 running = 0;
                 continue;
             }
             aborted = 1;
             stop_sound();
+            if (phase == PHASE_ASSIGN) {
+                assignment_ms = diff_msec(boot_start, gettime());
+                assignment_mask = controller_mask;
+                if (!initialize_after_assignment()) {
+                    return 1;
+                }
+                summary_page = 4;
+            } else {
+                summary_page = 0;
+            }
             phase = PHASE_SUMMARY;
-            summary_page = 0;
         }
         switch (phase) {
             case PHASE_ASSIGN: {
                 u32 now_ms = diff_msec(boot_start, gettime());
                 ControllerAssignment assignment = controller_assignment_evaluate(
-                    controller_mask, now_ms);
+                    controller_mask);
 
                 if (assignment == CONTROLLER_ASSIGN_READY) {
                     assignment_ms = now_ms;
@@ -1820,16 +1826,6 @@ int main(void)
                         return 1;
                     }
                     phase = PHASE_COLD;
-                } else if (assignment == CONTROLLER_ASSIGN_TIMEOUT) {
-                    assignment_ms = now_ms;
-                    assignment_mask = controller_mask;
-                    assignment_timed_out = 1;
-                    aborted = 1;
-                    if (!initialize_after_assignment()) {
-                        return 1;
-                    }
-                    phase = PHASE_SUMMARY;
-                    summary_page = 4;
                 } else {
                     draw_hud();
                     VIDEO_WaitVSync();

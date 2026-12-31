@@ -4,7 +4,9 @@
 
 Dette dokument fastlægger trin 1 i [STRATEGI.md](STRATEGI.md). Kontrakten er foreløbig og revideres efter prototype A og prototype B. Numeriske værdier er forslag til målbare porte, ikke dokumenterede målinger på destinationsmaskinellen.
 
-En overskridelse skal registreres som et ikke bestået resultat. Et budget må ikke hæves for at gøre et fejlet forsøg bestået uden en særskilt og begrundet kontraktrevision.
+En overskridelse af et gældende budget skal registreres som et ikke bestået resultat. Et budget må ikke hæves for at gøre et fejlet forsøg bestået uden en særskilt og begrundet kontraktrevision.
+
+**Revision af controllerbudgetterne:** Den nonstokastiske instans har besluttet, at de tidligere numeriske grænser på 2 s for indledende controllertildeling og genforbindelse bortfalder. Tiderne skal fortsat registreres som diagnostik, men der er ingen numerisk beståelsesgrænse for disse to områder. Om controllerfunktionen er tilfredsstillende skal vurderes og registreres separat af den nonstokastiske instans. Øvrige budgetter er uændrede.
 
 ## 1. Systemopdeling
 
@@ -124,15 +126,15 @@ Målingerne skal udføres på den fysiske Wii med den versionsstyrede artefakt. 
 | Kold indlæsning | Fra indlæsningssignal til første interaktive billede efter kold start, maksimum af tre kørsler | Højest 10 s |
 | Varm genindlæsning | Fra frigivelse til første interaktive billede med allerede indlæste fællesdata, maksimum af tre kørsler | Højest 5 s |
 | Frigivelse | Fra frigivelsessignal til banens ressourcer er frigivet, maksimum af tre kørsler | Højest 1 s |
-| Controllertildeling | Tid fra programmets start til tre spillere med entydig controllertildeling | Højest 2 s |
+| Controllertildeling | Tid fra stopportartefaktens `main()` til tre spillere med entydig controllertildeling | Registreres uden numerisk grænse og indgår i den separate subjektive vurdering |
 | Controllerafbrydelse | Tid fra fysisk afbrydelse til registreret inaktiv spiller | Højest 500 ms |
-| Genforbindelse af controller | Tid fra genforbindelse til gendannet entydig spillertildeling | Højest 2 s |
+| Genforbindelse af controller | Tid fra genforbindelse til gendannet entydig spillertildeling | Registreres uden numerisk grænse og indgår i den separate subjektive vurdering |
 | Inddatasvar | Tidsstemplede knaptryk og simuleringssvar under S1 | 95. percentil af svartiderne højest tre simuleringsskridt |
 | Gruppekamera | Synlighed og kollision for tre aktive spillere på en fast testrute | Alle aktive spillere synlige i mindst 95 % af billederne, ingen sammenhængende fuld tildækning over 1 s, kameraet må ikke forblive inde i geometri over 100 ms |
 
 1 MiB er 1.048.576 byte. De faktiske arenagrænser for MEM1 og MEM2 skal registreres, så systemreservationer ikke fejltolkes som motorforbrug. Controllerafbrydelse og genforbindelse skal gentages tre gange pr. controller.
 
-Tekniske kameramålinger er ikke alene tilstrækkelige. Den nonstokastiske instans skal separat vurdere, om kameraet er spilbart under bevægelse, kamp og samling af gruppen.
+Tekniske kameramålinger er ikke alene tilstrækkelige. Den nonstokastiske instans skal separat vurdere, om kameraet er spilbart under bevægelse, kamp og samling af gruppen. Den nonstokastiske instans skal også vurdere, om tildeling og genforbindelse fungerer tilfredsstillende; de registrerede tider uden numeriske grænser er diagnostik og ikke alene et beståelsesbevis.
 
 ## 8. Næste artefakt: testen for stopporten
 

@@ -29,20 +29,20 @@ def validate_gx_color_format():
 def validate_controller_assignment_order():
     source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
     timing = (ROOT / "program" / "source" / "controller_timing.c").read_text(encoding="utf-8")
+    header = (ROOT / "program" / "source" / "controller_timing.h").read_text(encoding="utf-8")
     required = [
         "ControllerAssignment assignment = controller_assignment_evaluate(",
-        "controller_mask, now_ms",
+        "controller_mask);",
         "assignment_ms = now_ms;",
         "assignment_mask = controller_mask;",
-        "assignment_ms, assignment_mask);",
-        "KANALTIDER KAN LIGGE EFTER TIMEOUT",
+        "TILDELING: %u MS  MASKE %u",
+        "INGEN NUMERISK TIDSGRANSE FOR TILDELING",
         "if (assignment == CONTROLLER_ASSIGN_READY)",
-        "} else if (assignment == CONTROLLER_ASSIGN_TIMEOUT) {",
-        "assignment_timed_out = 1;",
         "if (!initialize_after_assignment())",
         "static int initialize_after_assignment(void)",
         "if (!initialize_gx() || !allocate_samples())",
-        "if (gx_ready && !disc_io_pending && any_button_down(WPAD_BUTTON_HOME))",
+        "(gx_ready || phase == PHASE_ASSIGN))",
+        "summary_page = 4;",
         "wpad_status = WPAD_Init();",
         "VIDEO_Init();",
         "TRYK A NU PAA ALLE TRE CONTROLLERE",
@@ -51,13 +51,24 @@ def validate_controller_assignment_order():
         if text not in source:
             raise RuntimeError(f"Controllertildelingen mangler korrekt kobling: {text}")
     if source.count("assignment_mask = controller_mask;") != 2:
-        raise RuntimeError("Masken skal fryses både ved klar tildeling og timeout")
-    if source.count("assignment_ms, assignment_mask);") != 2:
-        raise RuntimeError("Begge resultattilstande skal vise den fastlagte maske")
+        raise RuntimeError("Masken skal fryses ved klar tildeling og manuel afbrydelse")
     if "assignment_ms, controller_mask);" in source:
-        raise RuntimeError("Resultatsiden må ikke bruge den levende maske efter timeout")
-    if "elapsed_ms > CONTROLLER_ASSIGNMENT_LIMIT_MS" not in timing:
-        raise RuntimeError("Tildelingsgrænsen skal håndhæves i den portable modul")
+        raise RuntimeError("Resultatsiden må ikke bruge den levende maske")
+    combined = source + timing + header
+    forbidden = [
+        "CONTROLLER_ASSIGN_TIMEOUT",
+        "CONTROLLER_ASSIGNMENT_LIMIT_MS",
+        "assignment_timed_out",
+        "elapsed_ms",
+        "reconnect_times[index] > 2000u",
+        "2000 MS",
+        "TILDELING TIMEOUT",
+    ]
+    for text in forbidden:
+        if text in combined:
+            raise RuntimeError(f"Den bortfaldne controllergrænse er stadig til stede: {text}")
+    if "ControllerAssignment controller_assignment_evaluate(uint32_t mask)" not in timing:
+        raise RuntimeError("Tildelingsevalueringen skal være uafhængig af forløben tid")
     boot = source.index("boot_start = gettime();")
     wpad = source.index("wpad_status = WPAD_Init();")
     video = source.index("VIDEO_Init();")
@@ -74,13 +85,16 @@ def validate_controller_timing_wiring():
         '#include "controller_timing.h"',
         "controller_timing_advance(&controller_timing, read_controller_probe(channel), now_ms)",
         "if (status == WPAD_ERR_NOT_READY)",
-        "if (!controller_valid[index] || disconnect_times[index] > 500u || reconnect_times[index] > 2000u)",
+        "assignment_mask != CONTROLLER_ASSIGNMENT_MASK || assignment_ms == 0xffffffffu",
+        "if (!controller_valid[index] || disconnect_times[index] > 500u)",
     ]
     for text in required:
         if text not in source:
             raise RuntimeError(f"Controllermålingen mangler korrekt kobling: {text}")
     if "SOM MARKERING" in source or "controller_mark" in source:
         raise RuntimeError("Den operatørafhængige A-markering skal være fjernet")
+    if "reconnect_times[index] >" in source:
+        raise RuntimeError("Genforbindelsestiden må ikke have en skjult numerisk grænse")
 
 
 def validate_clean_measurement_default():
@@ -103,7 +117,7 @@ def validate_clean_measurement_default():
         raise RuntimeError("Build-scriptet skal videresende diagnostikvalget")
 
 
-def validate_measurement_start_unchanged():
+def validate_measurement_start_documented():
     source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
     main_prefix = """int main(void)
 {
@@ -112,7 +126,7 @@ def validate_measurement_start_unchanged():
 
     boot_start = gettime();"""
     if main_prefix not in source:
-        raise RuntimeError("Målestart må ikke flyttes uden en separat kontraktbeslutning")
+        raise RuntimeError("Målestart i main() må ikke flyttes uden separat dokumentation")
     if source.count("boot_start = gettime();") != 1:
         raise RuntimeError("Der må kun findes ét fastlagt målestartpunkt")
     dol = (ROOT / "artefakter" / "stopport.dol").read_bytes()
@@ -121,7 +135,7 @@ def validate_measurement_start_unchanged():
 
 
 def main():
-    validate_measurement_start_unchanged()
+    validate_measurement_start_documented()
     validate_gx_color_format()
     validate_controller_assignment_order()
     validate_controller_timing_wiring()
@@ -186,12 +200,13 @@ def main():
         run([sys.executable, str(ROOT / "tests" / "test_cover.py")])
         run([sys.executable, str(ROOT / "tests" / "test_loader_queue_model.py")])
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
-        print("Stopporttests: målestart er fastlåst indtil kontraktbeslutning")
+        print("Stopporttests: målestart er dokumenteret som main()")
         print(result.stdout.strip())
         print(camera_result.stdout.strip())
         print(controller_result.stdout.strip())
         print("Stopporttests: GX farveformat er 24 bit RGB")
         print("Stopporttests: Controllertildeling registreres før GX-initialisering")
+        print("Stopporttests: tildeling og genforbindelse har ingen numerisk grænse")
         print("Stopporttests: Controllermåling bruger radiotilstande uden operatørmarkering")
         print("Stopporttests: standardbygning udelader diagnostiske frame-markører")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
