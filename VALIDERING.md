@@ -89,6 +89,8 @@ Den aktuelle artefakt er en ren standardbygning uden diagnostiske frame-markøre
 
 Det foregående raw-script fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Scriptet meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`. Uafhængig SHA256-kontrol bekræftede den daværende WBFS `43441b1e2c2d73d2a250d4d685fe6e454658f51db161d09d11fb694e61e2a753` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager er ikke ændret under denne verifikation.
 
+Den rene artefakt er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a`. DOL `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd` og WBFS `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814` var byteidentiske med de versionsstyrede filer. Det publicerede script fra pin-commit `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` blev derefter eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Det meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`; uafhængig SHA256-kontrol bekræftede den nye WBFS og coveret `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52953626854` på `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` bestod værtstests, PPC-bygning og artefaktsammenligning. Den fysiske Wii og det fysiske USB-lager er ikke ændret.
+
 WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 387.456 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
 
 ## Seneste komplette destinationskørsel
