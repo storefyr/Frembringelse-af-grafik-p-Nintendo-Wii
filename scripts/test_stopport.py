@@ -37,6 +37,7 @@ def validate_controller_assignment_order():
         "assignment_mask = controller_mask;",
         "TILDELING: %u MS  MASKE %u",
         "INGEN NUMERISK TIDSGRANSE FOR TILDELING",
+        "TILDELING OG GEN UDEN GRANSE - SUBJEKTIV VURDERING",
         "if (assignment == CONTROLLER_ASSIGN_READY)",
         "if (!initialize_after_assignment())",
         "static int initialize_after_assignment(void)",

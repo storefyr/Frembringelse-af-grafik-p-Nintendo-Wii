@@ -1567,7 +1567,7 @@ static void draw_summary(void)
             hud_format(18, "WPAD KLAR %u MS  C1/C2/C3 %u/%u/%u MS", wpad_enabled_ms,
                 channel_ready_ms[0], channel_ready_ms[1], channel_ready_ms[2]);
             hud_row(19, "KANALBASERET TILDELING - IKKE CONTROLLER ID");
-            hud_row(20, "TIDER UDEN NUMERISK GRANSE - SUBJEKTIV VURDERING");
+            hud_row(20, "TILDELING OG GEN UDEN GRANSE - SUBJEKTIV VURDERING");
             break;
         case 5:
             hud_format(3, "KAMERA ALLE SYNLIGE: %.2f%% / 95%%", camera_all_visible_percent);
