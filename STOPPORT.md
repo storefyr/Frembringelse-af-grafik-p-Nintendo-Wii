@@ -183,6 +183,7 @@ En MiB er 1.048.576 byte. De gældende budgetter og den separate subjektive cont
 - Validering af de faktisk genererede bane-, grafik- og lyddata.
 - To uafhængige datagenereringer med byte-sammenligning.
 - To byteidentiske covergenereringer samt uafhængig kontrol af PNG-signatur, CRC, 160×224-dimensioner, RGB-format og rå billeddata.
+- Separat loaderpatchkontrol med to rawfiler ved fuldt commitSHA, originale og rettede filhashes, ren `git apply`-anvendelse og C++syntaks med attrapper. Kontrollen omfatter ikke stopportens binærer, fuld loaderbygning eller fysisk gittervisning.
 - Afvisning af ugyldig lydkonfiguration.
 - Ni tests af destinationsscriptet: WBFS og cover, gentagelse, forkerte kilder, afvigende destinationer, backup ved `--opdater` og manglende USB- eller covermappe.
 
