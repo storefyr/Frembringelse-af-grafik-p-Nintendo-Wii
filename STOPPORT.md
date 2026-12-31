@@ -197,6 +197,7 @@ Testene kan også køres med AddressSanitizer og UndefinedBehaviorSanitizer via 
 - Den faktisk udpakkede FST med en uafhængig Pythonparser.
 - Byteidentitet for `level.bin`, `graphics.bin` og `audio.bin` efter udpakning.
 - DOL, discmetadata, IOS 53, `common_key_index = 0` og de tilladte metadataændringer.
+- Efter standardbygningen kontrollerer `scripts/kontroller_loaderrettelse_ppc.py` loaderpatchen med `powerpc-eabi-g++` og de faktiske headere fra libogc 3.0.4. Dette er en separat syntakskontrol, ikke en fuld loaderbygning.
 
 Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kameravirkning på den fysiske Wii.
 

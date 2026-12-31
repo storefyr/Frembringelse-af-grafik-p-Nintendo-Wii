@@ -42,6 +42,9 @@ jobs:
               ./scripts/byg_grafik.sh
             '
 
+      - name: Kontroller loaderpatch med devkitPPC
+        run: python3 scripts/kontroller_loaderrettelse_ppc.py
+
       - name: Genvind filrettigheder
         if: always()
         run: sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"

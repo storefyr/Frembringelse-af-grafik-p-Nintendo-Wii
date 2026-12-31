@@ -96,44 +96,50 @@ def without_comments(text):
     return re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
 
 
-def main():
+def prepare_sources(base):
     if sha256(PATCH) != PATCH_SHA256:
         raise RuntimeError("Loaderrettelsens SHA256 er ændret uden opdateret kontrolpin")
+    for relative, (original_hash, _) in FILES.items():
+        destination = base / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        url = f"https://raw.githubusercontent.com/wiidev/usbloadergx/{COMMIT}/{relative}"
+        run(["curl", "-fsSL", url, "-o", str(destination)])
+        if sha256(destination) != original_hash:
+            raise RuntimeError(f"Uventet originalkilde: {relative}")
+    run(["git", "apply", "--check", str(PATCH)], cwd=base)
+    run(["git", "apply", str(PATCH)], cwd=base)
+    for relative, (_, patched_hash) in FILES.items():
+        if sha256(base / relative) != patched_hash:
+            raise RuntimeError(f"Uventet rettet kilde: {relative}")
+    cpp_path = base / "source/GUI/gui_image_async.cpp"
+    cpp = cpp_path.read_text(encoding="utf-8")
+    header = (base / "source/GUI/gui_image_async.h").read_text(encoding="utf-8")
+    active = without_comments(cpp)
+    required = [
+        "cond_t GuiImageAsync::QueueCondition = LWP_COND_NULL;",
+        "LWP_CondSignal(QueueCondition);",
+        "while(List.empty() && !CloseThread)",
+        "LWP_CondWait(QueueCondition, ListLock);",
+        "const bool in_use = InUse == this;",
+        "LWP_CondInit(&QueueCondition);",
+        "List.erase(List.begin());\n\t\tLWP_MutexUnlock(ListLock);\n\n\t\tif(InUse)",
+        "LWP_MutexLock(ListLock);\n\t\tInUse = NULL;",
+    ]
+    for text in required:
+        if text not in active:
+            raise RuntimeError(f"Loaderrettelsen mangler synkroniseringskoblingen: {text}")
+    for text in ["ThreadSleep", "LWP_SuspendThread", "LWP_ResumeThread"]:
+        if text in active:
+            raise RuntimeError(f"Den gamle suspensionsmekanisme er stadig aktiv: {text}")
+    if "static cond_t QueueCondition;" not in header or "ThreadSleep" in header:
+        raise RuntimeError("Loaderheaderen har ikke den forventede betingelsesvariabel")
+    return cpp_path
+
+
+def main():
     with tempfile.TemporaryDirectory(prefix="loader-rettelse-") as temporary:
         base = Path(temporary)
-        for relative, (original_hash, _) in FILES.items():
-            destination = base / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            url = f"https://raw.githubusercontent.com/wiidev/usbloadergx/{COMMIT}/{relative}"
-            run(["curl", "-fsSL", url, "-o", str(destination)])
-            if sha256(destination) != original_hash:
-                raise RuntimeError(f"Uventet originalkilde: {relative}")
-        run(["git", "apply", "--check", str(PATCH)], cwd=base)
-        run(["git", "apply", str(PATCH)], cwd=base)
-        for relative, (_, patched_hash) in FILES.items():
-            if sha256(base / relative) != patched_hash:
-                raise RuntimeError(f"Uventet rettet kilde: {relative}")
-        cpp = (base / "source/GUI/gui_image_async.cpp").read_text(encoding="utf-8")
-        header = (base / "source/GUI/gui_image_async.h").read_text(encoding="utf-8")
-        active = without_comments(cpp)
-        required = [
-            "cond_t GuiImageAsync::QueueCondition = LWP_COND_NULL;",
-            "LWP_CondSignal(QueueCondition);",
-            "while(List.empty() && !CloseThread)",
-            "LWP_CondWait(QueueCondition, ListLock);",
-            "const bool in_use = InUse == this;",
-            "LWP_CondInit(&QueueCondition);",
-            "List.erase(List.begin());\n\t\tLWP_MutexUnlock(ListLock);\n\n\t\tif(InUse)",
-            "LWP_MutexLock(ListLock);\n\t\tInUse = NULL;",
-        ]
-        for text in required:
-            if text not in active:
-                raise RuntimeError(f"Loaderrettelsen mangler synkroniseringskoblingen: {text}")
-        for text in ["ThreadSleep", "LWP_SuspendThread", "LWP_ResumeThread"]:
-            if text in active:
-                raise RuntimeError(f"Den gamle suspensionsmekanisme er stadig aktiv: {text}")
-        if "static cond_t QueueCondition;" not in header or "ThreadSleep" in header:
-            raise RuntimeError("Loaderheaderen har ikke den forventede betingelsesvariabel")
+        cpp_path = prepare_sources(base)
         stubs = base / "stubs"
         (stubs / "ogc").mkdir(parents=True)
         (stubs / "gui.h").write_text(GUI_STUB, encoding="utf-8")
@@ -142,7 +148,7 @@ def main():
         run(compiler + [
             "-std=c++11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter",
             "-fsyntax-only", "-I", str(stubs), "-I", str(base / "source/GUI"),
-            str(base / "source/GUI/gui_image_async.cpp"),
+            str(cpp_path),
         ])
     print("Loaderpatch: KLAR")
     print(f"Kildecommit: {COMMIT}")
