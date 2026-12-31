@@ -60,7 +60,7 @@ En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives i
 
 Coveret kan installeres i samme kommando med `--cover-mappe "/sti/til/loaderens/2D"`. Mappen skal findes på forhånd og skal være den mappe, som USB Loader GX faktisk bruger til 2D-cover. Den fysiske loader viser `usb1:/apps/usbloader_gx/images/2D/` som 2D-sti og `usb1:/apps/usbloader_gx/images/` som 3D-sti. Scriptet opretter eller gætter ikke mappen. Det henter `GRFP02.png` fra covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`, kontrollerer SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` og afviser overskrivning af en afvigende fil. Ved offlinebrug angives coveret med `--cover-kilde "/sti/til/GRFP02.png"`.
 
-Coveret er destinationsbekræftet synligt i listevisning og carouselvisning med DiscID `GRFP02`. Gittervisningen `_DSF7413.JPG` viste stadig `nocoverFlat.png`. Loaderens kilde og den fastlåste libogckilde viser en mulig tabt opvågning i den asynkrone billedkø, når genoptagelse kommer før suspendering. Værtsmodellen `tests/test_loader_queue_model.py` gengiver forløbet, men beviser ikke dets forekomst på Wii. Coverdiagnostikken afventer en konkret loaderrettelse og en separat minimal valideringsplan. Coverfilen og WBFS må ikke ændres uden et dokumenteret teknisk grundlag.
+Coveret er destinationsbekræftet synligt i listevisning og carouselvisning med DiscID `GRFP02`. Gittervisningen `_DSF7413.JPG` viste stadig `nocoverFlat.png`. Loaderens kilde og den fastlåste libogckilde viser en mulig tabt opvågning i den asynkrone billedkø, når genoptagelse kommer før suspendering. Værtsmodellen `tests/test_loader_queue_model.py` har fem beståede tilfælde: to for det mulige fejlforløb og tre for en semaforbaseret rettelsesmodel. Den beviser hverken fejlens forekomst på Wii eller en implementeret loaderrettelse. Coverdiagnostikken afventer stadig en konkret loaderændring og en separat minimal valideringsplan. Coverfilen og WBFS må ikke ændres uden et dokumenteret teknisk grundlag.
 
 Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions. Når scriptet melder `KLAR`, skal kun disse fysiske trin udføres:
 
@@ -77,7 +77,7 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ## Betjening trin for trin
 
-Den stokastiske symbolsyntetisator udfører bygning, analyser, arkivering, checkpoints og overvågning af CI. Den nonstokastiske instans skal kun medvirke til fysiske handlinger på Wii og controllere samt de subjektive vurderinger, som ikke kan automatiseres. Resultater og observationer stilles til rådighed samlet ved afslutning eller ved en fejl, der kræver diagnose. Der skal ikke rapporteres efter hvert handlingssignal eller udføres dokumentationsarbejde under et forløb.
+Den stokastiske symbolsyntetisator udfører bygning, analyser, arkivering, checkpoints og overvågning af CI. Den nonstokastiske instans skal kun medvirke til fysiske handlinger på Wii og controllere samt de subjektive vurderinger, som ikke kan automatiseres, og kun når handlingen er strengt nødvendig for en konkret validering. Allerede modtagne resultater og observationer genbruges og skal ikke rapporteres igen. Der skal ikke rapporteres efter hvert handlingssignal eller udføres dokumentationsarbejde under et forløb.
 
 ### 1. Controllertildeling og kold indlæsning
 

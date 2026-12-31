@@ -212,7 +212,7 @@ def main():
         print("Stopporttests: Controllermåling bruger radiotilstande uden operatørmarkering")
         print("Stopporttests: standardbygning udelader diagnostiske frame-markører")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
-        print("Loaderkømodel: tabt opvågning og efterfølgende vækning OK")
+        print("Loaderkømodel: fejlforløb og semaforbaseret rettelsesmodel OK")
         print("Controllerprøveudtagning: observeret og oversprunget håndtryk OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationsscripttests: 9 tilfælde OK")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import unittest
+from threading import Lock
 
 
 class ThreadState:
@@ -76,6 +77,69 @@ class LoaderQueueModelTests(unittest.TestCase):
         self.assertEqual(model.pending, [])
         self.assertEqual(model.displayed, "GRFP02.png")
         self.assertTrue(model.thread_sleep)
+
+
+class SemaphoreLoaderQueueModel:
+    def __init__(self):
+        self.queue_lock = Lock()
+        self.pending = []
+        self.displayed = "nocoverFlat.png"
+        self.wakeup_count = 0
+        self.sleeping = True
+
+    def add_image(self, name):
+        with self.queue_lock:
+            self.pending.append(name)
+            self.wakeup_count += 1
+            self.sleeping = False
+
+    def try_wait_for_work(self):
+        with self.queue_lock:
+            if self.wakeup_count == 0:
+                self.sleeping = True
+                return False
+            self.wakeup_count -= 1
+            self.sleeping = False
+            return True
+
+    def drain_if_running(self):
+        while self.try_wait_for_work():
+            with self.queue_lock:
+                if self.pending:
+                    self.displayed = self.pending.pop(0)
+        return True
+
+
+class SemaphoreLoaderQueueModelTests(unittest.TestCase):
+    def test_semafor_bevarer_vaekning_foer_vent(self):
+        model = SemaphoreLoaderQueueModel()
+        model.add_image("GRFP02.png")
+        self.assertEqual(model.wakeup_count, 1)
+        self.assertTrue(model.drain_if_running())
+        self.assertEqual(model.pending, [])
+        self.assertEqual(model.displayed, "GRFP02.png")
+        self.assertEqual(model.wakeup_count, 0)
+        self.assertTrue(model.sleeping)
+
+    def test_semafor_behandler_flere_billeder(self):
+        model = SemaphoreLoaderQueueModel()
+        model.add_image("GRFP01.png")
+        model.add_image("GRFP02.png")
+        self.assertEqual(model.wakeup_count, 2)
+        self.assertTrue(model.drain_if_running())
+        self.assertEqual(model.pending, [])
+        self.assertEqual(model.displayed, "GRFP02.png")
+        self.assertEqual(model.wakeup_count, 0)
+
+    def test_semafor_vaekker_efter_tom_vent(self):
+        model = SemaphoreLoaderQueueModel()
+        self.assertFalse(model.try_wait_for_work())
+        self.assertTrue(model.sleeping)
+        model.add_image("GRFP02.png")
+        self.assertTrue(model.drain_if_running())
+        self.assertEqual(model.displayed, "GRFP02.png")
+        self.assertEqual(model.pending, [])
+        self.assertEqual(model.wakeup_count, 0)
 
 
 if __name__ == "__main__":
