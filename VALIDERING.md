@@ -87,6 +87,22 @@ TILDELING OG GEN UDEN GRANSE - SUBJEKTIV VURDERING
 
 `scripts/resultat_artefakt.py` klassificerer teksten som `uden_controllergraenser`. Sammen med den seneste registrerede installation og fraværet af senere ændringer i programmet og artefakterne er WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` den bedst underbyggede identifikation for oversigten. Formatmatchet er ikke et selvstændigt SHA256bevis, fordi flere artefakter kan dele formatet. De to linjer dokumenterer heller ikke de øvrige numeriske felter. En fuld aflæsning af de syv sider er derfor stadig nødvendig; ingen genstart eller nye controllerforløb er bestilt.
 
+### Duplikatkontrol af syv modtagne bilag
+
+Syv efterfølgende modtagne filer med navnene `_DSF7398.JPG`–`_DSF7405.JPG` blev sammenlignet byte for byte med de tidligere registrerede bilag. Alle syv er identiske:
+
+| Bilag | SHA256 |
+| --- | --- |
+| `_DSF7398.JPG` | `73b8bfcd404b9df3a96c0ffd8365d9acb8acf36e3a4bbfbad5c0cb8240374b00` |
+| `_DSF7399.JPG` | `2d942b4bb219e838f6f79d920bef1902bfe51fbe7335d3b29da89f9361a48343` |
+| `_DSF7400.JPG` | `5286e11d1d1a2ab3e34588c0a1633cabe159fcbf79ecca2d8053270722d9d93a` |
+| `_DSF7401.JPG` | `418984157edb6f216f7efcf70e81b079b7b0865ee5f62ff890656fac363bf652` |
+| `_DSF7403.JPG` | `857df65d5b181f89afad12c0e957514d542744488e22ac282ad4159f9e3d94e5` |
+| `_DSF7404.JPG` | `ec55aadac67c382f03c562ec43059191dbd9160c01511d2c74364beddb12178e` |
+| `_DSF7405.JPG` | `7e30ebcc105b504187533de356f0ee9d4f6fadf6f3392037b5aa6e783771772d` |
+
+De viser det historiske `14649 MS / 2000` og kan ikke dokumentere den aktuelt aflæste `2210 MS MASKE 7`. Duplikaterne ændrer hverken de historiske råværdier eller den aktuelle evidensstatus. Et nyt fotografi af den aktuelt viste side 5 er nødvendigt for at skelne det nye bilag fra duplikaterne; ingen genstart eller nye controllerforløb er bestilt.
+
 DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. For den aktuelle WBFS er gennemførelse og subjektiv funktion rapporteret, men den komplette numeriske resultatoversigt er ikke transskriberet i det gennemgåede materiale. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret nedenfor; de kan ikke overføres til den aktuelle artefakt, som derfor ikke er samlet maskinelt godkendt. Afgrænsningen er ikke en anmodning om gensending eller nye målinger.
 
 DOL, WBFS og cover er hentet direkte fra raw-URL’er med fuldt commit-SHA for binarycheckpoint `230041794e5929ab8c8b67ff6a7c924292f29d07` og covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Alle tre downloads var byteidentiske med de versionsstyrede filer. Det aktuelle destinationsscript kopierede dem til en tom, unik simuleret USB-mappe og meldte `Stopportdestination: KLAR` samt `Destinationsfiler: KLAR`. Uafhængig SHA256-kontrol bekræftede WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager var ikke ændret under denne simulering.
