@@ -103,7 +103,25 @@ def validate_clean_measurement_default():
         raise RuntimeError("Build-scriptet skal videresende diagnostikvalget")
 
 
+def validate_measurement_start_unchanged():
+    source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
+    main_prefix = """int main(void)
+{
+    u32 index;
+    s32 wpad_status;
+
+    boot_start = gettime();"""
+    if main_prefix not in source:
+        raise RuntimeError("Målestart må ikke flyttes uden en separat kontraktbeslutning")
+    if source.count("boot_start = gettime();") != 1:
+        raise RuntimeError("Der må kun findes ét fastlagt målestartpunkt")
+    dol = (ROOT / "artefakter" / "stopport.dol").read_bytes()
+    if int.from_bytes(dol[0xe0:0xe4], "big") != 0x80003f00:
+        raise RuntimeError("DOL-indgangspunktet skal forblive __app_start på 0x80003f00")
+
+
 def main():
+    validate_measurement_start_unchanged()
     validate_gx_color_format()
     validate_controller_assignment_order()
     validate_controller_timing_wiring()
@@ -167,6 +185,7 @@ def main():
             raise RuntimeError("Generatoren accepterede ugyldigt voice-antal")
         run([sys.executable, str(ROOT / "tests" / "test_cover.py")])
         run([sys.executable, str(ROOT / "tests" / "test_destination.py")])
+        print("Stopporttests: målestart er fastlåst indtil kontraktbeslutning")
         print(result.stdout.strip())
         print(camera_result.stdout.strip())
         print(controller_result.stdout.strip())

@@ -70,7 +70,7 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Destinationsarbejdet er parkeret, indtil start- eller inddatalaget er ændret konkret. Den nuværende artefakt er et checkpoint og ikke en opfordring til nye manuelle kørsler. Først når alle objektive målinger, tre kolde starter og den subjektive kameravurdering senere er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
+Destinationsarbejdet er parkeret, og den nonstokastiske instans har valgt `Uafklaret — pause` for målestarten. Der gennemføres ingen nye målinger eller manuelle tests, før det er afklaret, om de 2 sekunder skal regnes fra loaderens START eller fra `main()`. Regressionstesten bevarer det nuværende målepunkt uden at godkende det som kontraktens endelige startpunkt. Først når alle objektive målinger, tre kolde starter og den subjektive kameravurdering senere er registreret som beståede, kan stopporten lukkes og prototype A åbnes.
 
 En overskridelse skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring.
 

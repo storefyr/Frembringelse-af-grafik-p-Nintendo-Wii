@@ -1,6 +1,6 @@
 # Validering
 
-**Aktiv arbejdspause:** Den foregående WPAD-artefakt har dokumenterede timeout-resultater på den fysiske Wii. Den aktuelle artefakt retter kun resultatpræsentationen og har intet destinationsresultat. Der skal ikke indsamles nye startdata blot for at gentage timeout, og ingen fulde S1-data, controllercykler eller coverkontroller følger automatisk af checkpointet.
+**Aktiv arbejdspause:** Den nonstokastiske instans har valgt `Uafklaret — pause` for kontraktens målestart. Der gennemføres ingen nye målinger, Wii-starter eller manuelle tests, før starttidspunktet er afklaret separat. Den nuværende `boot_start` i `main()` er fastlåst med regressionstest og ikke godkendt som kontraktens endelige startpunkt. Den foregående artefakt har dokumenterede timeout-resultater, og den aktuelle maskefiksering har intet destinationsresultat.
 
 ## Aktuelt automatisk resultat for stopporten
 
@@ -20,6 +20,7 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Kameratests | Fem forløb på 6.000 billeder; mindst `99,07 %` synlige, højst `80 MS` okklusion og `0 MS` inde i geometri |
 | GX-formatkontrol | `GX_CLR_RGB` og 24 bit `GX_RGB8` kontrolleret mod `GX_Color3u8` |
 | Controllerrækkefølge | `boot_start` efterfølges af `WPAD_Init()` og derefter `VIDEO_Init()`; fejl vises efter konsolinitialisering. Tildeling registreres før GX, og HOME er blokeret indtil GX er klar |
+| Målestartsregression | `validate_measurement_start_unchanged()` kontrollerer ét `boot_start` i begyndelsen af `main()` og DOL-indgangspunkt `0x80003f00`. Flytning kræver en separat kontraktbeslutning |
 | Controllertildeling | Maske `7` ved 2.000 ms accepteres; 2.001 ms giver timeout. Samme `now_ms` bruges til evaluering og registrering. `assignment_mask` fryses ved både klar tildeling og timeout og vises på resultatside 5; kanaltider må fortsat registreres senere og er udtrykkeligt mærket |
 | Controllertiming | Otte portable tilfælde bestået for tildelingsgrænser, radiotilstande, operatørforsinkelse, mislykkede forsøg, ugyldige overgange, prøvefejl og nulstilling; den gamle A-markering er fjernet |
 | Covergenerering | To byteidentiske 160×224 RGB PNG-filer på 2.753 byte; signatur, CRC, dimensioner og rå data kontrolleret |
@@ -101,6 +102,22 @@ Det foregående raw-script fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eks
 Den foregående rene artefakt er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a`. DOL `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd` og WBFS `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814` var byteidentiske med de versionsstyrede filer. Det publicerede script fra pin-commit `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` blev derefter eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Det meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`; uafhængig SHA256-kontrol bekræftede den nye WBFS og coveret `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52953626854` på `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` bestod værtstests, PPC-bygning og artefaktsammenligning. Den fysiske Wii og det fysiske USB-lager er ikke ændret.
 
 WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.224 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+
+## Kildebaseret startkæde
+
+Målestarten er uafklaret. Følgende er en kildegennemgang af USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2`, libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` og den aktuelle stopportkilde. Det er ikke en ny tidmåling.
+
+| Trin | Dokumenteret rækkefølge |
+| --- | --- |
+| 1. Loaderens oprydning | `GameBooter.cpp` kalder `AppCleanUp()` før `BootPartition()`. `sys.cpp` kalder `Wpad_Disconnect()` ved shutdown og ellers `WPAD_Shutdown()` |
+| 2. Partition og apploader | `BootPartition()` finder og åbner partitionen, opsætter low memory og video og kalder `Apploader_Run()`. `apploader.c` læser apploaderheader og kode fra `APPLDR_OFFSET 0x2440`, kalder initialisering og hovedløkken, læser DOL-data med `WDVD_Read()` og henter det endelige indgangspunkt |
+| 3. Patches og entrypoint | `GameBooter.cpp` anvender spillets patches og kalder derefter `Disc_JumpToEntrypoint()`. `disc.c` opsætter video og tid, kalder `__IOS_ShutdownSubsystems()` og `__exception_closeall()`, rydder et segment og springer til `AppEntrypoint` |
+| 4. Libogcs CRT0 | `common_crt0.S` starter ved `__app_start`, udfører tidlig PPC- og stackinitialisering, rydder BSS og kalder `PPCExcptInit`, `KThreadInit`, `KIrqInit`, `SYS_Init()` og `SYS_PreMain()` før springet til `main`. `SYS_PreMain()` lukker IOS-deskriptorer, indlæser startup-IOS, initialiserer subsystemer, `CONF_Init()`, `WII_Initialize()` og `__SYS_SetBootTime()` |
+| 5. Stopportens egen målestart | `main.c` sætter derefter `boot_start = gettime()`, aflæser hukommelsen og kalder `WPAD_Init()` før `VIDEO_Init()`. Den første HUD-tekst kommer senere |
+
+Den lokale symbolkontrol med `powerpc-eabi-nm -n program/stopport.elf` for den aktuelle artefakt viste `__app_start` på `0x80003f00`, `main` på `0x8000403c`, `SYS_PreMain` på `0x80026450` og `SYS_Init` på `0x80026dac`. DOL-headerens indgangspunkt ved offset `0xe0` er `0x80003f00`. Adresserne dokumenterer den aktuelle binære placering, ikke trinnenes varighed.
+
+Den observerede sorte pause kan derfor omfatte trin 1–4 før stopportens eget `boot_start`. Kilderne fastlægger rækkefølgen, men kan ikke fordele pausens varighed mellem trinnene. `validate_measurement_start_unchanged()` fastlåser det nuværende målepunkt og DOL-indgangspunktet under pausen; testen er ikke en godkendelse af, at `main()` er kontraktens rette starttidspunkt. Der er ikke gennemført nye målinger eller manuelle tests under denne analyse.
 
 ## Seneste minimale startresultater
 

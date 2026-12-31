@@ -4,7 +4,7 @@
 
 Dette program er den minimale, belastede test for strategiens trin 2. Det afprøver kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A må åbnes.
 
-**Aktiv arbejdspause:** Den foregående WPAD-artefakt gav dokumenterede timeout-resultater på den fysiske Wii. Den aktuelle artefakt retter kun resultatpræsentationen og har intet maskinelt resultat. Der skal ikke gennemføres nye startforsøg blot for at gentage timeout, og ingen fulde S1-forløb, controllercykler, coverkontroller eller kolde starter følger automatisk af checkpointet. En senere manuel test kræver en konkret start- eller inputændring og et entydigt handlingssignal.
+**Aktiv arbejdspause:** Den nonstokastiske instans har valgt `Uafklaret — pause` for kontraktens målestart. Der gennemføres ingen nye målinger, Wii-starter eller manuelle tests, før starttidspunktet er afklaret separat. Den aktuelle `boot_start` i `main()` er derfor fastlåst med en regressionstest og ikke godkendt som kontraktens endelige startpunkt. Den foregående artefakt gav dokumenterede timeout-resultater, og den aktuelle maskefiksering har intet destinationsresultat.
 
 Den aktuelle artefakt har følgende identitet:
 
@@ -85,7 +85,9 @@ Programmet venter, til alle tre kanaler svarer, eller til tidsgrænsen er oversk
 
 USB Loader GX-kilden commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` kalder `WPAD_Shutdown()` i `AppCleanUp()` under spilstart. Controllere, som var forbundet i loaderen, kan derfor være afbrudt, når stopportens `main()` starter. Ved en senere udtrykkeligt valgt test er det tidligste pålidelige visuelle handlingssignal, at `WPAD KLAR` skifter fra `4294967295` til et reelt millisekundtal. Sort skærm og første terminaltekst alene er ikke tilstrækkelige signaler, fordi WPAD initialiseres asynkront. A skal da trykkes på hver controller i hurtig rækkefølge. Den sorte loaderpause ligger før `main()` og er ikke inkluderet i artefaktens nuværende `boot_start`; denne måleafgrænsning skal registreres og må ikke omgås. Maske `7` ved højst 2.000 ms fortsætter til den kolde indlæsning. Hvis tildelingen ikke er klar inden da, registrerer første aflæsning efter grænsen `TILDELING TIMEOUT`, markerer kørslen som afbrudt og åbner resultatside 5 uden S1-forløb eller controllercykler. Timeout er et ikke bestået resultat, ikke en bestået måling.
 
-Ved den indledende tildeling inkluderer målingen den nødvendige A-vækning, fordi kontraktens starttidspunkt er programstart. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetiden før A ikke inkluderes der.
+Den kildebaserede startkæde fra loaderens `AppCleanUp()` gennem apploader, `Disc_JumpToEntrypoint()`, `__app_start`, `SYS_Init()` og `SYS_PreMain()` til `main()` er dokumenteret i [VALIDERING.md](VALIDERING.md). DOL’ens indgangspunkt er `__app_start` på `0x80003f00`, mens `main` ligger på `0x8000403c`. Kilderne fastlægger rækkefølgen, men ikke varigheden af den sorte pause. Regressionstesten `validate_measurement_start_unchanged()` forhindrer en stille flytning af `boot_start` eller DOL-indgangspunktet, indtil den nonstokastiske instans har truffet en separat kontraktbeslutning.
+
+Ved den indledende tildeling inkluderer den nuværende måling den nødvendige A-vækning fra `boot_start` i `main()`. Om dette opfylder kontraktens starttidspunkt er uafklaret. Ved de senere genforbindelsesforløb starter målingen først ved radiomæssig forbindelse, så ventetiden før A ikke inkluderes der.
 
 Maske `1` betyder kun kanal 1, maske `3` betyder kanal 1 og 2, og maske `7` betyder alle tre kanaler. `3/3` som maske er altså ikke tre controllere. PLUS behandles først, når alle tre kanaler er klar og programmet har nået klarskærmen.
 
