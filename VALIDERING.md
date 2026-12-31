@@ -58,7 +58,7 @@ Den nonstokastiske instans rapporterede, at alle tre controllere blev registrere
 
 | Måling | Registreret værdi | Vurdering |
 | --- | ---: | --- |
-| Kold start 1 | `1178 MS` | Under 10.000 ms-grænsen. Første interaktive 3Dbanevisning blev nået, så dette er den første af højst tre kolde starter for den aktuelle WBFS |
+| Kold start 1 | `1178 MS` | Under 10.000 ms-grænsen. Første interaktive 3Dbanevisning blev nået, så dette er den første af tre registrerede kolde målinger for den aktuelle WBFS |
 | Kold start 2 | `218 MS` | Under 10.000 ms-grænsen. Den nonstokastiske instans rapporterede værdien fra resultatside 4 ved samme uændrede WBFS |
 | Kold start 3 | `218 MS` | Under 10.000 ms-grænsen. Den nonstokastiske instans rapporterede værdien fra resultatside 4 ved samme uændrede WBFS |
 | Indledende tildeling | `9070 MS` fra `main()` til maske `7` | Registreret uden numerisk grænse og derfor ikke et ikke bestået resultat efter kontraktrevisionen |
@@ -69,6 +69,14 @@ Den nonstokastiske instans rapporterede, at alle tre controllere blev registrere
 Tre kolde starter er registreret for den aktuelle WBFS med tiderne `1178 MS`, `218 MS` og `218 MS`. Deres maksimum er `1178 MS`, så det numeriske koldstartkrav på højst 10.000 ms er bestået for denne artefakt. De øvrige stopportkrav og de subjektive vurderinger er ikke lukket af dette resultat.
 
 Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det synlige A-signal og den nonstokastiske instans’ efterfølgende enkelttryk på de tre controllere. De er derfor ikke rene radiomålinger af forbindelsestiden. Kørslen blev stoppet manuelt med HOME før PLUS, så ti indlæsningscykler, S1 og de ni controllerforløb er ikke gennemført for denne artefakt. Den kolde start tælles som første gyldige start, mens resten af stopporten og den subjektive controllervurdering fortsat er åbne.
+
+## Igangværende fulde destinationskørsel
+
+For den samme uændrede WBFS rapporterede den nonstokastiske instans først `S1 BILLEDE 3000/6000` og derefter `CONTROLLERTEST 1/9: KANAL 1 CYKLUS 1`. Den aktuelle kilde åbner kun controllerfasen, når `work_count == S1_FRAME_COUNT`. Det rapporterede handlingssignal viser derfor, at programmet havde registreret 6.000 S1-billeder og forud havde gennemført ti indlæsningscykler og testen af den manglende fil. Det er ikke i sig selv bevis for, at percentiler, hukommelse, inddatasvar, kamera eller de øvrige budgetter er bestået.
+
+Der er senere rapporteret genforbindelsessignaler for C1, C2 og C3. Det dokumenterer fremdrift i signalrækkefølgen, men ikke at forløbene er gyldige. Gyldighed og tider kan først afgøres fra resultatside 5 efter det niende forløb. Ingen komplet resultatoversigt er modtaget, og stopporten er derfor fortsat ikke bestået.
+
+Den fulde kørsel er en yderligere programstart efter den registrerede koldstartserie. Kontraktens ”maksimum af tre kørsler” kan læses som maksimumsværdien over tre målinger, men det tidligere arbejdsgrundlag har også omtalt kravet som højst tre starter. Samme formulering bruges for varm genindlæsning og frigivelse, hvor programmet tager den største af de første tre målinger ud af ti cykler. Forskellen må ikke afgøres stille. Den fulde kørsels egen viste koldtid holdes derfor separat, og dens formelle anvendelse afventer en udtrykkelig afklaring. Råmålingerne arkiveres, men hele forløbet erklæres ikke kontraktgyldigt på dette grundlag. Arbejdsdelingen er samtidig præciseret: Den stokastiske symbolsyntetisator arkiverer resultater, opretter checkpoints og overvåger CI. Den nonstokastiske instans skal kun udføre uundværlige fysiske handlinger og subjektive vurderinger samt stille slutresultatet til rådighed samlet.
 
 ## Historiske artefakt- og destinationsresultater
 

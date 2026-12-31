@@ -77,6 +77,8 @@ Ved `DI TIMEOUT VED ...` efter 5.000 ms skal det viste trin og offset noteres. S
 
 ## Betjening trin for trin
 
+Den stokastiske symbolsyntetisator udfører bygning, analyser, arkivering, checkpoints og overvågning af CI. Den nonstokastiske instans skal kun medvirke til fysiske handlinger på Wii og controllere samt de subjektive vurderinger, som ikke kan automatiseres. Resultater og observationer stilles til rådighed samlet ved afslutning eller ved en fejl, der kræver diagnose. Der skal ikke rapporteres efter hvert handlingssignal eller udføres dokumentationsarbejde under et forløb.
+
 ### 1. Controllertildeling og kold indlæsning
 
 Programmet venter, til alle tre kanaler svarer med maske `7`. Der er ingen numerisk tidsgrænse eller automatisk tildelingstimeout. Tildelingstiden registreres som diagnostik fra `boot_start` i `main()`. `WPAD_Init()` kaldes efter `boot_start` og før `VIDEO_Init()`. GX initialiseres først efter klar tildeling eller manuel afbrydelse. HOME under ventetiden viser resultatside 5 og markerer kørslen som afbrudt; det er en manuel afbrydelse og ikke en skjult budgetgrænse.
@@ -116,13 +118,15 @@ Tryk ikke HOME under S1. HOME afbryder og åbner resultatoversigten, og en afbru
 
 ### 4. Ni guidede controllerforløb
 
-Der gennemføres tre afbrydelses- og genforbindelsesforløb pr. kanal, i alt ni. Følg den aktuelle skærmtekst præcist:
+Der gennemføres tre afbrydelses- og genforbindelsesforløb pr. kanal, i alt ni. Hele rækken følges efter skærmteksten uden tilbagemelding efter hvert trin. Handlingssignalerne er:
 
-1. Ved afbrydelsesprompten skal den nonstokastiske instans tage batterierne ud af den angivne controller. Der skal ikke trykkes A på en anden controller.
+1. Ved `TAG BATTERIERNE UD AF Cx` tages batterierne ud af den angivne controller. Der trykkes ikke A på en anden controller.
 2. Programmet har løbende registreret sidste prøve med `WPAD_ERR_NONE`. Når `WPAD_ERR_NO_CONTROLLER` registreres, måles tiden fra denne sidste klare prøve. Metoden er konservativ, fordi højst ét prøveinterval ligger før den fysiske udtagning, og den inkluderer ikke en separat operatørmarkering.
-3. Ved genforbindelsesprompten skal batterierne sættes i igen, og controlleren skal vækkes med en knap undtagen POWER. Der skal ikke trykkes A på en anden controller.
-4. Første `WPAD_ERR_NOT_READY` markerer radiomæssig forbindelse under håndtrykket. Tiden måles derfra til `WPAD_ERR_NONE`, hvor kanalens spillertildeling er klar. Ventetid før radioforbindelsen og operatørens reaktionstid er ikke inkluderet.
+3. Ved `SAET BATTERIERNE I Cx OG TRYK PAA EN KNAP` sættes batterierne i igen, og samme controller vækkes med A. Der trykkes ikke A på en anden controller.
+4. Ved `RADIOFORBINDELSE REGISTRERET` afventes den klare tildeling uden flere tryk. Første `WPAD_ERR_NOT_READY` markerer radiomæssig forbindelse under håndtrykket. Tiden måles derfra til `WPAD_ERR_NONE`, hvor kanalens spillertildeling er klar. Ventetid før radioforbindelsen og operatørens reaktionstid er ikke inkluderet.
 5. Hvis overgangen går direkte fra `WPAD_ERR_NO_CONTROLLER` til `WPAD_ERR_NONE` uden en observeret `WPAD_ERR_NOT_READY`, kan håndtrykstiden ikke måles. Forløbet markeres `UGYLDIG MAALING` og kan ikke bestå; årsagen skal diagnosticeres før en ny komplet kørsel.
+
+Der meldes kun ved `UGYLDIG MAALING`, en fejl, fire vedvarende blinkende dioder eller når resultatoversigten åbner efter det niende forløb. POWER og SYNC må ikke bruges.
 
 På den bekræftede destinationsopsætning slukker POWER på fjernbetjeningen Wii-konsollen under stopporttesten. POWER og SYNC må derfor ikke bruges til afbrydelse eller genforbindelse under målingen. Hvis alle fire dioder fortsat blinker efter genindsættelse, afbrydes testen, og årsagen fejlfindes før en ny komplet kørsel.
 
@@ -134,18 +138,13 @@ Brug VENSTRE og HØJRE på en vilkårlig tilsluttet controller til at skifte mel
 
 Værdien `4294967295` betyder, at en måling ikke blev gennemført. Den er initialiseringsværdien for en manglende tid og må ikke tolkes som et reelt resultat. På resultatside 5 er `MASKE` den fastlagte værdi fra klar tildeling eller manuel afbrydelse. C1/C2/C3 er første registrerede klare tid pr. kanal. Tiderne for tildeling og genforbindelse vises uden numeriske grænser og skal indgå i den subjektive vurdering.
 
-Den nonstokastiske instans skal arkivere alle sider og de tilhørende observationer i [VALIDERING.md](VALIDERING.md) samt registrere separate subjektive vurderinger af kameraets spilbarhed og controllerfunktionens tilfredsstillende virkning.
+Den nonstokastiske instans stiller de syv resultatsider til rådighed samlet og giver separate subjektive vurderinger af kameraets spilbarhed og controllerfunktionens tilfredsstillende virkning. Den stokastiske symbolsyntetisator arkiverer siderne, råværdierne og vurderingerne i [VALIDERING.md](VALIDERING.md).
 
-## Tre kolde starter
+## Koldstartkrav for den aktuelle artefakt
 
-Én programstart kan kun levere én reel kold indlæsningstid. Den nonstokastiske instans skal derfor starte den samme WBFS-artefakt tre gange:
+Koldstartkravet er allerede gennemført og bestået for WBFS SHA256 `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. De tre registrerede tider er `1178 MS`, `218 MS` og `218 MS`; maksimum af de tre kørsler er `1178 MS` mod grænsen på 10.000 ms. Der er ikke behov for yderligere kolde starter for at dokumentere dette krav for artefakten.
 
-1. Gennemfør første start som beskrevet ovenfor, og notér kold tid på resultatsidens side 4.
-2. Start programmet igen med de samme tre controllere tændt. Vent til klar-skærmen, og notér den viste kolde tid. Tryk på HOME for at åbne resultatoversigten og igen på HOME for at afslutte. Resten af testen skal ikke gennemføres på denne start.
-3. Gentag anden start én gang og notér den tredje kolde tid.
-4. Beregn maksimum af de tre tider. Stopportens kolde indlæsning er kun bestået, hvis maksimum er højst 10.000 ms.
-
-De øvrige målinger fra den første fulde kørsel og de tre kolde tider skal arkiveres sammen med artefaktens SHA256.
+Resultatside 7 indeholder en generel instruktion om to genstarter. Den er allerede opfyldt for den aktuelle artefakt og må ikke føre til flere starter for at opfylde koldstartkravet. Den igangværende fulde kørsel er registreret som en yderligere start. Dens egen koldtid holdes separat, og dens formelle anvendelse afventer en udtrykkelig afklaring af, om kontraktens formulering begrænser antallet af starter eller kun sammenfatningen af tre målinger. Der indføres ingen ny fortolkning i dette dokument. Først en ny artefakt kræver en ny serie på tre kolde starter. Den stokastiske symbolsyntetisator registrerer de rapporterede tider sammen med artefaktens SHA256.
 
 ## Målemetoder
 
