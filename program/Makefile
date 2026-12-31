@@ -10,8 +10,12 @@ TARGET := stopport
 BUILD := build
 SOURCES := source
 INCLUDES :=
+DIAGNOSTIC ?= 0
 
 CFLAGS = -g -O2 -Wall -Wextra -Werror $(MACHDEP) $(INCLUDE)
+ifeq ($(DIAGNOSTIC),1)
+CFLAGS += -DSTOPPORT_DIAGNOSTIC
+endif
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = -g $(MACHDEP) -Wl,-Map,$(notdir $@).map
 LIBS := -lwiiuse -lbte -lasnd -logc -lm

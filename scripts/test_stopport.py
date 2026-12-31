@@ -51,10 +51,31 @@ def validate_controller_timing_wiring():
         raise RuntimeError("Den operatørafhængige A-markering skal være fjernet")
 
 
+def validate_clean_measurement_default():
+    source = (ROOT / "program" / "source" / "main.c").read_text(encoding="utf-8")
+    makefile = (ROOT / "program" / "Makefile").read_text(encoding="utf-8")
+    build = (ROOT / "scripts" / "byg_grafik.sh").read_text(encoding="utf-8")
+    required_source = [
+        "#ifdef STOPPORT_DIAGNOSTIC\nstatic void present_load_status",
+        "#else\n#define present_load_status(...) ((void)0)\n#endif",
+        "#ifdef STOPPORT_DIAGNOSTIC\nstatic char load_status[96];\n#endif",
+        "disc_io_pending = 1;\n#ifdef STOPPORT_DIAGNOSTIC\n    present_empty();",
+        "WPAD_ScanPads();\n#ifdef STOPPORT_DIAGNOSTIC\n        present_empty();\n#else\n        VIDEO_WaitVSync();",
+    ]
+    for text in required_source:
+        if text not in source:
+            raise RuntimeError(f"Den rene målebygning mangler diagnostikafgrænsning: {text}")
+    if "DIAGNOSTIC ?= 0" not in makefile or "CFLAGS += -DSTOPPORT_DIAGNOSTIC" not in makefile:
+        raise RuntimeError("Diagnostik skal være et udtrykkeligt bygvalg")
+    if 'make -C "$ROOT_DIR/program" all DIAGNOSTIC="$DIAGNOSTIC"' not in build:
+        raise RuntimeError("Build-scriptet skal videresende diagnostikvalget")
+
+
 def main():
     validate_gx_color_format()
     validate_controller_assignment_order()
     validate_controller_timing_wiring()
+    validate_clean_measurement_default()
     with tempfile.TemporaryDirectory(prefix="stopport-tests-") as temporary:
         base = Path(temporary)
         first = base / "first"
@@ -120,6 +141,7 @@ def main():
         print("Stopporttests: GX farveformat er 24 bit RGB")
         print("Stopporttests: Controllertildeling registreres før GX-initialisering")
         print("Stopporttests: Controllermåling bruger radiotilstande uden operatørmarkering")
+        print("Stopporttests: standardbygning udelader diagnostiske frame-markører")
         print("Covertests: deterministisk 160x224 RGB PNG OK")
         print("Stopporttests: deterministiske data og ugyldige inddata afvist")
         print("Destinationsscripttests: 9 tilfælde OK")

@@ -8,6 +8,7 @@ TOOLS_DIR="$BUILD_ROOT/vaerktoejer"
 PACKAGE_CACHE=${GRAFIK_PACKAGE_CACHE:-$BUILD_ROOT/pakker}
 ARTIFACT_DIR="$ROOT_DIR/artefakter"
 USB_PATH=""
+DIAGNOSTIC=${GRAFIK_DIAGNOSTIC:-0}
 
 usage() {
 	printf 'Brug: %s [--usb-sti MONTERINGSSTI]\n' "$0"
@@ -50,6 +51,13 @@ case "${GRAFIK_PACKAGE_ARCHIVE:-0}" in
 	0|1) ;;
 	*)
 		printf '%s\n' 'GRAFIK_PACKAGE_ARCHIVE skal være 0 eller 1.' >&2
+		exit 2
+		;;
+esac
+case "$DIAGNOSTIC" in
+	0|1) ;;
+	*)
+		printf '%s\n' 'GRAFIK_DIAGNOSTIC skal være 0 eller 1.' >&2
 		exit 2
 		;;
 esac
@@ -161,7 +169,7 @@ export PAGER=cat
 WIT="$TOOLS_DIR/wit-v3.05a-r8638-x86_64/bin/wit"
 
 make -C "$ROOT_DIR/program" clean
-make -C "$ROOT_DIR/program" all
+make -C "$ROOT_DIR/program" all DIAGNOSTIC="$DIAGNOSTIC"
 
 DATA_DIR="$BUILD_DIR/data"
 DATA_CHECK_DIR="$BUILD_DIR/data-kontrol"

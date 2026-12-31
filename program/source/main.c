@@ -116,7 +116,9 @@ static int disc_timed_out;
 static u32 disc_wait_ms;
 static const char *disc_step;
 static char disc_status[96];
+#ifdef STOPPORT_DIAGNOSTIC
 static char load_status[96];
+#endif
 static u32 disc_command[8] __attribute__((aligned(32)));
 static const char disc_path[] __attribute__((aligned(32))) = "/dev/di";
 static u8 boot_header[BOOT_HEADER_SIZE] __attribute__((aligned(32)));
@@ -349,6 +351,7 @@ static u32 read_be32(const u8 *data)
 
 static void present_empty(void);
 
+#ifdef STOPPORT_DIAGNOSTIC
 static void present_load_status(const char *format, ...)
 {
     va_list arguments;
@@ -358,6 +361,9 @@ static void present_load_status(const char *format, ...)
     va_end(arguments);
     present_empty();
 }
+#else
+#define present_load_status(...) ((void)0)
+#endif
 
 static s32 disc_io_callback(s32 result, void *usrdata)
 {
@@ -374,7 +380,9 @@ static void begin_disc_io(const char *step)
     disc_io_done = 0;
     disc_timed_out = 0;
     disc_io_pending = 1;
+#ifdef STOPPORT_DIAGNOSTIC
     present_empty();
+#endif
 }
 
 static s32 wait_disc_io(void)
@@ -388,7 +396,13 @@ static s32 wait_disc_io(void)
             set_error("DI TIMEOUT VED %s: %u MS", disc_step, disc_wait_ms);
         }
         WPAD_ScanPads();
+#ifdef STOPPORT_DIAGNOSTIC
         present_empty();
+#else
+        VIDEO_WaitVSync();
+        last_present_time = gettime();
+        sample_memory();
+#endif
     }
     return disc_io_result;
 }
@@ -1211,7 +1225,11 @@ static void draw_hud(void)
             hud_row(3, "FEJL - PROGRAMMET ER IKKE FROSSET");
             hud_row(5, error_message);
             hud_row(11, disc_status);
+#ifdef STOPPORT_DIAGNOSTIC
             hud_row(12, load_status);
+#else
+            hud_row(12, "");
+#endif
             if (disc_io_pending) {
                 hud_row(7, "IOS KALD AKTIV - SLUK OG TAEND WII");
                 hud_format(9, "VENTETID: %u MS", disc_wait_ms);
@@ -1224,12 +1242,16 @@ static void draw_hud(void)
             break;
     }
     if (phase != PHASE_ERROR) {
+#ifdef STOPPORT_DIAGNOSTIC
         hud_row(15, disc_status);
         hud_row(16, load_status);
+#endif
         if (!gx_ready) {
             hud_row(19, "HOME BLOKERET FOER GX ER KLAR");
         } else if (disc_io_pending) {
+#ifdef STOPPORT_DIAGNOSTIC
             hud_format(17, "%s: %u MS", disc_step, disc_wait_ms);
+#endif
             hud_row(19, "HOME BLOKERET UNDER IOS-KALD");
         } else {
             hud_row(19, "HOME: AFSLUT OG VIS RESULTATER");
