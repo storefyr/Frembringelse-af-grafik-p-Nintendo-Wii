@@ -8,9 +8,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-ARTEFAKT_COMMIT = "09855153f0c5a1a7d7708fd466f217b2266e3c37"
+ARTEFAKT_COMMIT = "9ee153822a18717be96ff618784d127fbd582606"
 FILNAVN = "stopport [GRFP02].wbfs"
-FORVENTET_SHA256 = "00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b"
+FORVENTET_SHA256 = "aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173"
 ARTEFAKT_URL = (
     "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/"
     + ARTEFAKT_COMMIT
@@ -180,7 +180,7 @@ def forbered(usb_sti, local_source, cover_mappe=None, local_cover=None, opdater=
         print(f"Cover-SHA256: {FORVENTET_COVER_SHA256} (bekræftet)")
     print("Destinationsarbejde: PARKERET")
     print("Ingen Wii-start, controllercykler eller coverkontroller uden et udtrykkeligt destinationsvalg.")
-    print("Filerne er et checkpoint til en separat minimal starttest.")
+    print("Filerne er et checkpoint til senere teknisk validering.")
     return destination
 
 

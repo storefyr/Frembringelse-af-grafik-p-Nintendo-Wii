@@ -11,8 +11,8 @@ SCRIPT = ROOT / "scripts" / "stopport_destination.py"
 ARTEFAKT = ROOT / "artefakter" / "stopport [GRFP02].wbfs"
 COVER = ROOT / "artefakter" / "GRFP02.png"
 FILNAVN = "stopport [GRFP02].wbfs"
-FORVENTET_SHA256 = "00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b"
-COMMIT = "09855153f0c5a1a7d7708fd466f217b2266e3c37"
+FORVENTET_SHA256 = "aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173"
+COMMIT = "9ee153822a18717be96ff618784d127fbd582606"
 COVER_COMMIT = "93cfdf589ace4777c9564ac2eaf2fcf560985478"
 FORVENTET_COVER_SHA256 = "d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b"
 
@@ -46,7 +46,7 @@ class DestinationTests(unittest.TestCase):
             self.assertIn("Stopportdestination: KLAR", first.stdout)
             self.assertIn("Destinationsarbejde: PARKERET", first.stdout)
             self.assertIn("udtrykkeligt destinationsvalg", first.stdout)
-            self.assertIn("separat minimal starttest", first.stdout)
+            self.assertIn("senere teknisk validering", first.stdout)
             self.assertNotIn("Afmonter USB", first.stdout)
             self.assertNotIn("Tilslut tre", first.stdout)
             second = run_script("forbered", "--usb-sti", usb, "--kilde", ARTEFAKT)

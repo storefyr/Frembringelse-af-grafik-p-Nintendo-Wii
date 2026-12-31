@@ -25,17 +25,17 @@ Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md]
 Aktuelle artefakter:
 
 ```text
-6904e9eadc162ce973bd4a7ebc343e652f597c0db9b1c8f4aaddae04bb3c39b5  stopport.dol
-00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b  stopport [GRFP02].wbfs
+176db28ff8d0d8cb5467f3082f5e7cf7277c050994c528bea511aed5503bbc87  stopport.dol
+aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `09855153f0c5a1a7d7708fd466f217b2266e3c37`.
+Artefaktcommit for DOL og WBFS: `9ee153822a18717be96ff618784d127fbd582606`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Standardartefakten er en ren måleversion uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `3a584831225ef9663365164726646785c9fa49e468b234bd397ef6c13d2f4663`. Controllerresponser måles gennem WPADs radiotilstande uden den gamle operatørmarkering. Den aktuelle artefakt har intet destinationsresultat. Den foregående diagnostiske artefakt gennemførte `6000/6000` S1-billeder og `9/9` controllerforløb med beståede billed-, hukommelses-, objekt- og objektive kameramålinger, men controllertildelingen tog `14649 MS`. Dens responstider inkluderede ventetid før A og er ikke gyldige fysiske responstmålinger. Stopporten er ikke bestået.
+To på hinanden følgende lokale bygninger gav byteidentiske artefakter med værtstests, PPC-kompilering, dobbelt datagenerering, FST-validering, WIT-verifikation og artefaktkontrol. Standardartefakten er en ren måleversion uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `9e81c2025604acc81075c658d582dbc5379a0a319bed8f4bc4a8ab66a8b749ad`. Controllerresponser måles gennem WPADs radiotilstande uden den gamle operatørmarkering. Den aktuelle artefakt har intet destinationsresultat. Den foregående diagnostiske artefakt gennemførte `6000/6000` S1-billeder og `9/9` controllerforløb med beståede billed-, hukommelses-, objekt- og objektive kameramålinger, men controllertildelingen tog `14649 MS`. Dens responstider inkluderede ventetid før A og er ikke gyldige fysiske responstmålinger. Stopporten er ikke bestået.
 
-Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. `WPAD_Init()` kaldes nu efter det uændrede `boot_start` og før `VIDEO_Init()`, så Bluetooth-initialiseringen kan fortsætte under videoopsætningen. Fejlfremvisning sker først, efter at konsollen er klar. Tildelingsskærmen beder nu udtrykkeligt om A på alle tre controllere. En fælles tidsværdi pr. billede afgør både masken og grænsen: maske `7` ved højst 2.000 ms er klar. Hvis tildelingen ikke er klar inden da, åbner første aflæsning efter grænsen resultatside 5 med `TILDELING TIMEOUT` og markerer kørslen som afbrudt. RGB8-rettelsen er bevaret. Standardbygget udelader diagnostiske markører og ekstra frame-præsentationer. Den nye startrækkefølge er kontrolleret i kilden og med værtstests, men ikke maskinelt målt. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
+Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `program/source/camera.c` og registrerer controllertildelingen, før GX-initialiseringen begynder. `WPAD_Init()` kaldes efter det uændrede `boot_start` og før `VIDEO_Init()`. Den foregående artefakt med denne startrækkefølge blev installeret på det fysiske USB-lager; fire modtagne resultatsider viste timeout ved `2010 MS` og kanaltider efter grænsen. Den aktuelle version fryser `assignment_mask` ved både klar tildeling og timeout, viser den fastlagte maske på resultatside 5 og markerer, at kanaltider kan ligge efter timeout. Det retter den misvisende præsentation, men ikke start- eller inputarkitekturen. RGB8-rettelsen er bevaret, og standardbygget udelader diagnostiske markører. Den aktuelle maskefiksering har intet destinationsresultat. Observationerne er registreret i [VALIDERING.md](VALIDERING.md).
 
 ## Cover til USB Loader GX
 
@@ -59,7 +59,10 @@ Den aktuelle version bevarer det gruppefølgende kamera i fast høj vinkel fra `
 | `2102371e...` | Delvis Wii-kørsel afbrudt ved `1873/6000`. Kameraet målte `100,00 %` synlighed og `0 MS` okklusion/geometri; controllertildelingen var `3769 MS`. |
 | `fb10a21b...` | Komplet kørsel med `6000/6000` billeder og `9/9` controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter bestået; tildeling `14649 MS` ikke bestået. Responstiderne inkluderede operatørventetid og er metodeugyldige. |
 | `00e546c9...` | Diagnostisk radiotilstandsartefakt med separate WPAD-/kanaltider. Bygning, værtstests, sanitizere og to byteidentiske bygninger bestået; destinationsresultat afventer. |
-| `01312697...` | Ren standardartefakt uden diagnostiske frame-markører og diagnostiske IOS-framepræsentationer. To fulde bygninger er byteidentiske; diagnostikvarianten bevares via `GRAFIK_DIAGNOSTIC=1`. Destinationsresultat afventer.
+| `01312697...` | Ren standardartefakt uden diagnostiske frame-markører og diagnostiske IOS-framepræsentationer. To fulde bygninger er byteidentiske; diagnostikvarianten bevares via `GRAFIK_DIAGNOSTIC=1`. Destinationsresultat afventer. |
+| `f996c0c4...` | Ren artefakt med straksafbrydelse ved controllertildeling. Raw-download og destinationsscript var verificeret; intet fysisk destinationsresultat. |
+| `6904e9ea...` | Installeret artefakt med tidlig WPAD. Fire modtagne sider viste timeout ved `2010 MS`; WPAD var klar efter `230–250 MS`, men kanaltider overskred grænsen. Den levende maske kunne vises efter timeout. |
+| `176db28f...` | Fryser `assignment_mask` ved tildeling og timeout og markerer sene kanaltider. Lokale tests, sanitizere og to byteidentiske bygninger bestået; destinationsresultat afventer. |
 
 Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenteret som bestået på destinationsmaskinellen. Den tidligere tekniske diagnose og billedhistorik er bevaret i [VALIDERING.md](VALIDERING.md).
 

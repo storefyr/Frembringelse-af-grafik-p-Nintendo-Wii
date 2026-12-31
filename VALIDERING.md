@@ -1,6 +1,6 @@
 # Validering
 
-**Aktiv arbejdspause:** Den aktuelle artefakt har en konkret ændring i start- og inddatalaget, men intet destinationsresultat. Der skal ikke indsamles fulde S1-data, controllercykler eller coverkontroller som en automatisk følge af checkpointet. En minimal starttest kræver et udtrykkeligt destinationsvalg.
+**Aktiv arbejdspause:** Den foregående WPAD-artefakt har dokumenterede timeout-resultater på den fysiske Wii. Den aktuelle artefakt retter kun resultatpræsentationen og har intet destinationsresultat. Der skal ikke indsamles nye startdata blot for at gentage timeout, og ingen fulde S1-data, controllercykler eller coverkontroller følger automatisk af checkpointet.
 
 ## Aktuelt automatisk resultat for stopporten
 
@@ -10,7 +10,7 @@ Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sa
 GRAFIK_PACKAGE_ARCHIVE=1 GRAFIK_DIAGNOSTIC=0 ./scripts/byg_grafik.sh
 ```
 
-To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `6904e9eadc162ce973bd4a7ebc343e652f597c0db9b1c8f4aaddae04bb3c39b5`, WBFS SHA256 er `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Standardbygget udelader diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `3a584831225ef9663365164726646785c9fa49e468b234bd397ef6c13d2f4663`; den er ikke installeret som den versionsstyrede standardartefakt. Efter diagnostikkontrollen blev standardartefakten genbygget byteidentisk.
+To på hinanden følgende fulde bygninger af den aktuelle kilde gav byteidentiske artefakter. Den afsluttende `sha256sum -c SHA256SUMS` meldte `OK` for DOL, WBFS, coveret og begge historiske grafikfiler. DOL SHA256 er `176db28ff8d0d8cb5467f3082f5e7cf7277c050994c528bea511aed5503bbc87`, WBFS SHA256 er `aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173`, og coverets SHA256 er `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Standardbygget udelader diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `9e81c2025604acc81075c658d582dbc5379a0a319bed8f4bc4a8ab66a8b749ad`; den er ikke installeret som den versionsstyrede standardartefakt. Efter diagnostikkontrollen blev standardartefakten genbygget byteidentisk.
 
 Følgende kontroller er bestået for den aktuelle artefakt:
 
@@ -20,14 +20,14 @@ Følgende kontroller er bestået for den aktuelle artefakt:
 | Kameratests | Fem forløb på 6.000 billeder; mindst `99,07 %` synlige, højst `80 MS` okklusion og `0 MS` inde i geometri |
 | GX-formatkontrol | `GX_CLR_RGB` og 24 bit `GX_RGB8` kontrolleret mod `GX_Color3u8` |
 | Controllerrækkefølge | `boot_start` efterfølges af `WPAD_Init()` og derefter `VIDEO_Init()`; fejl vises efter konsolinitialisering. Tildeling registreres før GX, og HOME er blokeret indtil GX er klar |
-| Controllertildeling | Maske `7` ved 2.000 ms accepteres; 2.001 ms giver timeout. Samme `now_ms` bruges til evaluering og registrering, og timeout åbner resultatside 5 som afbrudt |
+| Controllertildeling | Maske `7` ved 2.000 ms accepteres; 2.001 ms giver timeout. Samme `now_ms` bruges til evaluering og registrering. `assignment_mask` fryses ved både klar tildeling og timeout og vises på resultatside 5; kanaltider må fortsat registreres senere og er udtrykkeligt mærket |
 | Controllertiming | Otte portable tilfælde bestået for tildelingsgrænser, radiotilstande, operatørforsinkelse, mislykkede forsøg, ugyldige overgange, prøvefejl og nulstilling; den gamle A-markering er fjernet |
 | Covergenerering | To byteidentiske 160×224 RGB PNG-filer på 2.753 byte; signatur, CRC, dimensioner og rå data kontrolleret |
 | Destinationsscript | Ni tests bestået; WBFS og cover kopieres med bekræftet SHA256, og `--opdater` bevarer den foregående WBFS i en unik backupmappe |
 | Sanitizere | AddressSanitizer og UndefinedBehaviorSanitizer uden fund |
 | PPC-kompilering | `-Wall -Wextra -Werror` bestået |
 | Ren standardbygning | Diagnostiske statuskald, markørlinjer, IOS-ventepræsentationer og ekstra frame-præsentationer er fjernet med præprocessorafgrænsning; to fulde bygninger er byteidentiske. DOL-strengkontrol fandt ingen startmarkører, men bevarede ASND-fejlteksten |
-| Diagnostisk bygvalg | `GRAFIK_DIAGNOSTIC=1` kompileret separat med DOL SHA256 `3a584831225ef9663365164726646785c9fa49e468b234bd397ef6c13d2f4663`; standardartefakten blev derefter genbygget byteidentisk |
+| Diagnostisk bygvalg | `GRAFIK_DIAGNOSTIC=1` kompileret separat med DOL SHA256 `9e81c2025604acc81075c658d582dbc5379a0a319bed8f4bc4a8ab66a8b749ad`; standardartefakten blev derefter genbygget byteidentisk |
 | libdi-portvagt | `DI_Init`, `DI_Read`, `DI_Close` og `__di_check_ahbprot` er fraværende i ELF-filen |
 | DiscID og bootID | `GRFP02` |
 | Disctitel | `stopport` |
@@ -78,15 +78,19 @@ De automatiske kontroller dokumenterer bygning og discformat, ikke korrekt gengi
 ## Aktuel artefaktidentitet for stopporten
 
 ```text
-6904e9eadc162ce973bd4a7ebc343e652f597c0db9b1c8f4aaddae04bb3c39b5  stopport.dol
-00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b  stopport [GRFP02].wbfs
+176db28ff8d0d8cb5467f3082f5e7cf7277c050994c528bea511aed5503bbc87  stopport.dol
+aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173  stopport [GRFP02].wbfs
 d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 ```
 
-Artefaktcommit for DOL og WBFS: `09855153f0c5a1a7d7708fd466f217b2266e3c37`.
+Artefaktcommit for DOL og WBFS: `9ee153822a18717be96ff618784d127fbd582606`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Den aktuelle artefakt er en ren standardbygning uden diagnostiske frame-markører og har endnu intet destinationsresultat. Artefaktcommit `09855153f0c5a1a7d7708fd466f217b2266e3c37` indeholder startrækkefølgen, A-opfordringen, timeouthåndteringen og de byteidentiske artefakter fra to fulde bygninger. `WPAD_Init()` kaldes efter det uændrede `boot_start` og før `VIDEO_Init()`, så Bluetooth-initialiseringen kan fortsætte under videoopsætningen. Fejl vises først efter konsolinitialiseringen, og tildelingsskærmen viser `TRYK A NU PAA ALLE TRE CONTROLLERE`. Den portable evaluering bruger én `now_ms`-værdi pr. billede: maske `7` ved højst 2.000 ms fortsætter, mens første aflæsning efter grænsen uden en bestået tildeling registrerer timeout, markerer kørslen som afbrudt og åbner resultatside 5. Kildegennemgangen af libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` fandt ingen VIDEO- eller GX-afhængighed i `WPAD_Init()`. Den nye rækkefølge er kontrolleret med statiske og portable tests, men er ikke maskinelt målt og beviser ikke, at startoverdragelsen overholder budgettet. Den foregående diagnostiske artefakt `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dens GitHub Actionskørsel `52843900531` stoppede i destinationscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
+Den aktuelle artefakt er en ren standardbygning uden diagnostiske frame-markører og har endnu intet destinationsresultat. Artefaktcommit `9ee153822a18717be96ff618784d127fbd582606` indeholder maskefikseringen og de byteidentiske artefakter fra to fulde bygninger. `assignment_mask` fastlægges sammen med `assignment_ms` ved både klar tildeling og timeout. Resultatside 5 viser denne fastlagte maske i stedet for den levende `controller_mask` og markerer `KANALTIDER KAN LIGGE EFTER TIMEOUT`, fordi første klare kanaltider fortsat må registreres efter timeout. Rettelsen ændrer ikke `boot_start`, 2.000 ms-grænsen, WPAD-rækkefølgen eller startarkitekturen og er ikke et maskinelt resultat. Den foregående artefakt `09855153f0c5a1a7d7708fd466f217b2266e3c37` indeholdt startrækkefølgen, A-opfordringen og timeouthåndteringen og blev installeret på det fysiske USB-lager; dens resultater er arkiveret nedenfor. Kildegennemgangen af libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` fandt ingen VIDEO- eller GX-afhængighed i `WPAD_Init()`. Den foregående diagnostiske artefakt `def1611db5f7f2dfd4dcd7cd4a8dcc5b05e5e110` bestod de lokale værtstests, AddressSanitizer, UndefinedBehaviorSanitizer og to byteidentiske fulde bygninger. Dens GitHub Actionskørsel `52843900531` stoppede i destinationsscripttests, fordi det commit endnu havde den foregående pin. Pin- og dokumentationscommit `2e856c7b404629dc0d4083070b88bc191f2c3e6e` bestod kørsel `52845419275`. Den efterfølgende uddataændring `07f1c5f8622be60aa28de20a12eb676df7003583` bestod kørsel `52845554979`.
+
+Den foregående artefakt med tidlig WPAD er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `09855153f0c5a1a7d7708fd466f217b2266e3c37`. DOL `6904e9eadc162ce973bd4a7ebc343e652f597c0db9b1c8f4aaddae04bb3c39b5` og WBFS `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b` var byteidentiske med de versionsstyrede filer. Det publicerede script fra commit `958b731c18e694fdf60589a137a34f6dd7368a6b` blev først eksekveret fra en raw-URL med fuldt commit-SHA mod en tom, unik simuleret USB-mappe med `Stopportdestination: KLAR`. Samme scriptcommit blev derefter anvendt på Fedora-instansen mod `/run/media/cric/WII` med `--opdater` og afsluttede med status `0`. Den foregående fil blev bevaret som `/run/media/cric/WII/kontrol-backup-eohql_k0/stopport [GRFP02].wbfs`, og den installerede fil `/run/media/cric/WII/wbfs/stopport [GRFP02].wbfs` fik bekræftet SHA256 `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b`. Coveret blev ikke ændret. Den aktuelle maskefiksering med WBFS `aa014d46c969e9e9f95faae71286cfe4d69122d0eb53fc0f794804acb1c14173` er ikke installeret på det fysiske lager.
+
+GitHub Actionskørsel `52959942685` på WPAD-pincommit `958b731c18e694fdf60589a137a34f6dd7368a6b` stoppede under download af `composing-template.zip` med `curl: (35) Recv failure: Connection reset by peer`; det var ikke en kompileringsfejl. En omkørsel blev afvist med `Resource not accessible by integration`. Ved den efterfølgende statuskontrol svarede begge WIT-downloads med HTTP `502`, mens den officielle devkitPro-kilde gav HTTP `403` i de kontrollerede tilfælde. Den midlertidige pakkekilde svarede `200` i stickprøver, og dens reglerpakke havde forventet SHA256. Den lokale pakkecache bevarede de forventede hashes.
 
 Den foregående timeoutartefakt er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `ce4810ae122a17f13be29656cbfc942050be3d1b`. DOL `f996c0c46a04caa84f7ea69a25965a102175567e9c034a856ec243e72d65feb0` og WBFS `322d8e06f89c98ff29fb3ec2b1f5361eabd0c3c683f8448c9994ed613eaededd` var byteidentiske med de versionsstyrede filer. Det publicerede script fra pin- og dokumentationscommit `e55bad3fd1bfd2c061f5e9df71db5f237966b8b8` blev derefter eksekveret fra en raw-URL med fuldt commit-SHA mod en tom, unik simuleret USB-mappe med covermappe. Det meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`; uafhængig SHA256-kontrol bekræftede WBFS og coveret `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52957566563` på `e55bad3fd1bfd2c061f5e9df71db5f237966b8b8` bestod værtstests, PPC-bygning og artefaktsammenligning. Den fysiske Wii og det fysiske USB-lager er ikke ændret.
 
@@ -94,7 +98,22 @@ Det foregående raw-script fra `07f1c5f8622be60aa28de20a12eb676df7003583` er eks
 
 Den foregående rene artefakt er verificeret direkte fra raw-URL'er med fuldt artefaktcommit `05214ec33e46341ec1657b94d5671e6bc7e9c24a`. DOL `01312697a0171e376fe67bc92f459778234c0eaf07a31f076f571eba99e7eddd` og WBFS `e5d6a8847798c29f949c893e1718f978553768b16c31ff0888cd4e65c452b814` var byteidentiske med de versionsstyrede filer. Det publicerede script fra pin-commit `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` blev derefter eksekveret mod en tom, unik simuleret USB-mappe med covermappe. Det meldte `Stopportdestination: KLAR` og `Destinationsarbejde: PARKERET`; uafhængig SHA256-kontrol bekræftede den nye WBFS og coveret `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. GitHub Actionskørsel `52953626854` på `d19fa36b8418ad41d6948cc31ab1a48f1d09c580` bestod værtstests, PPC-bygning og artefaktsammenligning. Den fysiske Wii og det fysiske USB-lager er ikke ændret.
 
-WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.064 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+WBFSfilen fylder 8 MiB som enkeltfil. DOLfilen fylder 388.224 byte, og coveret fylder 2.753 byte. Alle filer er under FAT32s filstørrelsesgrænse.
+
+## Seneste minimale startresultater
+
+Den installerede artefakt med tidlig WPAD havde DOL `6904e9eadc162ce973bd4a7ebc343e652f597c0db9b1c8f4aaddae04bb3c39b5` og WBFS `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b`. Følgende fire modtagne resultatsider blev registreret. Alle viser `INIT VIDEO 27 MS WPAD 2 MS GX 1 MS` og `TILDELING TIMEOUT: 2010 MS / 2000`:
+
+| Billede | WPAD klar | Vist maske | C1 / C2 / C3, første klare tid i ms | Vurdering |
+| --- | ---: | ---: | --- | --- |
+| `_DSF7414.JPG` | `250 MS` | `4` | `4294967295 / 4294967295 / 2250` | Ingen kanal var klar før grænsen ud fra de viste tider. Maske `4` kan være registreret efter timeout |
+| `_DSF7415.JPG` | `250 MS` | `3` | `2290 / 1550 / 4294967295` | Kun C2 var klar før grænsen. Maske `3` opstod først, da C1 også blev klar efter timeout |
+| `_DSF7417.JPG` | `230 MS` | `5` | `1310 / 2230 / 1850` | C1 og C3 var klar før grænsen, men C2 kom efter. Maske `5` er forenelig med timeout-tidspunktet |
+| `_DSF7418.JPG` | `230 MS` | `7` | `1670 / 2650 / 2230` | Kun C1 var klar før grænsen. Maske `7` opstod først, da C2 og C3 også blev klar efter timeout |
+
+`4294967295` betyder, at ingen klar tid var registreret. Den gamle resultatside brugte den levende `controller_mask`, mens `assignment_ms` var fastlagt. Den viste maske kunne derfor ændre sig efter timeout og må ikke tolkes som masken på måletidspunktet. Den aktuelle kilde fryser `assignment_mask` og markerer, at kanaltider kan ligge efter timeout; denne præsentationsrettelse er ikke maskinelt verificeret.
+
+Den nonstokastiske instans rapporterede desuden sort skærm i cirka et par sekunder før terminalteksten. Da `boot_start` sættes i `main()`, er den observerede pause ikke inkluderet i artefaktens nuværende tildelingsmåling. Det er en yderligere måleafgrænsning, som skal med i vurderingen. Ingen af disse resultater er en bestået kontraktmåling, og der skal ikke gennemføres gentagne manuelle forsøg blot for at få vist maske `7`. Fremtidige tests kræver et entydigt handlingssignal og en konkret teknisk ændring før ny destinationsvalidering.
 
 ## Seneste komplette destinationskørsel
 
