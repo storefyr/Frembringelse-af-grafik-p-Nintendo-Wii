@@ -123,7 +123,7 @@ Målingerne skal udføres på den fysiske Wii med den versionsstyrede artefakt. 
 | MEM2 | Fri arena og programmets allokeringers højvandsmærke i S1 | Mindst 8 MiB fri MEM2 efter initialisering og indlæsning |
 | Hukommelsesstabilitet | Samme udgangstilstand før og efter ti indlæsninger og frigivelser | Varig reduktion af fri hukommelse højest 64 KiB pr. arena |
 | Objekttal | Optælling af aktive objekter pr. billede under S1 | Alle værdier i afsnit 6 skal være samtidigt aktive i 60 billeder uden allokeringsfejl eller overskredne lofter |
-| Kold indlæsning | Fra indlæsningssignal til første interaktive billede efter kold start, maksimum af tre kørsler | Højest 10 s |
+| Kold indlæsning | Fra indlæsningssignal til første interaktive billede efter kold start, den største værdi af tre målinger | Højest 10 s |
 | Varm genindlæsning | Fra frigivelse til første interaktive billede med allerede indlæste fællesdata, maksimum af tre kørsler | Højest 5 s |
 | Frigivelse | Fra frigivelsessignal til banens ressourcer er frigivet, maksimum af tre kørsler | Højest 1 s |
 | Controllertildeling | Tid fra stopportartefaktens `main()` til tre spillere med entydig controllertildeling | Registreres uden numerisk grænse og indgår i den separate subjektive vurdering |
@@ -131,6 +131,8 @@ Målingerne skal udføres på den fysiske Wii med den versionsstyrede artefakt. 
 | Genforbindelse af controller | Tid fra genforbindelse til gendannet entydig spillertildeling | Registreres uden numerisk grænse og indgår i den separate subjektive vurdering |
 | Inddatasvar | Tidsstemplede knaptryk og simuleringssvar under S1 | 95. percentil af svartiderne højest tre simuleringsskridt |
 | Gruppekamera | Synlighed og kollision for tre aktive spillere på en fast testrute | Alle aktive spillere synlige i mindst 95 % af billederne, ingen sammenhængende fuld tildækning over 1 s, kameraet må ikke forblive inde i geometri over 100 ms |
+
+Den nonstokastiske instans har fastlagt, at koldstartkravets maksimum er den største værdi af tre målinger og ikke et loft over antallet af programstarter. Yderligere diagnostiske starter ændrer ikke den registrerede series maksimum.
 
 1 MiB er 1.048.576 byte. De faktiske arenagrænser for MEM1 og MEM2 skal registreres, så systemreservationer ikke fejltolkes som motorforbrug. Controllerafbrydelse og genforbindelse skal gentages tre gange pr. controller.
 

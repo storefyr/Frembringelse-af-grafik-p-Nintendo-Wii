@@ -144,7 +144,7 @@ Den nonstokastiske instans stiller de syv resultatsider til rådighed samlet og 
 
 Koldstartkravet er allerede gennemført og bestået for WBFS SHA256 `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. De tre registrerede tider er `1178 MS`, `218 MS` og `218 MS`; maksimum af de tre kørsler er `1178 MS` mod grænsen på 10.000 ms. Der er ikke behov for yderligere kolde starter for at dokumentere dette krav for artefakten.
 
-Resultatside 7 indeholder en generel instruktion om to genstarter. Den er allerede opfyldt for den aktuelle artefakt og må ikke føre til flere starter for at opfylde koldstartkravet. Den igangværende fulde kørsel er registreret som en yderligere start. Dens egen koldtid holdes separat, og dens formelle anvendelse afventer en udtrykkelig afklaring af, om kontraktens formulering begrænser antallet af starter eller kun sammenfatningen af tre målinger. Der indføres ingen ny fortolkning i dette dokument. Først en ny artefakt kræver en ny serie på tre kolde starter. Den stokastiske symbolsyntetisator registrerer de rapporterede tider sammen med artefaktens SHA256.
+Resultatside 7 indeholder en generel instruktion om to genstarter. Den er allerede opfyldt for den aktuelle artefakt og må ikke føre til flere starter for at opfylde koldstartkravet. Den nonstokastiske instans har fastlagt, at kravet bruger den største værdi af tre målinger og ikke begrænser antallet af programstarter. Den igangværende fulde kørsels egen koldtid registreres derfor som diagnostik for netop den kørsel og ændrer ikke de tre registrerede tiders maksimum på `1178 MS`. Først en ny artefakt kræver en ny serie på tre kolde målinger. Den stokastiske symbolsyntetisator registrerer de rapporterede tider sammen med artefaktens SHA256.
 
 ## Målemetoder
 
