@@ -15,6 +15,8 @@ typedef struct {
 } NandTmdContent;
 
 typedef struct {
+    uint32_t signature;
+    uint32_t signature_block_size;
     uint8_t version;
     uint64_t system_version;
     uint64_t title_id;

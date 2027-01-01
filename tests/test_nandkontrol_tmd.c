@@ -28,20 +28,20 @@ static void write_u64(uint8_t *data, uint64_t value)
     write_u32(data + 4, (uint32_t)value);
 }
 
-static size_t signature_size(uint32_t signature)
+static size_t signature_block_size(uint32_t signature)
 {
     if (signature == 0x10000u) {
-        return 512u;
+        return 4u + 512u + 60u;
     }
     if (signature == 0x10001u) {
-        return 256u;
+        return 4u + 256u + 60u;
     }
-    return 60u;
+    return 4u + 60u + 64u;
 }
 
 static size_t make_tmd(uint8_t *data, size_t capacity, uint32_t signature, uint16_t count)
 {
-    size_t base = 4u + signature_size(signature) + 60u;
+    size_t base = signature_block_size(signature);
     size_t contents = base + 0xa4u;
     size_t size = contents + (size_t)count * 36u;
     uint16_t index;
@@ -112,11 +112,41 @@ static int test_ecdsa(void)
 {
     uint8_t data[1024];
     NandTmdView view;
-    size_t size = make_tmd(data, sizeof(data), 0x10002u, 1u);
+    size_t size = make_tmd(data, sizeof(data), 0x10002u, 3u);
+    size_t base = 0x80u;
+    uint8_t *first_content = data + base + 0xa4u;
 
+    write_u16(data + base + 0x9cu, 0xff00u);
+    write_u16(data + base + 0xa0u, 2u);
+    write_u64(first_content + 8u, 64u);
     CHECK(nand_tmd_parse(data, size, &view) == 0);
+    CHECK(view.signature == 0x10002u);
+    CHECK(view.signature_block_size == 0x80u);
     CHECK(view.title_id == 0x00010001554e454full);
-    CHECK(view.content_count == 1u);
+    CHECK(view.title_version == 0xff00u);
+    CHECK(view.content_count == 3u);
+    CHECK(view.boot_index == 2u);
+    CHECK(view.contents[0].size == 64u);
+    return 0;
+}
+
+static int test_signature_offsets(void)
+{
+    uint8_t data[2048];
+    NandTmdView view;
+    size_t size = make_tmd(data, sizeof(data), 0x10000u, 1u);
+
+    CHECK(size == 0x240u + 0xa4u + 36u);
+    CHECK(nand_tmd_parse(data, size, &view) == 0);
+    CHECK(view.signature_block_size == 0x240u);
+    size = make_tmd(data, sizeof(data), 0x10001u, 1u);
+    CHECK(size == 0x140u + 0xa4u + 36u);
+    CHECK(nand_tmd_parse(data, size, &view) == 0);
+    CHECK(view.signature_block_size == 0x140u);
+    size = make_tmd(data, sizeof(data), 0x10002u, 1u);
+    CHECK(size == 0x80u + 0xa4u + 36u);
+    CHECK(nand_tmd_parse(data, size, &view) == 0);
+    CHECK(view.signature_block_size == 0x80u);
     return 0;
 }
 
@@ -170,10 +200,11 @@ int main(void)
     CHECK(test_rsa2048() == 0);
     CHECK(test_rsa4096() == 0);
     CHECK(test_ecdsa() == 0);
+    CHECK(test_signature_offsets() == 0);
     CHECK(test_unknown_signature() == 0);
     CHECK(test_short_header() == 0);
     CHECK(test_too_many_contents() == 0);
     CHECK(test_truncated_content() == 0);
-    puts("NANDTMDtests: 7 tilfaelde OK");
+    puts("NANDTMDtests: 8 tilfaelde OK");
     return 0;
 }

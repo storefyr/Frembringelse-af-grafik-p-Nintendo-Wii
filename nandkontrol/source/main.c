@@ -1,5 +1,6 @@
 #include <gccore.h>
 #include <ogc/es.h>
+#include <ogc/ios.h>
 #include <wiiuse/wpad.h>
 
 #include <stdarg.h>
@@ -28,8 +29,8 @@ static int channel_result;
 static int channel_stage;
 static int ios_results[IOS_COUNT];
 static int ios_stages[IOS_COUNT];
-static u64 active_title_id;
-static int active_title_result;
+static int active_ios_version;
+static int active_ios_revision;
 static void *xfb;
 static GXRModeObj *rmode;
 
@@ -127,13 +128,14 @@ static void print_summary(void)
     u32 index;
 
     hud_row(1, "NANDKONTROL - SAMLET OVERSIGT");
-    if (active_title_result < 0) {
-        hud_format(2, "AKTIV TITLE FEJL: %d", active_title_result);
-    } else {
-        hud_format(2, "AKTIV TITLE %016llX", (unsigned long long)active_title_id);
-    }
+    hud_format(2, "AKTIV IOS %d REV %d", active_ios_version, active_ios_revision);
     if (channel_result != 0) {
-        hud_format(3, "UNEO FEJL VED %s: %d", stage_name(channel_stage), channel_result);
+        if (channel_stage == STAGE_PARSE) {
+            hud_format(3, "UNEO PARSE %d SIG%08X H%u", channel_result,
+                (unsigned)channel_view.signature, (unsigned)channel_view.signature_block_size);
+        } else {
+            hud_format(3, "UNEO FEJL VED %s: %d", stage_name(channel_stage), channel_result);
+        }
     } else {
         hud_format(3, "UNEO TITLE %016llX", (unsigned long long)channel_view.title_id);
         hud_format(4, "V%04X N%u B%u",
@@ -144,8 +146,15 @@ static void print_summary(void)
     hud_row(9, "IOS V=VERSION N=INDHOLD B=BOOT S=FOERSTE STOERRELSE");
     for (index = 0; index < IOS_COUNT; ++index) {
         if (ios_results[index] != 0) {
-            hud_format(10u + index, "IOS %3u %s %d", (unsigned)ios_numbers[index],
-                stage_name(ios_stages[index]), ios_results[index]);
+            if (ios_stages[index] == STAGE_PARSE) {
+                hud_format(10u + index, "IOS %3u PARSE %d SIG%08X H%u",
+                    (unsigned)ios_numbers[index], ios_results[index],
+                    (unsigned)ios_views[index].signature,
+                    (unsigned)ios_views[index].signature_block_size);
+            } else {
+                hud_format(10u + index, "IOS %3u %s %d", (unsigned)ios_numbers[index],
+                    stage_name(ios_stages[index]), ios_results[index]);
+            }
         } else {
             const NandTmdView *view = &ios_views[index];
             unsigned long long first_size = view->content_count > 0u ?
@@ -208,7 +217,8 @@ int main(void)
     if (es_result < 0) {
         hud_format(1, "ES INITIALISERING FEJL: %d", es_result);
     } else {
-        active_title_result = ES_GetTitleID(&active_title_id);
+        active_ios_version = IOS_GetVersion();
+        active_ios_revision = IOS_GetRevision();
         hud_row(1, "LAESER TMD VIA ES - KUN LAESNING");
         VIDEO_WaitVSync();
         read_all_titles();

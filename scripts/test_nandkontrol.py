@@ -26,7 +26,7 @@ def main():
             sys.executable,
             str(ROOT / "tests" / "test_nandkontrol_destination.py"),
         ], cwd=ROOT, check=True)
-    print("NANDkontroltests: skrivebeskyttet kilde, 7 TMD- og 8 destinationstilfælde OK")
+    print("NANDkontroltests: skrivebeskyttet kilde, 8 TMD- og 8 destinationstilfælde OK")
 
 
 if __name__ == "__main__":

@@ -7,10 +7,12 @@ FORBIDDEN = (
     "ISFS_", "ES_SetUID", "ES_Identify", "ES_AddTicket", "ES_DeleteTicket",
     "ES_ReimportTitleInit", "ES_AddTitleStart", "ES_AddContentStart",
     "ES_ImportBoot", "ES_LaunchTitle", "IOS_ReloadIOS", "IOS_LoadIOS",
+    "IOS_LaunchNewIOS",
 )
 REQUIRED = (
     "__ES_Init()",
-    "ES_GetTitleID(&active_title_id)",
+    "IOS_GetVersion()",
+    "IOS_GetRevision()",
     "ES_GetStoredTMDSize(title_id, &size)",
     "ES_GetStoredTMD(title_id, (signed_blob *)tmd_data, size)",
     "0x00010001554e454full",
@@ -20,8 +22,9 @@ REQUIRED = (
     "STAGE_PARSE",
     "WPAD_BUTTON_HOME",
     "NANDKONTROL - SAMLET OVERSIGT",
-    "AKTIV TITLE",
+    "AKTIV IOS",
     "UNEO TITLE",
+    "SIG%08X H%u",
     "print_channel_contents",
     "#define IOS_COUNT 11u",
     "hud_row(9, \"IOS V=VERSION N=INDHOLD B=BOOT S=FOERSTE STOERRELSE\")",
@@ -42,6 +45,14 @@ def validate_source(root=ROOT):
         raise RuntimeError("Der skal være præcist ét ES_GetStoredTMD-kald med læsetilstand")
     if "WPAD_BUTTON_A" in source or "PAGE_COUNT" in source:
         raise RuntimeError("NANDkontrol skal have én samlet side uden A-navigation")
+    if "ES_GetTitleID" in source:
+        raise RuntimeError("Aktiv IOS skal aflæses med IOS_GetVersion og IOS_GetRevision")
+    tmd_source = (root / "nandkontrol" / "source" / "tmd.c").read_text(encoding="utf-8")
+    if "signature_block_size = 4u + 60u + 64u;" not in tmd_source:
+        raise RuntimeError("ECDSA-signaturblokken skal være 128 byte")
+    tests = (root / "tests" / "test_nandkontrol_tmd.c").read_text(encoding="utf-8")
+    if "size_t base = 0x80u;" not in tests or "CHECK(test_signature_offsets() == 0);" not in tests:
+        raise RuntimeError("TMD-tests skal fastlåse de uafhængige signaturoffsets")
 
 
 def validate_artifact(root=ROOT):
@@ -57,8 +68,8 @@ def validate_artifact(root=ROOT):
     artifact_meta = (artifact / "meta.xml").read_bytes()
     if source_meta != artifact_meta:
         raise RuntimeError("NANDkontrol-metadata er ikke byteidentisk")
-    if b"<version>1.2</version>" not in artifact_meta:
-        raise RuntimeError("NANDkontrol-metadata mangler version 1.2")
+    if b"<version>1.3</version>" not in artifact_meta:
+        raise RuntimeError("NANDkontrol-metadata mangler version 1.3")
     print("NANDkontrol: kilde, DOL og metadata OK")
     print(f"DOL-størrelse: {len(dol)} byte")
     print(f"Indgangspunkt: 0x{entry:08x}")

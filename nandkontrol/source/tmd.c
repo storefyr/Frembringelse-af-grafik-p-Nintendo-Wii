@@ -23,7 +23,7 @@ int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view)
     size_t base;
     size_t contents;
     uint32_t signature;
-    size_t signature_size;
+    size_t signature_block_size;
     uint16_t count;
     uint16_t index;
 
@@ -32,16 +32,18 @@ int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view)
     }
     memset(view, 0, sizeof(*view));
     signature = read_u32(data);
+    view->signature = signature;
     if (signature == 0x10000u) {
-        signature_size = 512u;
+        signature_block_size = 4u + 512u + 60u;
     } else if (signature == 0x10001u) {
-        signature_size = 256u;
+        signature_block_size = 4u + 256u + 60u;
     } else if (signature == 0x10002u) {
-        signature_size = 60u;
+        signature_block_size = 4u + 60u + 64u;
     } else {
         return -1;
     }
-    base = 4u + signature_size + 60u;
+    base = signature_block_size;
+    view->signature_block_size = (uint32_t)base;
     if (base > size || size - base < 0xa4u) {
         return -1;
     }
