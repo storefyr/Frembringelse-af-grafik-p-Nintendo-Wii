@@ -20,7 +20,7 @@ case "$DIAGNOSTIC" in
 		BUILD_DIR="$ROOT_DIR/.bygning/reaktorvagt-maaling"
 		ARTIFACT_DIR="$ROOT_DIR/reaktorvagt/artefakter/diagnostik"
 		DISC_ID="GRFP04"
-		IOS="58"
+		IOS="53"
 		TITLE="reaktorvagt-maaling"
 		DOL_ARTIFACT="reaktorvagt-maaling.dol"
 		WBFS_ARTIFACT="reaktorvagt-maaling [GRFP04].wbfs"

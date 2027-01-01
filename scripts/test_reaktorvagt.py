@@ -115,8 +115,8 @@ def validate_wii_wiring():
         raise RuntimeError("Reaktorvagt må ikke afspille konstante baggrundsloops")
     if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
         raise RuntimeError("Indhentningsloftet skal være to faste skridt")
-    if "IOS=\"53\"" not in build or "IOS=\"58\"" not in build or "--ios \"$IOS\"" not in build:
-        raise RuntimeError("Standard og diagnostik skal bruge hver deres fastlåste IOS")
+    if build.count("IOS=\"53\"") != 2 or "IOS=\"58\"" in build or "--ios \"$IOS\"" not in build:
+        raise RuntimeError("Standard og diagnostik skal begge bruge den klassiske IOS 53-rute")
     if "powerpc-eabi-ar\" rcsD" not in build or "powerpc-eabi-strip\" --strip-debug" not in build:
         raise RuntimeError("Kernearkivet skal være deterministisk og uden debugstier")
     if "controller_selection.o" not in build or "measurement.o" not in build or "navigation.o" not in build:
