@@ -23,7 +23,9 @@ def validate_wii_wiring():
     required = [
         "GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGB, GX_RGB8, 0);",
         "IOS_OpenAsync(disc_path, 2, disc_io_callback, NULL)",
-        "memcmp(boot_header, \"GRFP03\", 6)",
+        "#define REAKTORVAGT_DISC_ID \"GRFP03\"",
+        "#define REAKTORVAGT_DISC_ID \"GRFP04\"",
+        "memcmp(boot_header, REAKTORVAGT_DISC_ID, 6)",
         "reaktorvagt/level.bin",
         "reaktorvagt/graphics.bin",
         "reaktorvagt/audio.bin",
@@ -38,6 +40,12 @@ def validate_wii_wiring():
         "ASND_Is_Paused",
         "ASND_StatusVoice",
         "SND_WORKING",
+        "reaktorvagt_export_write(data, size, &measurement, &metadata)",
+        "fatMountSimple(\"usb\", &__io_usbstorage)",
+        "rename(temporary_path, final_path)",
+        "REAKTORVAGT_MAALING_BUILD_ID",
+        "WPAD_BUTTON_2",
+        "2: EKSPORT TIL USB",
         "PROTOTYPE_EFFECT_FIRST_VOICE 4u",
         "LYD: %s  AKTIVE %u/%u  EFFEKTER %u",
         "FORLAD OG GA IND I KONTROLPUNKTET IGEN FOR AT FYLD HELBRED",
@@ -130,9 +138,18 @@ def main():
             str(ROOT / "motor" / "measurement.c"),
             str(ROOT / "reaktorvagt" / "source" / "game.c"),
             str(ROOT / "reaktorvagt" / "source" / "content.c"),
+            str(ROOT / "reaktorvagt" / "source" / "measurement_export.c"),
             "-lm", "-o", str(executable),
         ])
-        result = run([str(executable), str(first / "level.bin")])
+        export_file = base / "c-eksport.rvm1"
+        result = run([str(executable), str(first / "level.bin"), str(export_file)])
+        run([
+            sys.executable,
+            str(ROOT / "scripts" / "valider_reaktorvagt_maaling.py"),
+            str(export_file),
+            "--build-id",
+            "0102030405060708",
+        ])
         invalid = base / "invalid"
         shutil.copytree(source, invalid)
         rules = invalid / "rules.txt"
@@ -160,11 +177,14 @@ def main():
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede en ekstrem angrebsafstand")
         run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_destination.py")])
+        run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_export.py")])
         print(result.stdout.strip())
         print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
         print("Reaktorvagttests: deterministiske data samt ugyldige regler, startpositioner og ekstreme vaerdier afvist")
         print("Reaktorvagttests: 16 lydstemmer med ikke-nulprøver OK")
         print("Reaktorvagttests: 6 destinationstilfælde OK")
+        print("Reaktorvagttests: 10 RVM1-validatortilfælde OK")
+        print("Reaktorvagttests: C-eksport og Python-validator er enige OK")
 
 
 if __name__ == "__main__":

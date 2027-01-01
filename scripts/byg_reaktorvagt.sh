@@ -2,10 +2,32 @@
 set -euo pipefail
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-BUILD_DIR="$ROOT_DIR/.bygning/reaktorvagt"
 TOOLS_DIR="$ROOT_DIR/.bygning/vaerktoejer"
 TEMPLATE="$ROOT_DIR/.bygning/stopport/skabelon/composing-template"
-ARTIFACT_DIR="$ROOT_DIR/reaktorvagt/artefakter"
+DIAGNOSTIC=${GRAFIK_DIAGNOSTIC:-0}
+
+case "$DIAGNOSTIC" in
+	0)
+		BUILD_DIR="$ROOT_DIR/.bygning/reaktorvagt"
+		ARTIFACT_DIR="$ROOT_DIR/reaktorvagt/artefakter"
+		DISC_ID="GRFP03"
+		TITLE="reaktorvagt"
+		DOL_ARTIFACT="reaktorvagt.dol"
+		WBFS_ARTIFACT="reaktorvagt [GRFP03].wbfs"
+		;;
+	1)
+		BUILD_DIR="$ROOT_DIR/.bygning/reaktorvagt-maaling"
+		ARTIFACT_DIR="$ROOT_DIR/reaktorvagt/artefakter/diagnostik"
+		DISC_ID="GRFP04"
+		TITLE="reaktorvagt-maaling"
+		DOL_ARTIFACT="reaktorvagt-maaling.dol"
+		WBFS_ARTIFACT="reaktorvagt-maaling [GRFP04].wbfs"
+		;;
+	*)
+		printf 'GRAFIK_DIAGNOSTIC skal være 0 eller 1.\n' >&2
+		exit 2
+		;;
+esac
 
 if [[ $(uname -s) != Linux || $(uname -m) != x86_64 ]]; then
 	printf '%s\n' 'De fastlåste værktøjer kræver Linux x86_64.' >&2
@@ -36,7 +58,56 @@ fi
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR" "$ARTIFACT_DIR"
-make -C "$ROOT_DIR/reaktorvagt" clean all
+if [[ "$DIAGNOSTIC" == 1 ]]; then
+	"$ROOT_DIR/scripts/byg_libfat.sh"
+	make -C "$ROOT_DIR/reaktorvagt" clean
+	python3 - "$ROOT_DIR" "$BUILD_DIR/include/maaling_build.h" <<'PY'
+from pathlib import Path
+import hashlib
+import sys
+
+root = Path(sys.argv[1])
+output = Path(sys.argv[2])
+paths = []
+for directory in (root / "reaktorvagt" / "source", root / "motor"):
+    paths.extend(sorted(path for path in directory.iterdir() if path.suffix in (".c", ".h")))
+for relative in (
+    "program/source/camera.c", "program/source/camera.h",
+    "program/source/data.c", "program/source/data.h",
+    "program/source/fst.c", "program/source/fst.h",
+    "reaktorvagt/Makefile", "reaktorvagt/data/level.txt",
+    "reaktorvagt/data/rules.txt", "reaktorvagt/data/graphics.txt",
+    "reaktorvagt/data/audio.txt", "scripts/byg_reaktorvagt.sh",
+    "scripts/byg_libfat.sh", "scripts/libfat_kilder.tsv",
+    "scripts/valider_reaktorvagt_maaling.py",
+):
+    paths.append(root / relative)
+digest = hashlib.sha256()
+for path in sorted(paths, key=lambda item: item.relative_to(root).as_posix()):
+    relative = path.relative_to(root).as_posix().encode("utf-8")
+    data = path.read_bytes()
+    digest.update(len(relative).to_bytes(2, "big"))
+    digest.update(relative)
+    digest.update(len(data).to_bytes(8, "big"))
+    digest.update(data)
+build_id = digest.hexdigest()[:16]
+output.parent.mkdir(parents=True, exist_ok=True)
+output.write_text(
+    "#ifndef REAKTORVAGT_MAALING_BUILD_H\n"
+    "#define REAKTORVAGT_MAALING_BUILD_H\n\n"
+    f"#define REAKTORVAGT_MAALING_BUILD_ID 0x{build_id}ULL\n\n"
+    "#endif\n",
+    encoding="ascii",
+)
+print(f"Reaktorvagt build-ID: {build_id}")
+PY
+	make -C "$ROOT_DIR/reaktorvagt" all \
+		"EXTRA_CFLAGS=-DREAKTORVAGT_DIAGNOSTIC=1 -I$BUILD_DIR/include" \
+		EXTRA_CFILES=measurement_export.c \
+		EXTRA_LIBS=-lfat
+else
+	make -C "$ROOT_DIR/reaktorvagt" clean all
+fi
 
 DATA_DIR="$BUILD_DIR/data"
 DATA_CHECK_DIR="$BUILD_DIR/data-kontrol"
@@ -76,7 +147,7 @@ COMPOSE_KEY="$BUILD_DIR/compose-key"
 OUTPUT="$BUILD_DIR/reaktorvagt.wbfs"
 EXTRACTION="$BUILD_DIR/udpakning"
 
-"$WIT" copy --overwrite --id GRFP03 --name reaktorvagt --region EUROPE \
+"$WIT" copy --overwrite --id "$DISC_ID" --name "$TITLE" --region EUROPE \
 	"$BUILD_DIR/fst" "$BASIS"
 "$WIT" verify "$BASIS"
 mkdir -p "$BASIS_EXTRACTION"
@@ -114,29 +185,30 @@ mkdir -p "$EXTRACTION"
 python3 "$ROOT_DIR/scripts/valider_reaktorvagt_fst.py" \
 	--fst "$EXTRACTION/sys/fst.bin" \
 	--udpakning "$EXTRACTION" \
-	--data "$DATA_DIR"
+	--data "$DATA_DIR" \
+	--id "$DISC_ID"
 python3 "$ROOT_DIR/scripts/valider_artefakter.py" \
 	--dol "$ROOT_DIR/reaktorvagt/reaktorvagt.dol" \
 	--wbfs "$OUTPUT" \
 	--udpakning "$EXTRACTION" \
 	--skabelon "$BUILD_DIR/fst" \
 	--basis-udpakning "$BASIS_EXTRACTION" \
-	--id GRFP03 \
-	--titel reaktorvagt \
+	--id "$DISC_ID" \
+	--titel "$TITLE" \
 	--region EUROPE \
 	--ios 53 \
 	--common-key 0
 "$WIT" dump -lll "$OUTPUT" | grep -E 'DATA 0[[:space:]]+f800000[[:space:]]' >/dev/null
 
-cp "$ROOT_DIR/reaktorvagt/reaktorvagt.dol" "$ARTIFACT_DIR/reaktorvagt.dol"
+cp "$ROOT_DIR/reaktorvagt/reaktorvagt.dol" "$ARTIFACT_DIR/$DOL_ARTIFACT"
 cp "$CORE_ARCHIVE" "$ARTIFACT_DIR/libreaktorvagt_core.a"
-cp --sparse=always "$OUTPUT" "$ARTIFACT_DIR/reaktorvagt [GRFP03].wbfs"
+cp --sparse=always "$OUTPUT" "$ARTIFACT_DIR/$WBFS_ARTIFACT"
 (
 	cd "$ARTIFACT_DIR"
-	sha256sum reaktorvagt.dol 'reaktorvagt [GRFP03].wbfs' libreaktorvagt_core.a > SHA256SUMS
+	sha256sum "$DOL_ARTIFACT" "$WBFS_ARTIFACT" libreaktorvagt_core.a > SHA256SUMS
 )
 make -C "$ROOT_DIR/reaktorvagt" clean
-printf 'ReaktorvagtDOL: %s\n' "$ARTIFACT_DIR/reaktorvagt.dol"
-printf 'ReaktorvagtWBFS: %s\n' "$ARTIFACT_DIR/reaktorvagt [GRFP03].wbfs"
+printf 'ReaktorvagtDOL: %s\n' "$ARTIFACT_DIR/$DOL_ARTIFACT"
+printf 'ReaktorvagtWBFS: %s\n' "$ARTIFACT_DIR/$WBFS_ARTIFACT"
 printf 'Kernearkiv: %s\n' "$ARTIFACT_DIR/libreaktorvagt_core.a"
 cat "$ARTIFACT_DIR/SHA256SUMS"

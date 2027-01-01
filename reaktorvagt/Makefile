@@ -10,10 +10,10 @@ TARGET := reaktorvagt
 BUILD := build
 INCLUDES := ../motor ../program/source
 
-CFLAGS = -g -O2 -Wall -Wextra -Werror $(MACHDEP) $(INCLUDE)
+CFLAGS = -g -O2 -Wall -Wextra -Werror $(MACHDEP) $(INCLUDE) $(EXTRA_CFLAGS)
 CXXFLAGS = $(CFLAGS)
 LDFLAGS = -g $(MACHDEP) -Wl,-Map,$(notdir $@).map
-LIBS := -lwiiuse -lbte -lasnd -logc -lm
+LIBS := -lwiiuse -lbte -lasnd $(EXTRA_LIBS) -logc -lm
 LIBDIRS :=
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
@@ -22,7 +22,7 @@ export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(CURDIR)/source $(CURDIR)/../motor $(CURDIR)/../program/source
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
-CFILES := main.c game.c content.c motor.c navigation.c controller_selection.c measurement.c camera.c data.c fst.c
+CFILES := main.c game.c content.c motor.c navigation.c controller_selection.c measurement.c camera.c data.c fst.c $(EXTRA_CFILES)
 CPPFILES :=
 sFILES :=
 SFILES :=

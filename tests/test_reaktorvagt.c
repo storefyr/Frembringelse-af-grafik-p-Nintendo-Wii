@@ -2,6 +2,7 @@
 #include "controller_selection.h"
 #include "game.h"
 #include "measurement.h"
+#include "measurement_export.h"
 #include "motor.h"
 #include "navigation.h"
 
@@ -49,6 +50,14 @@ static void write_f32(uint8_t *data, float value)
     data[1] = (uint8_t)(bits >> 16);
     data[2] = (uint8_t)(bits >> 8);
     data[3] = (uint8_t)bits;
+}
+
+static uint32_t read_u32(const uint8_t *data)
+{
+    return ((uint32_t)data[0] << 24) |
+        ((uint32_t)data[1] << 16) |
+        ((uint32_t)data[2] << 8) |
+        (uint32_t)data[3];
 }
 
 static ReaktorvagtContent make_content(void)
@@ -160,6 +169,90 @@ static int test_measurement(void)
     motor_measurement_add(&measurement, 0x11223344u, 0, 0u);
     CHECK(measurement.work_fnv1a == 0x9CABA13Du);
     CHECK(measurement.interval_fnv1a == 2166136261u);
+    return 0;
+}
+
+static int test_measurement_export(const char *path)
+{
+    MotorMeasurement measurement;
+    ReaktorvagtExportMetadata metadata;
+    static uint8_t data[212];
+    size_t size;
+    uint32_t index;
+
+    motor_measurement_init(&measurement);
+    motor_measurement_add(&measurement, 100u, 0, 0u);
+    motor_measurement_add(&measurement, 200u, 1, 40000u);
+    motor_measurement_add(&measurement, 300u, 1, 10000u);
+    motor_measurement_summarize(&measurement);
+    memset(&metadata, 0, sizeof(metadata));
+    metadata.build_id = 0x0102030405060708ULL;
+    memcpy(metadata.disc_id, "GRFP04", 6u);
+    metadata.frame_count = 3u;
+    metadata.cold_load_ms = 1000u;
+    metadata.warm_reload_ms = 2000u;
+    metadata.release_ms = 3u;
+    metadata.reload_count = 4u;
+    metadata.controller_channel = 2;
+    metadata.memory_initial.mem1_arena = 1000u;
+    metadata.memory_initial.mem2_arena = 2048u;
+    metadata.memory_initial.mem1_free = 1024u;
+    metadata.memory_initial.mem2_free = 2048u;
+    metadata.memory_initial.heap_used = 76u;
+    metadata.memory_initial.heap_free = 24u;
+    metadata.memory_min = metadata.memory_initial;
+    motor_measurement_series_add(&metadata.warm_reload_series, 100u);
+    motor_measurement_series_add(&metadata.warm_reload_series, 200u);
+    motor_measurement_series_add(&metadata.release_series, 50u);
+    size = reaktorvagt_export_size(&measurement);
+    CHECK(size == sizeof(data));
+    CHECK(reaktorvagt_export_write(data, size - 1u, &measurement, &metadata) == 0);
+    CHECK(reaktorvagt_export_write(data, size, &measurement, &metadata) == 1);
+    CHECK(memcmp(data, "RVM1", 4u) == 0);
+    CHECK(read_u32(data + 4u) == REAKTORVAGT_EXPORT_VERSION);
+    CHECK(read_u32(data + 8u) == REAKTORVAGT_EXPORT_HEADER_SIZE);
+    CHECK(read_u32(data + 12u) == 0x01020304u);
+    CHECK(read_u32(data + 16u) == 0x05060708u);
+    CHECK(memcmp(data + 20u, "GRFP04", 6u) == 0);
+    CHECK(read_u32(data + 26u) == 1u);
+    CHECK(read_u32(data + 30u) == 3u);
+    CHECK(read_u32(data + 34u) == 2u);
+    CHECK(read_u32(data + 38u) == 300u);
+    CHECK(read_u32(data + 42u) == 300u);
+    CHECK(read_u32(data + 46u) == 300u);
+    CHECK(read_u32(data + 50u) == 1u);
+    CHECK(read_u32(data + 54u) == 500000u);
+    CHECK(read_u32(data + 58u) == measurement.work_fnv1a);
+    CHECK(read_u32(data + 62u) == measurement.interval_fnv1a);
+    CHECK(read_u32(data + 66u) == 3u);
+    CHECK(read_u32(data + 70u) == 1000u);
+    CHECK(read_u32(data + 74u) == 2000u);
+    CHECK(read_u32(data + 78u) == 3u);
+    CHECK(read_u32(data + 82u) == 4u);
+    CHECK(read_u32(data + 86u) == 2u);
+    for (index = 178u; index < REAKTORVAGT_EXPORT_HEADER_SIZE; index++) {
+        CHECK(data[index] == 0u);
+    }
+    CHECK(read_u32(data + 192u) == 100u);
+    CHECK(read_u32(data + 196u) == 200u);
+    CHECK(read_u32(data + 200u) == 300u);
+    CHECK(read_u32(data + 204u) == 40000u);
+    CHECK(read_u32(data + 208u) == 10000u);
+    if (path != NULL) {
+        FILE *file = fopen(path, "wb");
+
+        CHECK(file != NULL);
+        CHECK(fwrite(data, 1u, size, file) == size);
+        CHECK(fclose(file) == 0);
+    }
+    measurement.complete = 0;
+    CHECK(reaktorvagt_export_write(data, size, &measurement, &metadata) == 0);
+    measurement.complete = 1;
+    metadata.build_id = 0u;
+    CHECK(reaktorvagt_export_write(data, size, &measurement, &metadata) == 0);
+    metadata.build_id = 0x0102030405060708ULL;
+    measurement.work_count = MOTOR_MEASUREMENT_CAPACITY + 1u;
+    CHECK(reaktorvagt_export_size(&measurement) == 0u);
     return 0;
 }
 
@@ -545,16 +638,17 @@ static int test_enemy_and_determinism(void)
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        fprintf(stderr, "Brug: test_reaktorvagt <level.bin>\n");
+    if (argc != 2 && argc != 3) {
+        fprintf(stderr, "Brug: test_reaktorvagt <level.bin> [rvm1-fil]\n");
         return 2;
     }
-    if (test_measurement() != 0 || test_controller_selection() != 0 || test_clock() != 0 ||
+    if (test_measurement() != 0 || test_measurement_export(argc == 3 ? argv[2] : NULL) != 0 ||
+        test_controller_selection() != 0 || test_clock() != 0 ||
         test_collision_and_interpolation() != 0 || test_content(argv[1]) != 0 ||
         test_combat_and_checkpoint() != 0 || test_input_edges_and_attack_geometry() != 0 ||
         test_navigation(argv[1]) != 0 || test_enemy_and_determinism() != 0) {
         return 1;
     }
-    puts("Reaktorvagttests: maaling og raa serier, controllervalg, klokke, kollision, data, kamp, siglinje, inddatakanter, kontrolpunkt, navigation, fjende og determinisme OK");
+    puts("Reaktorvagttests: maaling, raa serier og RVM1-eksport, controllervalg, klokke, kollision, data, kamp, siglinje, inddatakanter, kontrolpunkt, navigation, fjende og determinisme OK");
     return 0;
 }

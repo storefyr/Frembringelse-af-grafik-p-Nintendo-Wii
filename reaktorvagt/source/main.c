@@ -22,6 +22,14 @@
 #include "game.h"
 #include "measurement.h"
 
+#ifdef REAKTORVAGT_DIAGNOSTIC
+#include "measurement_export.h"
+#include "maaling_build.h"
+#include <fat.h>
+#include <ogc/usbstorage.h>
+#include <sys/stat.h>
+#endif
+
 #define GX_FIFO_SIZE (256u * 1024u)
 #define DIO_CHUNK_SIZE (32u * 1024u)
 #define DIO_BOUNCE_SIZE (DIO_CHUNK_SIZE + 64u)
@@ -42,6 +50,12 @@
 #define EFFECT_LOST_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 5u)
 #define EFFECT_RESTART_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 6u)
 #define EFFECT_ENEMY_ATTACK_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 7u)
+
+#ifdef REAKTORVAGT_DIAGNOSTIC
+#define REAKTORVAGT_DISC_ID "GRFP04"
+#else
+#define REAKTORVAGT_DISC_ID "GRFP03"
+#endif
 
 typedef enum {
     PHASE_ASSIGN,
@@ -114,6 +128,10 @@ static int memory_started;
 static u64 measurement_previous_start;
 static u64 last_present_time;
 static int measurement_have_previous;
+#ifdef REAKTORVAGT_DIAGNOSTIC
+static int export_attempted;
+static char export_status[160];
+#endif
 
 static u32 elapsed_us(u64 start, u64 end)
 {
@@ -279,7 +297,7 @@ static int ensure_disc(void)
             if (phase != PHASE_ERROR) set_error("BOOT READ FEJLEDE: %d", result);
             return 0;
         }
-        if (memcmp(boot_header, "GRFP03", 6) != 0) {
+        if (memcmp(boot_header, REAKTORVAGT_DISC_ID, 6) != 0) {
             set_error("BOOT ID FEJL: %.6s", boot_header);
             return 0;
         }
@@ -488,6 +506,137 @@ static u32 active_sound_voices(void)
     }
     return count;
 }
+
+#ifdef REAKTORVAGT_DIAGNOSTIC
+static void export_memory(ReaktorvagtExportMemory *destination, const MemorySnapshot *source)
+{
+    destination->mem1_arena = source->mem1_arena;
+    destination->mem2_arena = source->mem2_arena;
+    destination->mem1_free = source->mem1_free;
+    destination->mem2_free = source->mem2_free;
+    destination->heap_used = source->heap_used;
+    destination->heap_free = source->heap_free;
+}
+
+static int export_path_state(const char *path)
+{
+    struct stat info;
+
+    if (stat(path, &info) == 0) {
+        return 0;
+    }
+    return errno == ENOENT ? 1 : -1;
+}
+
+static void export_write_data(const u8 *data, size_t size)
+{
+    char final_path[80];
+    char temporary_path[80];
+    u32 index;
+    int state = 0;
+    int failed;
+    int mounted = 0;
+    FILE *file;
+
+    if (!fatMountSimple("usb", &__io_usbstorage)) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB MONTERING");
+        return;
+    }
+    mounted = 1;
+    for (index = 1u; index < 10000u; index++) {
+        snprintf(final_path, sizeof(final_path), "usb:/reaktorvagt-maaling-%04u.bin",
+            (unsigned)index);
+        snprintf(temporary_path, sizeof(temporary_path), "usb:/reaktorvagt-maaling-%04u.tmp",
+            (unsigned)index);
+        state = export_path_state(final_path);
+        if (state < 0) {
+            break;
+        }
+        if (state == 0) {
+            continue;
+        }
+        state = export_path_state(temporary_path);
+        if (state < 0) {
+            break;
+        }
+        if (state != 0) {
+            break;
+        }
+    }
+    if (index >= 10000u || state < 0) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: INGEN LEDIG FIL");
+        goto cleanup;
+    }
+    file = fopen(temporary_path, "wb");
+    if (file == NULL) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: FIL AABNING");
+        goto cleanup;
+    }
+    failed = fwrite(data, 1u, size, file) != size;
+    if (fclose(file) != 0) {
+        failed = 1;
+    }
+    if (failed) {
+        remove(temporary_path);
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: FILSKRIVNING");
+        goto cleanup;
+    }
+    if (rename(temporary_path, final_path) != 0) {
+        remove(temporary_path);
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: NYT FILNAVN");
+        goto cleanup;
+    }
+    snprintf(export_status, sizeof(export_status), "EKSPORT OK %s", final_path);
+
+cleanup:
+    if (mounted) {
+        fatUnmount("usb");
+        __io_usbstorage.shutdown();
+    }
+}
+
+static void export_measurements(void)
+{
+    ReaktorvagtExportMetadata metadata;
+    size_t size;
+    u8 *data;
+
+    if (export_attempted) {
+        return;
+    }
+    export_attempted = 1;
+    if (!measurement.complete) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: MAALING IKKE FAERDIG");
+        return;
+    }
+    memset(&metadata, 0, sizeof(metadata));
+    metadata.build_id = REAKTORVAGT_MAALING_BUILD_ID;
+    memcpy(metadata.disc_id, REAKTORVAGT_DISC_ID, sizeof(metadata.disc_id));
+    metadata.frame_count = frame_count;
+    metadata.cold_load_ms = cold_load_ms;
+    metadata.warm_reload_ms = warm_reload_ms;
+    metadata.release_ms = release_ms;
+    metadata.reload_count = reload_count;
+    metadata.controller_channel = controller_channel;
+    export_memory(&metadata.memory_initial, &memory_initial);
+    export_memory(&metadata.memory_min, &memory_min);
+    metadata.warm_reload_series = warm_reload_series;
+    metadata.release_series = release_series;
+    size = reaktorvagt_export_size(&measurement);
+    data = (u8 *)malloc(size);
+    if (data == NULL) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: HUKOMMELSE");
+        return;
+    }
+    if (!reaktorvagt_export_write(data, size, &measurement, &metadata)) {
+        free(data);
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: FORMAT");
+        return;
+    }
+    export_write_data(data, size);
+    free(data);
+}
+#endif
 
 static void build_camera_level(void)
 {
@@ -717,6 +866,9 @@ static void draw_hud(void)
     hud_row(7, "");
     hud_row(9, "");
     hud_row(11, "");
+#ifdef REAKTORVAGT_DIAGNOSTIC
+    hud_row(12, "");
+#endif
     hud_row(13, "");
     hud_row(15, "");
     hud_row(17, "");
@@ -780,6 +932,15 @@ static void draw_hud(void)
         hud_format(9, "KOLD %u MS  VARM %u MS  REL %u MS  GEN %u",
             cold_load_ms, warm_reload_ms, release_ms, reload_count);
         hud_row(11, "RETNING: BEVAEG  A: ANGREB");
+#ifdef REAKTORVAGT_DIAGNOSTIC
+        if (!measurement.complete) {
+            hud_row(12, "MAALING PAAGAAR");
+        } else if (!export_attempted) {
+            hud_row(12, "2: EKSPORT TIL USB");
+        } else {
+            hud_row(12, export_status);
+        }
+#endif
         hud_row(13, "PLUS: GENSTART  MINUS: GENINDLAES  HOME: AFSLUT");
         if (view.phase == REAKTORVAGT_PHASE_WON) {
             hud_row(15, "REAKTOREN ER SIKRET - PLUS: GENSTART");
@@ -860,7 +1021,13 @@ static void run_frame(u64 start)
     if (measurement.work_count >= MOTOR_MEASUREMENT_CAPACITY && !measurement.complete) {
         motor_measurement_summarize(&measurement);
     }
+#ifdef REAKTORVAGT_DIAGNOSTIC
+    if (!export_attempted) {
+        sample_memory();
+    }
+#else
     sample_memory();
+#endif
     frame_count++;
     draw_hud();
     VIDEO_WaitVSync();
@@ -1027,6 +1194,13 @@ int main(void)
                     present_empty();
                     break;
                 }
+#ifdef REAKTORVAGT_DIAGNOSTIC
+                if ((down & WPAD_BUTTON_2) && measurement.complete) {
+                    export_measurements();
+                    present_empty();
+                    break;
+                }
+#endif
                 now = frame_start;
                 elapsed = diff_msec(previous_frame, now);
                 previous_frame = now;
