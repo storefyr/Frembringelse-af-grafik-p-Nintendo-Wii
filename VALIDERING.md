@@ -75,7 +75,20 @@ DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To diagnostiske
 
 Retry ændrede ikke den tomme liste. Den nye diagnose kalder derfor synkront `GETDEVLIST` direkte på OH0 og OH1 med klasse `0` og `8`, kontrollerer VEN og MSC med separat åbningstilstand og aflæser den offentlige liste uden klassefilter. To HUD-linjer viser resultaterne, hvor `A` betyder alle klasser og `M` masselager. Diagnosen bruger statiske 32-bytejusterede IOS-buffere og ingen heap. Den påvirker hukommelsen og spærrer eksport i samme opstart og skal efterfølges af HOME og en ren genstart før enhver måling. `RVM1`-formatet og validatoren er uændrede.
 
-**Den direkte portdiagnose er endnu ikke fysisk afprøvet.** Næste afgrænsede valg er opdatering af den eksisterende diagnostikfil med backup og kun denne tidlige kontrol. Der indsamles ingen måledata. Standard-`GRFP03` skal ikke ændres, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
+### Fysisk aflæsning af den direkte portdiagnose
+
+Det uploadede billede `_DSF7425.JPG` fylder 1.735.493 byte og har SHA256 `550e237b89aba63258977f0a9d3e72148305d70c97dbd35eed149964bc5dfda1`. De to diagnoselinjer er transskriberet således:
+
+```text
+USB DIAG INGEN 0 OH0 A-1/0 M-1/0 0000:0000 OH1 A0/1 M0/0 057E:0305
+USB DIAG VEN 1 MSC -1 ALL 0/0 0000:0000
+```
+
+`OH0 A-1/0` og `OH0 M-1/0` betyder, at selve `IOS_Open` af `/dev/usb/oh0` returnerede `-1`. Det er hverken en tom enhedsliste eller en målt fejl fra `GETDEVLIST`. `OH1 A0/1` er et vellykket direkte listekald med én enhed, mens `OH1 M0/0` er et vellykket kald med nul masselagringsenheder. Enheden `057E:0305` er Wiiens interne Broadcom Bluetooth-radio på den interne OH1-bus, ikke det eksterne USB-lager; se [WiiBrew om OH1](https://wiibrew.org/wiki//dev/usb/oh1) og [USB-ID-registret](https://usb-ids.gowdy.us/read/UD/057e/0305). `VEN 1` betyder, at den separate åbningsprobe lykkedes, `MSC -1` at MSC-åbningen fejlede, og `ALL 0/0` at den offentlige liste returnerede succes med nul enheder.
+
+Kildekontrollen mod libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at den offentlige liste bruger VEN-cachen når VEN findes og ellers OH0. OH1 indgår ikke som erstatning for den eksterne liste. Billedet beviser derfor ikke, at det eksterne USB-lager er synligt for spillets IOS-route, og Bluetooth-ID'et må ikke fejltolkes som lagerets identitet. Der blev ikke indsamlet måledata i diagnoseopstarten.
+
+Næste afgrænsede kontrol er at slukke Wii, flytte samme USB-kabel til konsollens anden USB-port og gentage den uændrede tidlige diagnose. Der bygges ingen ny artefakt før portresultatet. Hvis det eksterne lager stadig ikke vises, skal næste programmelændring skelne IOS-rettigheds- og routefejl fra en fysisk portfejl; IOS må ikke skiftes blindt. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
