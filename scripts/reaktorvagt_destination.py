@@ -8,11 +8,11 @@ from pathlib import Path
 
 from stopport_destination import DestinationError, hent_kandidat, sha256_file
 
-ARTEFAKT_COMMIT = "05d10092e5a2a2596870fc1feb0b063e38cef86c"
+ARTEFAKT_COMMIT = "f83b2628550e6eead4a7c0be6742c3ae69f9e1c7"
 FILNAVN = "reaktorvagt [GRFP03].wbfs"
-FORVENTET_SHA256 = "c0e5fe33fb62f8c7300e2aa7ccae694fc9514fb81596fb98ae45320dc7e287db"
-FORVENTET_DOL_SHA256 = "7d23e1db19af4c978eabfbf4fb5d89f63d5a3f7ae151e18a5530e2903864fd5c"
-FORVENTET_KERNE_SHA256 = "2b15aa54cc19f9d129be52d499edba91b03673d92309ec91c9f987809be2316d"
+FORVENTET_SHA256 = "c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0"
+FORVENTET_DOL_SHA256 = "d1dfba32f8f5641b18a3d9f4a71276353b064bc20f8c42d52062ed71c97dbead"
+FORVENTET_KERNE_SHA256 = "52c8e96ec050c148306a9c6b53bd6011ba4790d5a25530557dd4537c1f122a01"
 ARTEFAKT_URL = (
     "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/"
     + ARTEFAKT_COMMIT
