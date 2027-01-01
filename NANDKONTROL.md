@@ -63,41 +63,41 @@ Den anvendte ISFS-fejlkonvention skelner normalt mellem `-102` som rettighedsafv
 
 Version 1.0 brugte `ISFS_Open` direkte på `title.tmd`. Den fastlåste libogc-kilde ved commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at denne funktion returnerer det rå resultat fra `IOS_Open`. Den fysiske aflæsning dokumenterer derfor en afvisning i den direkte læsevej, ikke en defekt IOS 249 og ikke loaderfejlens endelige årsag.
 
-## Skærmsider og ES-læsevej i version 1.1
+## Samlet skærm og ES-læsevej i version 1.2
 
-Programmet har stadig fire sider:
+Programmet har én samlet side uden A-navigation:
 
-1. `UNEO`-kanalens title-ID, version, bootindex og indholdsposter.
-2. Oversigt over IOS 58, 222, 223, 224, 245, 246, 247, 248, 249, 250 og 258.
-3. Detaljer for IOS 249.
-4. Detaljer for IOS 58.
+- Række 2 viser den aktive title-ID fra `ES_GetTitleID`.
+- Række 3–8 viser `UNEO`-kanalens title-ID, version, bootindex og op til tre indholdsposter.
+- Række 9 er kolonneoverskrift, og række 10–20 viser IOS 58, 222, 223, 224, 245, 246, 247, 248, 249, 250 og 258 med version, indholdstal, bootindex, første indholdsstørrelse eller rå fejl.
+- Række 22 viser **HOME: AFSLUT**, og række 23 markerer skrivebeskyttelsen.
 
-**A** skifter side, og **HOME** afslutter. Nederst viser hver side den aktive title-ID fra `ES_GetTitleID`, så den IOS, som Homebrew Channel faktisk gav programmet, kan skelnes fra de undersøgte title-ID'er.
+Hele aflæsningen kræver derfor ét læsbart fotografi. Der skal ikke trykkes **A**, og der findes ingen separate detaljesider.
 
-Version 1.1 bruger `__ES_Init`, `ES_GetStoredTMDSize`, `ES_GetStoredTMD` og `__ES_Close` i stedet for direkte ISFS-filåbning. Det giver samme fulde signed TMD til den eksisterende parser uden at omgå NAND-rettigheder med `ES_Identify` eller `ES_SetUID`. Fejl vises råt med trinnet:
+Version 1.2 bruger `__ES_Init`, `ES_GetStoredTMDSize`, `ES_GetStoredTMD` og `__ES_Close` i stedet for direkte ISFS-filåbning. Det giver samme fulde signed TMD til den eksisterende parser uden at omgå NAND-rettigheder med `ES_Identify` eller `ES_SetUID`. Fejl vises råt med trinnet:
 
 - `SIZE`: `ES_GetStoredTMDSize` eller en ugyldig størrelse.
 - `LAES`: `ES_GetStoredTMD`.
 - `PARSE`: den efterfølgende TMD-parser.
 
-Kildekontrollen forbyder alle ISFS-kald, `ES_Identify`, `ES_SetUID`, titelskrivning, ticketændring, titelaffyring og IOS-genindlæsning. Den fastlåste libogc kan stadig indeholde ubrugte symboler i den færdige ELF, fordi biblioteket er linket som samlede tekstsektioner. Dokumentationen skelner derfor mellem fravær af kald i NANDkontrols kilde og blott symbolforekomst i ELF-filen.
+Kildekontrollen forbyder alle ISFS-kald, `ES_Identify`, `ES_SetUID`, titelskrivning, ticketændring, start af titler og IOS-genindlæsning. Den fastlåste libogc kan stadig indeholde ubrugte symboler i den færdige ELF, fordi biblioteket er linket som samlede tekstsektioner. Dokumentationen skelner derfor mellem fravær af kald i NANDkontrols kilde og blott symbolforekomst i ELF-filen.
 
 Aflæsningen kan dokumentere aktiv title-ID, title-versioner og indholdsstørrelser, når ES-læsevejen tillader det. Den kan ikke alene fastslå cIOS-basversion, den fysiske USB-fejls årsag eller hvilken loaderkopi der er aktiv.
 
 ## Artefakt
 
-Aktuelt artefaktcommit er `ec36dd7741847f05843608d0ea918ceb837a1848`:
+Aktuelt artefaktcommit er `e2c7cb1dadc194fbcc67bd0944128dade8ae4c32`:
 
 ```text
-4e070ec83d004107fdd4b7a8c45aafed887c8406a2f46d95f266307cc62ae565  nandkontrol.dol
-c4b27a8ed01a7eb2a7eed9a3ff9c2c43458c53f9678866027dad816645ee798e  meta.xml
+6804032402851708f29e803d94739f7b213addc1b9750799d417fb4f86255d4f  nandkontrol.dol
+764a70ce1e6443a1cbd638833c2b330b687d4a65dec5e842c40a5389287e8304  meta.xml
 ```
 
-DOL'en fylder 319.712 byte, har indgangspunkt `0x80003f00`, og metadata angiver version 1.1. To bygninger var byteidentiske for DOL, metadata og `SHA256SUMS`. Portable tests og sanitizere bestod. Versionen er endnu ikke installeret eller fysisk afprøvet. Standardartefakterne `GRFP03`, `GRFP04` og stopporten er uændrede.
+DOL'en fylder 318.528 byte, har indgangspunkt `0x80003f00`, og metadata angiver version 1.2. To bygninger var byteidentiske for DOL, metadata og `SHA256SUMS`. Portable tests og sanitizere bestod. Versionen er endnu ikke installeret eller fysisk afprøvet. Standardartefakterne `GRFP03`, `GRFP04` og stopporten er uændrede.
 
 ## Destinationsforberedelse
 
-`scripts/nandkontrol_destination.py` er et selvstændigt script uden import fra depotets øvrige destinationscripts. Det er fastlåst til artefaktcommit `ec36dd7741847f05843608d0ea918ceb837a1848` og begge aktuelle artefakthashes. Scriptets SHA256 er `4b4ca6c80e56d8298bd8c3c9aa8e8d5d6ecf0248d94eea14f057012073a8f8d8`. Det henter DOL og metadata gennem rawURL'er med fuldt commit-SHA og installerer dem som `apps/nandkontrol/boot.dol` og `apps/nandkontrol/meta.xml`.
+`scripts/nandkontrol_destination.py` er et selvstændigt script uden import fra depotets øvrige destinationscripts. Det er fastlåst til artefaktcommit `e2c7cb1dadc194fbcc67bd0944128dade8ae4c32` og begge aktuelle artefakthashes. Scriptets SHA256 er `3679902b1015c462137c364417873eade79c917ff13a9dd650130755adeae895`. Det henter DOL og metadata gennem rawURL'er med fuldt commit-SHA og installerer dem som `apps/nandkontrol/boot.dol` og `apps/nandkontrol/meta.xml`.
 
 ```bash
 python3 scripts/nandkontrol_destination.py forbered --sd-sti "/sti/til/SD"
@@ -123,4 +123,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_nandkontrol.py
 PYTHONDONTWRITEBYTECODE=1 CC='cc -fsanitize=address,undefined -fno-omit-frame-pointer' python3 scripts/test_nandkontrol.py
 ```
 
-Syv værtstesttilfælde dækker RSA-2048, RSA-4096, ECDSA, ukendt signatur, kort header, for mange indholdsposter og trunkeret indhold. `scripts/valider_nandkontrol.py` kontrollerer ES-læsevejen, kildeafgrænsning, DOL-indgangspunkt og byteidentiske metadata. CI kører testene, bygger artefakten og sammenligner den med de versionsstyrede kontrolsummer. Kompilerings- og CI-succes er ikke fysisk validering.
+Syv værtstesttilfælde dækker RSA-2048, RSA-4096, ECDSA, ukendt signatur, kort header, for mange indholdsposter og trunkeret indhold. `scripts/valider_nandkontrol.py` kontrollerer ES-læsevejen, kildeafgrænsning, den samlede sidens faste rækkelayout, fravær af A-navigation, DOL-indgangspunkt og byteidentiske metadata. CI kører testene, bygger artefakten og sammenligner den med de versionsstyrede kontrolsummer. Kompilerings- og CI-succes er ikke fysisk validering.
