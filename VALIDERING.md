@@ -88,7 +88,9 @@ USB DIAG VEN 1 MSC -1 ALL 0/0 0000:0000
 
 Kildekontrollen mod libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at den offentlige liste bruger VEN-cachen når VEN findes og ellers OH0. OH1 indgår ikke som erstatning for den eksterne liste. Billedet beviser derfor ikke, at det eksterne USB-lager er synligt for spillets IOS-route, og Bluetooth-ID'et må ikke fejltolkes som lagerets identitet. Der blev ikke indsamlet måledata i diagnoseopstarten.
 
-Næste afgrænsede kontrol er at slukke Wii, flytte samme USB-kabel til konsollens anden USB-port og gentage den uændrede tidlige diagnose. Der bygges ingen ny artefakt før portresultatet. Hvis det eksterne lager stadig ikke vises, skal næste programmelændring skelne IOS-rettigheds- og routefejl fra en fysisk portfejl; IOS må ikke skiftes blindt. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
+Det efterfølgende portskifte kunne ikke bruges som planlagt. Den nonstokastiske instans rapporterede: ”USB Loader GX kan ikke se USB-pinden, når lagerpinden sættes i den anden USB-port”. Da loaderen ikke kunne se lageret, kunne den uændrede `GRFP04` ikke startes derfra, og der fremkom ingen ny `USB DIAG`. Portskiftet er derfor hverken en bestået eller en afsluttet spildiagnose. Den anden port afvises som testroute, og samme lager skal tilbage i den oprindelige port.
+
+Næste programmelkontrol forbereder en ny `GRFP04` med IOS 53 for at aflæse den klassiske eksterne `OH0`-rute. Den publicerede artefakt fra commit `d78d418cb00527f78a5ae4c1a75addc61786abe1` forbliver IOS 58 historik, indtil et nyt artefaktcheckpoint er publiceret. Formålet er at få de rutedata, som den første IOS 53-pilot ikke aflæste. IOS 53 er ikke på forhånd erklæret som løsning. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
