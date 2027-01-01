@@ -27,10 +27,16 @@ int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view)
     uint16_t count;
     uint16_t index;
 
-    if (data == NULL || view == NULL || size < 4u) {
-        return -1;
+    if (view == NULL) {
+        return NAND_TMD_ERROR_ARGUMENT;
     }
     memset(view, 0, sizeof(*view));
+    if (data == NULL) {
+        return NAND_TMD_ERROR_ARGUMENT;
+    }
+    if (size < 4u) {
+        return NAND_TMD_ERROR_HEADER;
+    }
     signature = read_u32(data);
     view->signature = signature;
     if (signature == 0x10000u) {
@@ -40,18 +46,21 @@ int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view)
     } else if (signature == 0x10002u) {
         signature_block_size = 4u + 60u + 64u;
     } else {
-        return -1;
+        return NAND_TMD_ERROR_SIGNATURE;
     }
     base = signature_block_size;
     view->signature_block_size = (uint32_t)base;
     if (base > size || size - base < 0xa4u) {
-        return -1;
+        return NAND_TMD_ERROR_HEADER;
     }
     contents = base + 0xa4u;
     count = read_u16(data + base + 0x9eu);
-    if (count > NANDKONTROL_TMD_MAX_CONTENTS ||
-            (size_t)count > (size - contents) / 36u) {
-        return -1;
+    view->content_count = count;
+    if (count > NANDKONTROL_TMD_MAX_CONTENTS) {
+        return NAND_TMD_ERROR_COUNT;
+    }
+    if ((size_t)count > (size - contents) / 36u) {
+        return NAND_TMD_ERROR_CONTENT;
     }
     view->version = data[base + 0x40u];
     view->system_version = read_u64(data + base + 0x44u);
@@ -59,12 +68,15 @@ int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view)
     view->title_type = read_u32(data + base + 0x54u);
     view->access_rights = read_u32(data + base + 0x98u);
     view->title_version = read_u16(data + base + 0x9cu);
-    view->content_count = count;
     view->boot_index = read_u16(data + base + 0xa0u);
     for (index = 0; index < count; ++index) {
         const uint8_t *record = data + contents + (size_t)index * 36u;
-        NandTmdContent *content = &view->contents[index];
+        NandTmdContent *content;
 
+        if (index >= NANDKONTROL_TMD_STORED_CONTENTS) {
+            continue;
+        }
+        content = &view->contents[index];
         content->id = read_u32(record);
         content->index = read_u16(record + 4);
         content->type = read_u16(record + 6);

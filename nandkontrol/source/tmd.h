@@ -4,7 +4,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define NANDKONTROL_TMD_MAX_CONTENTS 16u
+#define NANDKONTROL_TMD_MAX_CONTENTS 512u
+#define NANDKONTROL_TMD_STORED_CONTENTS 16u
+#define NAND_TMD_ERROR_ARGUMENT (-2001)
+#define NAND_TMD_ERROR_SIGNATURE (-2002)
+#define NAND_TMD_ERROR_HEADER (-2003)
+#define NAND_TMD_ERROR_COUNT (-2004)
+#define NAND_TMD_ERROR_CONTENT (-2005)
 
 typedef struct {
     uint32_t id;
@@ -25,7 +31,7 @@ typedef struct {
     uint16_t title_version;
     uint16_t content_count;
     uint16_t boot_index;
-    NandTmdContent contents[NANDKONTROL_TMD_MAX_CONTENTS];
+    NandTmdContent contents[NANDKONTROL_TMD_STORED_CONTENTS];
 } NandTmdView;
 
 int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view);

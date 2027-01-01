@@ -50,9 +50,16 @@ def validate_source(root=ROOT):
     tmd_source = (root / "nandkontrol" / "source" / "tmd.c").read_text(encoding="utf-8")
     if "signature_block_size = 4u + 60u + 64u;" not in tmd_source:
         raise RuntimeError("ECDSA-signaturblokken skal være 128 byte")
+    tmd_header = (root / "nandkontrol" / "source" / "tmd.h").read_text(encoding="utf-8")
+    if "#define NANDKONTROL_TMD_MAX_CONTENTS 512u" not in tmd_header:
+        raise RuntimeError("TMD-parserens indholdsgrænse skal være 512")
+    if "#define NANDKONTROL_TMD_STORED_CONTENTS 16u" not in tmd_header:
+        raise RuntimeError("Kun 16 TMD-indholdsposter skal gemmes til visning")
     tests = (root / "tests" / "test_nandkontrol_tmd.c").read_text(encoding="utf-8")
     if "size_t base = 0x80u;" not in tests or "CHECK(test_signature_offsets() == 0);" not in tests:
         raise RuntimeError("TMD-tests skal fastlåse de uafhængige signaturoffsets")
+    if "CHECK(test_seventeen_contents() == 0);" not in tests or "CHECK(test_512_contents() == 0);" not in tests:
+        raise RuntimeError("TMD-tests skal dække 17 og 512 indholdsposter")
 
 
 def validate_artifact(root=ROOT):
@@ -68,8 +75,8 @@ def validate_artifact(root=ROOT):
     artifact_meta = (artifact / "meta.xml").read_bytes()
     if source_meta != artifact_meta:
         raise RuntimeError("NANDkontrol-metadata er ikke byteidentisk")
-    if b"<version>1.3</version>" not in artifact_meta:
-        raise RuntimeError("NANDkontrol-metadata mangler version 1.3")
+    if b"<version>1.4</version>" not in artifact_meta:
+        raise RuntimeError("NANDkontrol-metadata mangler version 1.4")
     print("NANDkontrol: kilde, DOL og metadata OK")
     print(f"DOL-størrelse: {len(dol)} byte")
     print(f"Indgangspunkt: 0x{entry:08x}")

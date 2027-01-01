@@ -13,7 +13,6 @@
 #define TMD_CAPACITY 65536u
 #define IOS_COUNT 11u
 #define TMD_SIZE_ERROR (-1001)
-#define TMD_PARSE_ERROR (-1000)
 #define STAGE_NONE 0
 #define STAGE_SIZE 1
 #define STAGE_READ 2
@@ -70,8 +69,9 @@ static int read_title(u64 title_id, NandTmdView *view, int *stage)
         return result;
     }
     *stage = STAGE_PARSE;
-    if (nand_tmd_parse(tmd_data, (size_t)size, view) != 0) {
-        return TMD_PARSE_ERROR;
+    result = nand_tmd_parse(tmd_data, (size_t)size, view);
+    if (result != 0) {
+        return result;
     }
     *stage = STAGE_NONE;
     return 0;
@@ -131,8 +131,9 @@ static void print_summary(void)
     hud_format(2, "AKTIV IOS %d REV %d", active_ios_version, active_ios_revision);
     if (channel_result != 0) {
         if (channel_stage == STAGE_PARSE) {
-            hud_format(3, "UNEO PARSE %d SIG%08X H%u", channel_result,
-                (unsigned)channel_view.signature, (unsigned)channel_view.signature_block_size);
+            hud_format(3, "UNEO PARSE %d SIG%08X H%u N%u", channel_result,
+                (unsigned)channel_view.signature, (unsigned)channel_view.signature_block_size,
+                (unsigned)channel_view.content_count);
         } else {
             hud_format(3, "UNEO FEJL VED %s: %d", stage_name(channel_stage), channel_result);
         }
@@ -147,10 +148,11 @@ static void print_summary(void)
     for (index = 0; index < IOS_COUNT; ++index) {
         if (ios_results[index] != 0) {
             if (ios_stages[index] == STAGE_PARSE) {
-                hud_format(10u + index, "IOS %3u PARSE %d SIG%08X H%u",
+                hud_format(10u + index, "IOS %3u PARSE %d SIG%08X H%u N%u",
                     (unsigned)ios_numbers[index], ios_results[index],
                     (unsigned)ios_views[index].signature,
-                    (unsigned)ios_views[index].signature_block_size);
+                    (unsigned)ios_views[index].signature_block_size,
+                    (unsigned)ios_views[index].content_count);
             } else {
                 hud_format(10u + index, "IOS %3u %s %d", (unsigned)ios_numbers[index],
                     stage_name(ios_stages[index]), ios_results[index]);

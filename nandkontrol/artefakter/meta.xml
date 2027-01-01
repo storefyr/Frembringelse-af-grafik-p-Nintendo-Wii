@@ -2,7 +2,7 @@
 <app version="1">
 	<name>NANDkontrol</name>
 	<coder>Den stokastiske symbolsyntetisator</coder>
-	<version>1.3</version>
+	<version>1.4</version>
 	<short_description>Skrivebeskyttet aflæsning af kanal og IOS metadata</short_description>
-	<long_description>Viser én samlet oversigt med aktiv IOS og revision, UNEO og elleve IOS-resultater via ES uden at ændre NAND eller genindlæse IOS. Fejl vises med SIZE, LAES eller PARSE og signaturdata. HOME afslutter.</long_description>
+	<long_description>Viser én samlet oversigt med aktiv IOS og revision, UNEO og elleve IOS-resultater via ES uden at ændre NAND eller genindlæse IOS. Op til 512 TMD-indholdsposter valideres. Fejl vises med præcis kode, signaturdata og indholdstal. HOME afslutter.</long_description>
 </app>

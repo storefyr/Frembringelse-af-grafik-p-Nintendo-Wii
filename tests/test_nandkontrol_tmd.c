@@ -150,6 +150,33 @@ static int test_signature_offsets(void)
     return 0;
 }
 
+static int test_seventeen_contents(void)
+{
+    uint8_t data[2048];
+    NandTmdView view;
+    size_t size = make_tmd(data, sizeof(data), 0x10001u, 17u);
+
+    CHECK(nand_tmd_parse(data, size, &view) == 0);
+    CHECK(view.content_count == 17u);
+    CHECK(view.contents[15].id == 15u);
+    CHECK(view.contents[15].size == 1015u);
+    return 0;
+}
+
+static int test_512_contents(void)
+{
+    uint8_t data[20000];
+    NandTmdView view;
+    size_t size = make_tmd(data, sizeof(data), 0x10001u, 512u);
+
+    CHECK(size == 0x140u + 0xa4u + 512u * 36u);
+    CHECK(nand_tmd_parse(data, size, &view) == 0);
+    CHECK(view.content_count == 512u);
+    CHECK(view.contents[15].id == 15u);
+    CHECK(view.contents[15].size == 1015u);
+    return 0;
+}
+
 static int test_unknown_signature(void)
 {
     uint8_t data[2048];
@@ -157,7 +184,7 @@ static int test_unknown_signature(void)
     size_t size = make_tmd(data, sizeof(data), 0x10001u, 1u);
 
     write_u32(data, 0x12345678u);
-    CHECK(nand_tmd_parse(data, size, &view) == -1);
+    CHECK(nand_tmd_parse(data, size, &view) == NAND_TMD_ERROR_SIGNATURE);
     return 0;
 }
 
@@ -167,9 +194,9 @@ static int test_short_header(void)
     NandTmdView view;
     size_t size = make_tmd(data, sizeof(data), 0x10001u, 1u);
 
-    CHECK(nand_tmd_parse(data, 0x1e3u, &view) == -1);
-    CHECK(nand_tmd_parse(data, size, NULL) == -1);
-    CHECK(nand_tmd_parse(NULL, size, &view) == -1);
+    CHECK(nand_tmd_parse(data, 0x1e3u, &view) == NAND_TMD_ERROR_HEADER);
+    CHECK(nand_tmd_parse(data, size, NULL) == NAND_TMD_ERROR_ARGUMENT);
+    CHECK(nand_tmd_parse(NULL, size, &view) == NAND_TMD_ERROR_ARGUMENT);
     return 0;
 }
 
@@ -181,7 +208,7 @@ static int test_too_many_contents(void)
     size_t base = 4u + 256u + 60u;
 
     write_u16(data + base + 0x9eu, NANDKONTROL_TMD_MAX_CONTENTS + 1u);
-    CHECK(nand_tmd_parse(data, size, &view) == -1);
+    CHECK(nand_tmd_parse(data, size, &view) == NAND_TMD_ERROR_COUNT);
     return 0;
 }
 
@@ -191,7 +218,7 @@ static int test_truncated_content(void)
     NandTmdView view;
     size_t size = make_tmd(data, sizeof(data), 0x10001u, 1u);
 
-    CHECK(nand_tmd_parse(data, size - 1u, &view) == -1);
+    CHECK(nand_tmd_parse(data, size - 1u, &view) == NAND_TMD_ERROR_CONTENT);
     return 0;
 }
 
@@ -201,10 +228,12 @@ int main(void)
     CHECK(test_rsa4096() == 0);
     CHECK(test_ecdsa() == 0);
     CHECK(test_signature_offsets() == 0);
+    CHECK(test_seventeen_contents() == 0);
+    CHECK(test_512_contents() == 0);
     CHECK(test_unknown_signature() == 0);
     CHECK(test_short_header() == 0);
     CHECK(test_too_many_contents() == 0);
     CHECK(test_truncated_content() == 0);
-    puts("NANDTMDtests: 8 tilfaelde OK");
+    puts("NANDTMDtests: 10 tilfaelde OK");
     return 0;
 }
