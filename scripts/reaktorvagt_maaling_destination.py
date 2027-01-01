@@ -13,10 +13,10 @@ from valider_reaktorvagt_maaling import parse_export
 
 ARTEFAKT_COMMIT = "42878b1c86efb1256c818d825a29987387a39964"
 FILNAVN = "reaktorvagt-maaling [GRFP04].wbfs"
-FORVENTET_SHA256 = "0daff07958e6233da03eb63e4d189a77c8412c02cbe2c1b0e960221452276c06"
-FORVENTET_DOL_SHA256 = "afac4a4bdd72b194202a0ff29ae7b6484e4ad3ebfd0de5cb60d6028d7caa3801"
+FORVENTET_SHA256 = "1bea08a41a0728841bb4b8afbee2252e9848faec15168c9184fd2256a0a3f69a"
+FORVENTET_DOL_SHA256 = "94fcaa66ccea99ceee0c68e989efbfc52ce91b8afcb7cc896f8a295c10eba4bd"
 FORVENTET_KERNE_SHA256 = "bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f"
-FORVENTET_BUILD_ID = 0x43DF2E36AB8BBF97
+FORVENTET_BUILD_ID = 0x84641605E826EC2F
 ARTEFAKT_URL = (
     "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/"
     + ARTEFAKT_COMMIT

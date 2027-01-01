@@ -55,7 +55,9 @@
 
 #ifdef REAKTORVAGT_DIAGNOSTIC
 #define REAKTORVAGT_DISC_ID "GRFP04"
+#define REAKTORVAGT_USB_CLASS_ALL 0x00u
 #define REAKTORVAGT_USB_CLASS_MASS_STORAGE 0x08u
+#define REAKTORVAGT_USBV0_GETDEVLIST 12
 #define REAKTORVAGT_USB_DIAG_DEVICES 8u
 #define REAKTORVAGT_USB_LIST_ATTEMPTS 50u
 #define REAKTORVAGT_USB_LIST_DELAY_US 100000u
@@ -137,6 +139,11 @@ static int measurement_have_previous;
 #ifdef REAKTORVAGT_DIAGNOSTIC
 static int export_attempted;
 static char export_status[160];
+static char export_status_secondary[160];
+static const char usb_oh0_path[] __attribute__((aligned(32))) = "/dev/usb/oh0";
+static const char usb_oh1_path[] __attribute__((aligned(32))) = "/dev/usb/oh1";
+static const char usb_ven_path[] __attribute__((aligned(32))) = "/dev/usb/ven";
+static const char usb_msc_path[] __attribute__((aligned(32))) = "/dev/usb/msc";
 #endif
 
 static u32 elapsed_us(u64 start, u64 end)
@@ -551,6 +558,104 @@ static s32 wait_for_usb_list(usb_device_entry *devices, u8 capacity, u8 *count)
     return result;
 }
 
+typedef struct {
+    s32 result;
+    u8 count;
+    u16 vid;
+    u16 pid;
+} UsbDirectResult;
+
+static void direct_usb_list(const char *path, u8 interface_class, UsbDirectResult *result)
+{
+    static u8 number __attribute__((aligned(32)));
+    static u8 class __attribute__((aligned(32)));
+    static u8 count __attribute__((aligned(32)));
+    static u32 raw[16] __attribute__((aligned(32)));
+    static ioctlv vectors[4] __attribute__((aligned(32)));
+    s32 fd;
+
+    result->result = 0;
+    result->count = 0u;
+    result->vid = 0u;
+    result->pid = 0u;
+    fd = IOS_Open(path, IPC_OPEN_NONE);
+    if (fd < 0) {
+        result->result = fd;
+        return;
+    }
+    number = REAKTORVAGT_USB_DIAG_DEVICES;
+    class = interface_class;
+    count = 0u;
+    memset(raw, 0, sizeof(raw));
+    vectors[0].data = &number;
+    vectors[0].len = sizeof(number);
+    vectors[1].data = &class;
+    vectors[1].len = sizeof(class);
+    vectors[2].data = &count;
+    vectors[2].len = sizeof(count);
+    vectors[3].data = raw;
+    vectors[3].len = sizeof(raw);
+    result->result = IOS_Ioctlv(fd, REAKTORVAGT_USBV0_GETDEVLIST, 2, 2, vectors);
+    result->count = count;
+    IOS_Close(fd);
+    if (result->result >= 0 && result->count > 0u) {
+        result->vid = (u16)(raw[1] >> 16);
+        result->pid = (u16)raw[1];
+    }
+}
+
+static s32 probe_usb_path(const char *path)
+{
+    s32 fd = IOS_Open(path, IPC_OPEN_READ);
+
+    if (fd < 0) {
+        return fd;
+    }
+    IOS_Close(fd);
+    return 1;
+}
+
+static void diagnose_usb_absent(u8 mass_count)
+{
+    usb_device_entry devices[REAKTORVAGT_USB_DIAG_DEVICES];
+    UsbDirectResult oh0_all;
+    UsbDirectResult oh0_mass;
+    UsbDirectResult oh1_all;
+    UsbDirectResult oh1_mass;
+    u8 all_count = 0u;
+    u16 all_vid = 0u;
+    u16 all_pid = 0u;
+    s32 all_result;
+    s32 ven_status;
+    s32 msc_status;
+
+    direct_usb_list(usb_oh0_path, REAKTORVAGT_USB_CLASS_ALL, &oh0_all);
+    direct_usb_list(usb_oh0_path, REAKTORVAGT_USB_CLASS_MASS_STORAGE, &oh0_mass);
+    direct_usb_list(usb_oh1_path, REAKTORVAGT_USB_CLASS_ALL, &oh1_all);
+    direct_usb_list(usb_oh1_path, REAKTORVAGT_USB_CLASS_MASS_STORAGE, &oh1_mass);
+    memset(devices, 0, sizeof(devices));
+    all_result = USB_GetDeviceList(devices, REAKTORVAGT_USB_DIAG_DEVICES,
+        REAKTORVAGT_USB_CLASS_ALL, &all_count);
+    if (all_result >= 0 && all_count > 0u) {
+        all_vid = devices[0].vid;
+        all_pid = devices[0].pid;
+    }
+    ven_status = probe_usb_path(usb_ven_path);
+    msc_status = probe_usb_path(usb_msc_path);
+    snprintf(export_status, sizeof(export_status),
+        "USB DIAG INGEN %u OH0 A%d/%u M%d/%u %04X:%04X OH1 A%d/%u M%d/%u %04X:%04X",
+        (unsigned)mass_count, (int)oh0_all.result, (unsigned)oh0_all.count,
+        (int)oh0_mass.result, (unsigned)oh0_mass.count,
+        (unsigned)oh0_all.vid, (unsigned)oh0_all.pid,
+        (int)oh1_all.result, (unsigned)oh1_all.count,
+        (int)oh1_mass.result, (unsigned)oh1_mass.count,
+        (unsigned)oh1_all.vid, (unsigned)oh1_all.pid);
+    snprintf(export_status_secondary, sizeof(export_status_secondary),
+        "USB DIAG VEN %d MSC %d ALL %d/%u %04X:%04X",
+        (int)ven_status, (int)msc_status, (int)all_result, (unsigned)all_count,
+        (unsigned)all_vid, (unsigned)all_pid);
+}
+
 static void diagnose_usb_device(void)
 {
     usb_device_entry devices[REAKTORVAGT_USB_DIAG_DEVICES];
@@ -599,7 +704,7 @@ static void diagnose_usb_device(void)
         USBStorage_Close(&device);
     }
     if (!have_error) {
-        snprintf(export_status, sizeof(export_status), "USB DIAG INGEN %u", (unsigned)count);
+        diagnose_usb_absent(count);
     }
 }
 
@@ -639,7 +744,7 @@ static void export_write_data(const u8 *data, size_t size)
         return;
     }
     if (device_count == 0u) {
-        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB INGEN");
+        diagnose_usb_absent(device_count);
         __io_usbstorage.shutdown();
         return;
     }
@@ -1052,7 +1157,14 @@ static void draw_hud(void)
             hud_row(12, "2: EKSPORT TIL USB");
         }
 #endif
-        hud_row(13, "PLUS: GENSTART  MINUS: GENINDLAES  HOME: AFSLUT");
+#ifdef REAKTORVAGT_DIAGNOSTIC
+        if (export_attempted && export_status_secondary[0] != '\0') {
+            hud_row(13, export_status_secondary);
+        } else
+#endif
+        {
+            hud_row(13, "PLUS: GENSTART  MINUS: GENINDLAES  HOME: AFSLUT");
+        }
         if (view.phase == REAKTORVAGT_PHASE_WON) {
             hud_row(15, "REAKTOREN ER SIKRET - PLUS: GENSTART");
         } else if (view.phase == REAKTORVAGT_PHASE_LOST) {
