@@ -219,7 +219,7 @@ To bygninger var byteidentiske. Den integrerede test bestod med:
 TMDeksporttests: kildeafgrænsning, 13 indsamlings- og 11 destinationstilfælde OK
 ```
 
-Version 1.1 er ikke fysisk installeret, og der bestilles ikke en ny eksport. [CI-kørsel 53207420980](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53207420980) og de tidligere raw-servicetests gjaldt version 1.0 og er historik, ikke bevis for den rettede artefakt.
+Version 1.1 er ikke fysisk installeret, og der bestilles ikke en ny eksport. [CI-kørsel 53210158900](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53210158900) bestod for kontrolcommit `6021c55995a6bcd8ce1dfc85ee2f70e0e91ecdc0` med begge testserier og artefaktsammenligning. [CI-kørsel 53207420980](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53207420980) og de tidligere raw-servicetests gjaldt version 1.0 og er historik.
 
 ### Offlinefund for IOS 249
 

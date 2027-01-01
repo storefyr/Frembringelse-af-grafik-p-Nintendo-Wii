@@ -18,7 +18,7 @@ c6f9e279de99bc7e82993b4d7ecfaf9c5a3169c96c3c62c03495ca98fa4faa84  meta.xml
 119d61b180a8f5daaa9723c0aff2dbd26f31f4d83463f9e71571c935d13f65ea  SHA256SUMS
 ```
 
-DOL'en fylder 401.824 byte og har indgangspunkt `0x80003f00`. Metadata angiver version 1.1, og nye manifester bruger format `tmdeksport-2`. To på hinanden følgende bygninger var byteidentiske for DOL, metadata og kontrolsummer.
+DOL'en fylder 401.824 byte og har indgangspunkt `0x80003f00`. Metadata angiver version 1.1, og nye manifester bruger format `tmdeksport-2`. To på hinanden følgende bygninger var byteidentiske for DOL, metadata og kontrolsummer. [CI-kørsel 53210158900](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53210158900) bestod for kontrolcommit `6021c55995a6bcd8ce1dfc85ee2f70e0e91ecdc0` med 13 indsamlings- og 11 destinationstests, Wii-bygning og artefaktsammenligning.
 
 ## Fysisk eksport med version 1.0
 
