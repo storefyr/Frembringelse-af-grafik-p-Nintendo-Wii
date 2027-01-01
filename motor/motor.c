@@ -54,6 +54,7 @@ void motor_body_init(MotorBody *body, const MotorLevel *level, MotorVector posit
     memset(body, 0, sizeof(*body));
     body->radius = radius;
     body->height = height;
+    body->base_y = position.y;
     body->position.x = position.x;
     body->position.z = position.z;
     body->position.y = motor_ground_height(level, position.x, position.z) + position.y;
@@ -85,6 +86,60 @@ int motor_position_blocked(const MotorLevel *level, float x, float z, float radi
     return 0;
 }
 
+int motor_segment_blocked(const MotorLevel *level, MotorVector start, MotorVector end)
+{
+    uint32_t index;
+    float directions[2] = {end.x - start.x, end.z - start.z};
+    float origins[2] = {start.x, start.z};
+
+    for (index = 0; index < level->obstacle_count; index++) {
+        const MotorObstacle *obstacle = &level->obstacles[index];
+        float minima[2] = {obstacle->min_x, obstacle->min_z};
+        float maxima[2] = {obstacle->max_x, obstacle->max_z};
+        float minimum = 0.0f;
+        float maximum = 1.0f;
+        uint32_t axis;
+        int intersects = 1;
+
+        if (obstacle->kind == MOTOR_OBSTACLE_PLATFORM) {
+            continue;
+        }
+        for (axis = 0; axis < 2u; axis++) {
+            float first;
+            float second;
+
+            if (fabsf(directions[axis]) < 0.000001f) {
+                if (origins[axis] < minima[axis] || origins[axis] > maxima[axis]) {
+                    intersects = 0;
+                    break;
+                }
+                continue;
+            }
+            first = (minima[axis] - origins[axis]) / directions[axis];
+            second = (maxima[axis] - origins[axis]) / directions[axis];
+            if (first > second) {
+                float temporary = first;
+                first = second;
+                second = temporary;
+            }
+            if (first > minimum) {
+                minimum = first;
+            }
+            if (second < maximum) {
+                maximum = second;
+            }
+            if (minimum > maximum) {
+                intersects = 0;
+                break;
+            }
+        }
+        if (intersects && maximum >= 0.0f && minimum <= 1.0f) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void motor_move_body(const MotorLevel *level, MotorBody *body, float delta_x, float delta_z)
 {
     float x = body->position.x;
@@ -102,7 +157,7 @@ void motor_move_body(const MotorLevel *level, MotorBody *body, float delta_x, fl
     }
     body->position.x = x;
     body->position.z = z;
-    body->position.y = motor_ground_height(level, x, z);
+    body->position.y = motor_ground_height(level, x, z) + body->base_y;
 }
 
 float motor_distance_squared_xz(MotorVector first, MotorVector second)

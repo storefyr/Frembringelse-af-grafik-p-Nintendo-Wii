@@ -35,6 +35,15 @@ static int finite_float(float value)
     return isfinite(value);
 }
 
+static int valid_spawn(const MotorLevel *level, MotorVector spawn, float radius)
+{
+    if (!motor_vector_finite(spawn) || spawn.y < 0.0f ||
+        !finite_float(radius) || radius <= 0.0f) {
+        return 0;
+    }
+    return !motor_position_blocked(level, spawn.x, spawn.z, radius);
+}
+
 static int valid_rules(const ReaktorvagtRules *rules)
 {
     return finite_float(rules->player_speed) && rules->player_speed > 0.0f &&
@@ -127,6 +136,11 @@ int reaktorvagt_content_parse(ReaktorvagtContent *content, const uint8_t *data, 
             return 0;
         }
         offset += REAKTORVAGT_CONTENT_OBSTACLE_SIZE;
+    }
+    if (!valid_spawn(&parsed.level, parsed.player_spawn, parsed.rules.player_radius) ||
+        !valid_spawn(&parsed.level, parsed.enemy_spawn, parsed.rules.enemy_radius) ||
+        !valid_spawn(&parsed.level, parsed.checkpoint_spawn, parsed.rules.player_radius)) {
+        return 0;
     }
     *content = parsed;
     return 1;

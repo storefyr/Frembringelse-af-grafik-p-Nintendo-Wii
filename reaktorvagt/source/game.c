@@ -5,11 +5,30 @@
 
 #define REAKTORVAGT_ATTACK_DURATION 6u
 #define REAKTORVAGT_PATROL_RADIUS 2.0f
+#define REAKTORVAGT_ATTACK_DOT_MIN 0.35f
 
 static void emit_event(ReaktorvagtGame *game, uint32_t event)
 {
     game->step_events |= event;
     game->events |= event;
+}
+
+static int attack_allowed(const ReaktorvagtGame *game, float facing,
+    MotorVector from, MotorVector to)
+{
+    float x = to.x - from.x;
+    float z = to.z - from.z;
+    float distance_squared = x * x + z * z;
+    float dot;
+
+    if (motor_segment_blocked(&game->level, from, to)) {
+        return 0;
+    }
+    if (distance_squared <= 0.000001f) {
+        return 1;
+    }
+    dot = (x * sinf(facing) + z * cosf(facing)) / sqrtf(distance_squared);
+    return dot >= REAKTORVAGT_ATTACK_DOT_MIN;
 }
 
 static void reset_actors(ReaktorvagtGame *game, int checkpoint)
@@ -20,8 +39,11 @@ static void reset_actors(ReaktorvagtGame *game, int checkpoint)
         game->rules.player_radius, 1.4f);
     motor_body_init(&game->enemy, &game->level, game->enemy_spawn,
         game->rules.enemy_radius, 1.5f);
-    game->player_facing = 0.0f;
-    game->enemy_facing = 0.0f;
+    game->player_facing = atan2f(game->enemy_spawn.x - player_position.x,
+        game->enemy_spawn.z - player_position.z);
+    game->enemy_facing = atan2f(player_position.x - game->enemy_spawn.x,
+        player_position.z - game->enemy_spawn.z);
+    game->pending_pressed = 0;
     game->player_health = game->rules.player_health;
     game->enemy_health = game->rules.enemy_health;
     game->player_attack_steps = 0;
@@ -90,7 +112,8 @@ static void update_player_attack(ReaktorvagtGame *game, uint32_t pressed)
     }
     if (game->player_attack_steps > 0u) {
         if (!game->player_attack_hit &&
-            motor_distance_squared_xz(game->player.position, game->enemy.position) <= range_squared) {
+            motor_distance_squared_xz(game->player.position, game->enemy.position) <= range_squared &&
+            attack_allowed(game, game->player_facing, game->player.position, game->enemy.position)) {
             game->player_attack_hit = 1;
             if (game->enemy_health > 0u) {
                 game->enemy_health--;
@@ -130,6 +153,10 @@ static void update_enemy(ReaktorvagtGame *game)
     float attack_range_squared = game->rules.enemy_range * game->rules.enemy_range;
     float aggro_range_squared = game->rules.aggro_range * game->rules.aggro_range;
 
+    if (distance_squared <= aggro_range_squared) {
+        game->enemy_facing = atan2f(game->player.position.x - game->enemy.position.x,
+            game->player.position.z - game->enemy.position.z);
+    }
     if (game->enemy_attack_cooldown > 0u) {
         game->enemy_attack_cooldown--;
     }
@@ -137,7 +164,8 @@ static void update_enemy(ReaktorvagtGame *game)
         game->enemy_attack_windup--;
         game->enemy_mode = REAKTORVAGT_ENEMY_ATTACK;
         if (game->enemy_attack_windup == 0u) {
-            if (distance_squared <= attack_range_squared * 1.5f) {
+            if (distance_squared <= attack_range_squared * 1.5f &&
+                attack_allowed(game, game->enemy_facing, game->enemy.position, game->player.position)) {
                 if (game->player_health > 0u) {
                     game->player_health--;
                 }
@@ -151,7 +179,8 @@ static void update_enemy(ReaktorvagtGame *game)
         }
         return;
     }
-    if (distance_squared <= attack_range_squared && game->enemy_attack_cooldown == 0u) {
+    if (distance_squared <= attack_range_squared && game->enemy_attack_cooldown == 0u &&
+        attack_allowed(game, game->enemy_facing, game->enemy.position, game->player.position)) {
         game->enemy_mode = REAKTORVAGT_ENEMY_ATTACK;
         game->enemy_attack_windup = game->rules.enemy_attack_windup;
         emit_event(game, REAKTORVAGT_EVENT_ENEMY_ATTACK);
@@ -204,13 +233,18 @@ uint32_t reaktorvagt_game_advance(ReaktorvagtGame *game, uint32_t held, uint32_t
     uint32_t index;
 
     if ((pressed & MOTOR_INPUT_RESTART) && game->phase != REAKTORVAGT_PHASE_PLAYING) {
+        game->pending_pressed = 0;
         reaktorvagt_game_restart(game);
         return 0;
     }
+    game->pending_pressed |= pressed;
     game->step_events = 0;
     steps = motor_clock_advance(&game->clock, elapsed_ms);
     for (index = 0; index < steps; index++) {
-        fixed_step(game, held, pressed);
+        uint32_t step_pressed = game->pending_pressed;
+
+        game->pending_pressed = 0;
+        fixed_step(game, held, step_pressed);
     }
     return steps;
 }

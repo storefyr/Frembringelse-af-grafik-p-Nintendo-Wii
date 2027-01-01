@@ -49,12 +49,14 @@ done
 CORE_ARCHIVE="$BUILD_DIR/libreaktorvagt_core.a"
 CORE_OBJECTS="$BUILD_DIR/core-objects"
 mkdir -p "$CORE_OBJECTS"
-for object_name in motor.o game.o content.o; do
+for object_name in motor.o controller_selection.o measurement.o game.o content.o; do
 	cp "$ROOT_DIR/reaktorvagt/build/$object_name" "$CORE_OBJECTS/$object_name"
 	"$DEVKITPPC/bin/powerpc-eabi-strip" --strip-debug "$CORE_OBJECTS/$object_name"
 done
 "$DEVKITPPC/bin/powerpc-eabi-ar" rcsD "$CORE_ARCHIVE" \
 	"$CORE_OBJECTS/motor.o" \
+	"$CORE_OBJECTS/controller_selection.o" \
+	"$CORE_OBJECTS/measurement.o" \
 	"$CORE_OBJECTS/game.o" \
 	"$CORE_OBJECTS/content.o"
 

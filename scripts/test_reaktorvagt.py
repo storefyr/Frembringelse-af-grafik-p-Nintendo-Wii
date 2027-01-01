@@ -16,6 +16,7 @@ def run(command, **kwargs):
 
 def validate_wii_wiring():
     source = (ROOT / "reaktorvagt" / "source" / "main.c").read_text(encoding="utf-8")
+    game_source = (ROOT / "reaktorvagt" / "source" / "game.c").read_text(encoding="utf-8")
     motor = (ROOT / "motor" / "motor.h").read_text(encoding="utf-8")
     build = (ROOT / "scripts" / "byg_reaktorvagt.sh").read_text(encoding="utf-8")
     required = [
@@ -29,17 +30,28 @@ def validate_wii_wiring():
         "stop_camera_update(&camera, &camera_level, positions, 1u);",
         "WPAD_BUTTON_MINUS",
         "WPAD_BUTTON_PLUS",
+        "PHASE_RECONNECT",
+        "motor_controller_selection_advance",
+        "handle_game_events(reaktorvagt_game_take_events(&game))",
+        "ASND_SetVoice",
+        "motor_measurement_add",
+        "capture_memory",
+        "run_frame(frame_start)",
         "FIL MANGLER: %s",
     ]
     for text in required:
         if text not in source:
             raise RuntimeError(f"Reaktorvagt Wii-koblingen mangler: {text}")
+    if "motor_segment_blocked" not in game_source or "pending_pressed" not in game_source:
+        raise RuntimeError("Kamp og inddata kanter skal bruge de portable kontroller")
     if "DI_Init(" in source or "GX_RGBA8" in source:
         raise RuntimeError("Reaktorvagt må ikke genindføre de afviste disc- eller GX-formater")
     if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
         raise RuntimeError("Indhentningsloftet skal være to faste skridt")
     if "powerpc-eabi-ar\" rcsD" not in build or "powerpc-eabi-strip\" --strip-debug" not in build:
         raise RuntimeError("Kernearkivet skal være deterministisk og uden debugstier")
+    if "controller_selection.o" not in build or "measurement.o" not in build:
+        raise RuntimeError("De nye portable moduler skal indgå i kernearkivet")
 
 
 def main():
@@ -68,6 +80,8 @@ def main():
             "-I", str(ROOT / "reaktorvagt" / "source"),
             str(ROOT / "tests" / "test_reaktorvagt.c"),
             str(ROOT / "motor" / "motor.c"),
+            str(ROOT / "motor" / "controller_selection.c"),
+            str(ROOT / "motor" / "measurement.c"),
             str(ROOT / "reaktorvagt" / "source" / "game.c"),
             str(ROOT / "reaktorvagt" / "source" / "content.c"),
             "-lm", "-o", str(executable),
@@ -81,10 +95,19 @@ def main():
             cwd=ROOT, capture_output=True, text=True)
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede ugyldigt helbred")
+        invalid_spawn = base / "invalid-spawn"
+        shutil.copytree(source, invalid_spawn)
+        level = invalid_spawn / "level.txt"
+        level.write_text(level.read_text(encoding="utf-8").replace(
+            "player -7.0 0.0 5.0", "player 100.0 0.0 5.0"), encoding="utf-8")
+        rejected = subprocess.run(generator + [str(invalid_spawn), str(base / "invalid-spawn-output")],
+            cwd=ROOT, capture_output=True, text=True)
+        if rejected.returncode == 0:
+            raise RuntimeError("Generatoren accepterede en startposition uden for banen")
         run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_destination.py")])
         print(result.stdout.strip())
         print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
-        print("Reaktorvagttests: deterministiske data og ugyldige regler afvist")
+        print("Reaktorvagttests: deterministiske data samt ugyldige regler og startpositioner afvist")
         print("Reaktorvagttests: 6 destinationstilfælde OK")
 
 

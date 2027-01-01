@@ -22,7 +22,7 @@ export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(CURDIR)/source $(CURDIR)/../motor $(CURDIR)/../program/source
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
-CFILES := main.c game.c content.c motor.c camera.c data.c fst.c
+CFILES := main.c game.c content.c motor.c controller_selection.c measurement.c camera.c data.c fst.c
 CPPFILES :=
 sFILES :=
 SFILES :=

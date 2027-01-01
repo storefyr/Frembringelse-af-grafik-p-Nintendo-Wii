@@ -1,5 +1,7 @@
 #include "content.h"
+#include "controller_selection.h"
 #include "game.h"
+#include "measurement.h"
 #include "motor.h"
 
 #include <math.h>
@@ -35,6 +37,17 @@ static uint8_t *read_file(const char *path, size_t *size)
     fclose(file);
     *size = (size_t)length;
     return data;
+}
+
+static void write_f32(uint8_t *data, float value)
+{
+    uint32_t bits;
+
+    memcpy(&bits, &value, sizeof(bits));
+    data[0] = (uint8_t)(bits >> 24);
+    data[1] = (uint8_t)(bits >> 16);
+    data[2] = (uint8_t)(bits >> 8);
+    data[3] = (uint8_t)bits;
 }
 
 static ReaktorvagtContent make_content(void)
@@ -77,6 +90,61 @@ static ReaktorvagtContent make_content(void)
     content.rules.enemy_attack_cooldown = 3u;
     content.rules.enemy_attack_windup = 2u;
     return content;
+}
+
+static int test_measurement(void)
+{
+    static MotorMeasurement measurement;
+    uint32_t index;
+
+    motor_measurement_init(&measurement);
+    for (index = 0; index < MOTOR_MEASUREMENT_CAPACITY; index++) {
+        motor_measurement_add(&measurement, index + 1u, 1,
+            index % 2u == 0u ? 10000u : 50000u);
+    }
+    motor_measurement_summarize(&measurement);
+    CHECK(measurement.work_count == MOTOR_MEASUREMENT_CAPACITY);
+    CHECK(measurement.interval_count == MOTOR_MEASUREMENT_CAPACITY);
+    CHECK(measurement.work_p95_us == 5700u);
+    CHECK(measurement.work_p99_us == 5940u);
+    CHECK(measurement.work_max_us == 6000u);
+    CHECK(measurement.interval_long_count == 3000u);
+    CHECK(measurement.interval_long_bp == 5000u);
+
+    motor_measurement_init(&measurement);
+    motor_measurement_add(&measurement, 1000u, 0, 0u);
+    motor_measurement_summarize(&measurement);
+    CHECK(measurement.interval_long_bp == 10000u);
+    return 0;
+}
+
+static int test_controller_selection(void)
+{
+    MotorControllerSelection selection;
+    uint8_t pressed[MOTOR_CONTROLLER_CHANNEL_COUNT] = {0};
+    uint8_t ready[MOTOR_CONTROLLER_CHANNEL_COUNT] = {1u, 1u, 1u, 1u};
+
+    motor_controller_selection_init(&selection);
+    CHECK(!motor_controller_selection_advance(&selection, pressed, ready,
+        MOTOR_CONTROLLER_CHANNEL_COUNT));
+    pressed[2] = 1u;
+    ready[2] = 0u;
+    CHECK(!motor_controller_selection_advance(&selection, pressed, ready,
+        MOTOR_CONTROLLER_CHANNEL_COUNT));
+    CHECK(selection.pending_channel == 2);
+    pressed[2] = 0u;
+    ready[2] = 1u;
+    CHECK(motor_controller_selection_advance(&selection, pressed, ready,
+        MOTOR_CONTROLLER_CHANNEL_COUNT));
+    CHECK(selection.selected_channel == 2);
+
+    motor_controller_selection_init(&selection);
+    memset(pressed, 0, sizeof(pressed));
+    pressed[1] = 1u;
+    CHECK(motor_controller_selection_advance(&selection, pressed, ready,
+        MOTOR_CONTROLLER_CHANNEL_COUNT));
+    CHECK(selection.selected_channel == 1);
+    return 0;
 }
 
 static int test_clock(void)
@@ -133,6 +201,12 @@ static int test_collision_and_interpolation(void)
     body.position.x = 3.0f;
     interpolated = motor_interpolate(body.previous, body.position, 0.5f);
     CHECK(fabsf(interpolated.x - 2.0f) < 0.0001f);
+    position.x = -2.0f;
+    position.y = 0.5f;
+    position.z = 0.0f;
+    motor_body_init(&body, &level, position, 0.25f, 1.0f);
+    motor_move_body(&level, &body, 0.0f, 0.0f);
+    CHECK(fabsf(body.position.y - 0.5f) < 0.0001f);
     return 0;
 }
 
@@ -161,6 +235,16 @@ static int test_content(const char *path)
     malformed[117] = 0;
     malformed[118] = 0;
     malformed[119] = 0;
+    CHECK(!reaktorvagt_content_parse(&content, malformed, size));
+    memcpy(malformed, data, size);
+    write_f32(malformed + 48u, 100.0f);
+    CHECK(!reaktorvagt_content_parse(&content, malformed, size));
+    memcpy(malformed, data, size);
+    write_f32(malformed + 52u, -1.0f);
+    CHECK(!reaktorvagt_content_parse(&content, malformed, size));
+    memcpy(malformed, data, size);
+    write_f32(malformed + 48u, -9.5f);
+    write_f32(malformed + 56u, 0.0f);
     CHECK(!reaktorvagt_content_parse(&content, malformed, size));
     free(malformed);
     free(data);
@@ -214,6 +298,44 @@ static int test_combat_and_checkpoint(void)
     return 0;
 }
 
+static int test_input_edges_and_attack_geometry(void)
+{
+    ReaktorvagtContent content = make_content();
+    ReaktorvagtGame game;
+
+    content.rules.player_attack_cooldown = 1u;
+    reaktorvagt_game_init(&game, &content);
+    CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 40u) == 2u);
+    CHECK(game.enemy_health == 2u);
+
+    reaktorvagt_game_init(&game, &content);
+    CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 0u) == 0u);
+    CHECK(game.enemy_health == 3u);
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.enemy_health == 2u);
+
+    content = make_content();
+    reaktorvagt_game_init(&game, &content);
+    game.player_facing = 0.0f;
+    CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 20u) == 1u);
+    CHECK(game.enemy_health == 3u);
+
+    content.level.obstacles[0].min_x = 0.4f;
+    content.level.obstacles[0].max_x = 0.6f;
+    content.level.obstacles[0].min_y = 0.0f;
+    content.level.obstacles[0].max_y = 2.0f;
+    content.level.obstacles[0].min_z = -1.0f;
+    content.level.obstacles[0].max_z = 1.0f;
+    content.level.obstacles[0].kind = MOTOR_OBSTACLE_SOLID;
+    content.rules.enemy_range = 2.0f;
+    content.rules.aggro_range = 10.0f;
+    reaktorvagt_game_init(&game, &content);
+    CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 20u) == 1u);
+    CHECK(game.enemy_health == 3u);
+    CHECK(game.enemy_attack_windup == 0u);
+    return 0;
+}
+
 static int test_enemy_and_determinism(void)
 {
     ReaktorvagtContent content = make_content();
@@ -257,11 +379,12 @@ int main(int argc, char **argv)
         fprintf(stderr, "Brug: test_reaktorvagt <level.bin>\n");
         return 2;
     }
-    if (test_clock() != 0 || test_collision_and_interpolation() != 0 ||
-        test_content(argv[1]) != 0 || test_combat_and_checkpoint() != 0 ||
+    if (test_measurement() != 0 || test_controller_selection() != 0 || test_clock() != 0 ||
+        test_collision_and_interpolation() != 0 || test_content(argv[1]) != 0 ||
+        test_combat_and_checkpoint() != 0 || test_input_edges_and_attack_geometry() != 0 ||
         test_enemy_and_determinism() != 0) {
         return 1;
     }
-    puts("Reaktorvagttests: klokke, kollision, data, kamp, kontrolpunkt, fjende og determinisme OK");
+    puts("Reaktorvagttests: maaling, controller valg, klokke, kollision, data, kamp, siglinje, inddata kanter, kontrolpunkt, fjende og determinisme OK");
     return 0;
 }

@@ -38,6 +38,18 @@ def vector(rows, key):
     return values
 
 
+def validate_spawn(spawn, radius, bounds, obstacles):
+    x, y, z = spawn
+    if (y < 0 or x - radius < bounds[0] or x + radius > bounds[1] or
+            z - radius < bounds[2] or z + radius > bounds[3]):
+        raise ValueError("Ugyldig startposition")
+    for coordinates, kind in obstacles:
+        if (kind != 2 and x + radius > coordinates[0] and
+                x - radius < coordinates[3] and z + radius > coordinates[2] and
+                z - radius < coordinates[5]):
+            raise ValueError("Startposition er blokeret")
+
+
 def build_level(source):
     rows = read_lines(source / "level.txt")
     if int(one_value(rows, "version")) != 1:
@@ -76,6 +88,9 @@ def build_level(source):
     if (not 1 <= int_rules[0] <= 100 or not 1 <= int_rules[1] <= 100 or
             any(not 1 <= value <= 1000 for value in int_rules[2:])):
         raise ValueError("Ugyldige regler for helbred eller tider")
+    validate_spawn(spawns[0], float_rules[2], bounds, obstacles)
+    validate_spawn(spawns[1], float_rules[3], bounds, obstacles)
+    validate_spawn(spawns[2], float_rules[2], bounds, obstacles)
     output = bytearray(struct.pack(">4sIII8f", b"RAK1", 1, len(obstacles), 0, *(bounds + camera)))
     for spawn in spawns:
         output.extend(struct.pack(">3f", *spawn))

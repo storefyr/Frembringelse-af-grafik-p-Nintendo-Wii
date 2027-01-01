@@ -16,9 +16,11 @@
 
 #include "camera.h"
 #include "content.h"
+#include "controller_selection.h"
 #include "data.h"
 #include "fst.h"
 #include "game.h"
+#include "measurement.h"
 
 #define GX_FIFO_SIZE (256u * 1024u)
 #define DIO_CHUNK_SIZE (32u * 1024u)
@@ -27,15 +29,34 @@
 #define BOOT_HEADER_SIZE 0x430u
 #define DI_IO_TIMEOUT_MS 5000u
 #define MAX_DISC_FILE_SIZE (16u * 1024u * 1024u)
-#define PROTOTYPE_VOICE_COUNT 4u
-#define CONTROLLER_CHANNELS 4u
+#define PROTOTYPE_BACKGROUND_VOICE_COUNT 4u
+#define PROTOTYPE_VOICE_COUNT 12u
+#define CONTROLLER_CHANNELS MOTOR_CONTROLLER_CHANNEL_COUNT
+#define EFFECT_ATTACK_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 0u)
+#define EFFECT_ENEMY_HIT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 1u)
+#define EFFECT_PLAYER_HIT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 2u)
+#define EFFECT_CHECKPOINT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 3u)
+#define EFFECT_WON_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 4u)
+#define EFFECT_LOST_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 5u)
+#define EFFECT_RESTART_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 6u)
+#define EFFECT_ENEMY_ATTACK_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 7u)
 
 typedef enum {
     PHASE_ASSIGN,
     PHASE_LOAD,
     PHASE_PLAY,
+    PHASE_RECONNECT,
     PHASE_ERROR
 } GamePhase;
+
+typedef struct {
+    u32 mem1_arena;
+    u32 mem2_arena;
+    u32 mem1_free;
+    u32 mem2_free;
+    u32 heap_used;
+    u32 heap_free;
+} MemorySnapshot;
 
 static void *xfb;
 static GXRModeObj *rmode;
@@ -67,6 +88,7 @@ static StopAudio sound;
 static StopLevel camera_level;
 static StopCamera camera;
 static int controller_channel = -1;
+static MotorControllerSelection controller_selection;
 static int gx_ready;
 static int running = 1;
 static GamePhase phase;
@@ -78,12 +100,53 @@ static u32 frame_count;
 static u32 load_ms;
 static u32 release_ms;
 static u32 reload_count;
+static MotorMeasurement measurement;
+static MemorySnapshot memory_initial;
+static MemorySnapshot memory_min;
+static int memory_started;
+static u64 measurement_previous_start;
+static u64 last_present_time;
+static int measurement_have_previous;
 
 static u32 elapsed_us(u64 start, u64 end)
 {
     u64 value = ticks_to_microsecs(end - start);
 
     return value > 0xffffffffu ? 0xffffffffu : (u32)value;
+}
+
+static void capture_memory(MemorySnapshot *snapshot)
+{
+    struct mallinfo info = mallinfo();
+
+    snapshot->mem1_arena = SYS_GetArena1Size();
+    snapshot->mem2_arena = SYS_GetArena2Size();
+    snapshot->heap_used = (u32)info.uordblks;
+    snapshot->heap_free = (u32)info.fordblks;
+    snapshot->mem1_free = snapshot->mem1_arena + snapshot->heap_free;
+    snapshot->mem2_free = snapshot->mem2_arena;
+}
+
+static void sample_memory(void)
+{
+    MemorySnapshot snapshot;
+
+    capture_memory(&snapshot);
+    if (!memory_started) {
+        memory_initial = snapshot;
+        memory_min = snapshot;
+        memory_started = 1;
+        return;
+    }
+    if (snapshot.mem1_free < memory_min.mem1_free) {
+        memory_min.mem1_free = snapshot.mem1_free;
+        memory_min.mem1_arena = snapshot.mem1_arena;
+        memory_min.heap_free = snapshot.heap_free;
+    }
+    if (snapshot.mem2_free < memory_min.mem2_free) {
+        memory_min.mem2_free = snapshot.mem2_free;
+        memory_min.mem2_arena = snapshot.mem2_arena;
+    }
 }
 
 static void hud_row(unsigned row, const char *text)
@@ -149,9 +212,10 @@ static s32 wait_disc_io(void)
         if (!disc_timed_out && disc_wait_ms >= DI_IO_TIMEOUT_MS) {
             disc_timed_out = 1;
             set_error("DI TIMEOUT VED %s: %u MS", disc_step, disc_wait_ms);
+            present_empty();
         }
         WPAD_ScanPads();
-        present_empty();
+        VIDEO_WaitVSync();
     }
     return disc_io_result;
 }
@@ -371,7 +435,7 @@ static int start_sound(void)
         asnd_ready = 1;
     }
     DCFlushRange((void *)sound.samples, sound.samples_size);
-    for (index = 0; index < PROTOTYPE_VOICE_COUNT; index++) {
+    for (index = 0; index < PROTOTYPE_BACKGROUND_VOICE_COUNT; index++) {
         void *voice_data = (u8 *)sound.samples + index * sound.voice_stride;
         s32 status = ASND_SetInfiniteVoice((s32)index, VOICE_MONO_16BIT_BE,
             (s32)sound.sample_rate, 0, voice_data, (s32)sound.voice_stride, 12, 12);
@@ -384,6 +448,34 @@ static int start_sound(void)
     }
     ASND_Pause(0);
     return 1;
+}
+
+static void play_effect(u32 voice, u32 volume)
+{
+    void *voice_data;
+    s32 status;
+
+    if (!asnd_ready || voice >= sound.voice_count) {
+        return;
+    }
+    voice_data = (u8 *)sound.samples + voice * sound.voice_stride;
+    status = ASND_SetVoice((s32)voice, VOICE_MONO_16BIT_BE, (s32)sound.sample_rate,
+        0, voice_data, (s32)sound.voice_stride, (s32)volume, (s32)volume, NULL);
+    if (status == SND_INVALID) {
+        set_error("ASND EFFEKT %u FEJLEDE", voice);
+    }
+}
+
+static void handle_game_events(u32 events)
+{
+    if (events & REAKTORVAGT_EVENT_ATTACK) play_effect(EFFECT_ATTACK_VOICE, 45u);
+    if (events & REAKTORVAGT_EVENT_ENEMY_HIT) play_effect(EFFECT_ENEMY_HIT_VOICE, 75u);
+    if (events & REAKTORVAGT_EVENT_PLAYER_HIT) play_effect(EFFECT_PLAYER_HIT_VOICE, 95u);
+    if (events & REAKTORVAGT_EVENT_CHECKPOINT) play_effect(EFFECT_CHECKPOINT_VOICE, 65u);
+    if (events & REAKTORVAGT_EVENT_WON) play_effect(EFFECT_WON_VOICE, 85u);
+    if (events & REAKTORVAGT_EVENT_LOST) play_effect(EFFECT_LOST_VOICE, 85u);
+    if (events & REAKTORVAGT_EVENT_RESTART) play_effect(EFFECT_RESTART_VOICE, 55u);
+    if (events & REAKTORVAGT_EVENT_ENEMY_ATTACK) play_effect(EFFECT_ENEMY_ATTACK_VOICE, 60u);
 }
 
 static void build_camera_level(void)
@@ -614,9 +706,23 @@ static void draw_hud(void)
     hud_row(15, "");
     hud_row(17, "");
     hud_row(19, "");
+    hud_row(21, "");
     if (phase == PHASE_ASSIGN) {
         hud_row(3, "TRYK A PA EN CONTROLLER");
-        hud_row(5, "VENTER PA SYNLIG CONTROLLERTILDELING");
+        if (controller_selection.pending_channel >= 0) {
+            hud_format(5, "A REGISTRERET PA KANAL %u - VENTER PA KANAL",
+                (unsigned)controller_selection.pending_channel + 1u);
+        } else {
+            hud_row(5, "INGEN KANAL VALGT UDEN A TRYKK");
+        }
+        hud_row(19, "HOME: AFSLUT");
+    } else if (phase == PHASE_RECONNECT) {
+        hud_row(3, "CONTROLLER AFBRUDT - SPILLET ER PAUSET");
+        hud_row(5, "TRYK A PA EN CONTROLLER FOR AT GENOPTAGE");
+        if (controller_selection.pending_channel >= 0) {
+            hud_format(7, "A REGISTRERET PA KANAL %u - VENTER PA KANAL",
+                (unsigned)controller_selection.pending_channel + 1u);
+        }
         hud_row(19, "HOME: AFSLUT");
     } else if (phase == PHASE_LOAD) {
         hud_row(3, "INDLAESER BANE, GRAFIK OG LYD");
@@ -649,6 +755,18 @@ static void draw_hud(void)
         } else if (view.phase == REAKTORVAGT_PHASE_LOST) {
             hud_row(15, "SPILLEREN ER NEDTAGET - PLUS: GENSTART");
         }
+        hud_format(17, "MEM1 MIN %u B  MEM2 MIN %u B",
+            memory_min.mem1_free, memory_min.mem2_free);
+        hud_format(19, "MEM1 START %u B  MEM2 START %u B",
+            memory_initial.mem1_free, memory_initial.mem2_free);
+        if (measurement.complete) {
+            hud_format(21, "P95 %u US  P99 %u US  INTERVAL >=40MS %u.%02u%%",
+                measurement.work_p95_us, measurement.work_p99_us,
+                measurement.interval_long_bp / 100u, measurement.interval_long_bp % 100u);
+        } else {
+            hud_format(21, "MAALING %u/%u BILLEDER",
+                measurement.work_count, (unsigned)MOTOR_MEASUREMENT_CAPACITY);
+        }
     }
 }
 
@@ -662,13 +780,20 @@ static void present_empty(void)
     }
     draw_hud();
     VIDEO_WaitVSync();
+    last_present_time = gettime();
 }
 
-static void run_frame(void)
+static void run_frame(u64 start)
 {
-    u64 start = gettime();
     u64 work_end;
+    u32 interval_us = 0u;
+    int has_interval = measurement_have_previous;
 
+    if (has_interval) {
+        interval_us = elapsed_us(measurement_previous_start, start);
+    }
+    measurement_previous_start = start;
+    measurement_have_previous = 1;
     if (scene_loaded) {
         update_camera_and_render();
     }
@@ -681,9 +806,15 @@ static void run_frame(void)
     if (last_work_us > max_work_us) {
         max_work_us = last_work_us;
     }
+    motor_measurement_add(&measurement, last_work_us, has_interval, interval_us);
+    if (measurement.work_count >= MOTOR_MEASUREMENT_CAPACITY && !measurement.complete) {
+        motor_measurement_summarize(&measurement);
+    }
+    sample_memory();
     frame_count++;
     draw_hud();
     VIDEO_WaitVSync();
+    last_present_time = gettime();
 }
 
 static int any_button_down(u32 button)
@@ -698,19 +829,20 @@ static int any_button_down(u32 button)
     return 0;
 }
 
-static int select_controller(void)
+static int poll_controller_selection(void)
 {
+    uint8_t a_pressed[CONTROLLER_CHANNELS] = {0};
+    uint8_t ready[CONTROLLER_CHANNELS] = {0};
     u32 channel;
 
     for (channel = 0; channel < CONTROLLER_CHANNELS; channel++) {
         u32 type = 0;
 
-        if (WPAD_Probe((int)channel, &type) == WPAD_ERR_NONE) {
-            controller_channel = (int)channel;
-            return 1;
-        }
+        a_pressed[channel] = (WPAD_ButtonsDown((int)channel) & WPAD_BUTTON_A) != 0u;
+        ready[channel] = WPAD_Probe((int)channel, &type) == WPAD_ERR_NONE;
     }
-    return 0;
+    return motor_controller_selection_advance(&controller_selection,
+        a_pressed, ready, CONTROLLER_CHANNELS);
 }
 
 static u32 map_buttons(u32 buttons)
@@ -759,6 +891,8 @@ int main(void)
     } else {
         gx_ready = 1;
     }
+    motor_controller_selection_init(&controller_selection);
+    motor_measurement_init(&measurement);
     previous_frame = gettime();
     while (running && SYS_MainLoop()) {
         WPAD_ScanPads();
@@ -768,19 +902,29 @@ int main(void)
         }
         switch (phase) {
             case PHASE_ASSIGN:
-                if (select_controller()) {
+                if (poll_controller_selection()) {
+                    controller_channel = controller_selection.selected_channel;
                     phase = PHASE_LOAD;
-                    present_empty();
-                } else {
-                    present_empty();
                 }
+                present_empty();
+                break;
+            case PHASE_RECONNECT:
+                if (poll_controller_selection()) {
+                    controller_channel = controller_selection.selected_channel;
+                    measurement_have_previous = 0;
+                    previous_frame = gettime();
+                    phase = PHASE_PLAY;
+                }
+                present_empty();
                 break;
             case PHASE_LOAD: {
                 u64 started = gettime();
 
                 if (load_scene()) {
-                    run_frame();
-                    load_ms = diff_msec(started, gettime());
+                    measurement_have_previous = 0;
+                    sample_memory();
+                    run_frame(gettime());
+                    load_ms = diff_msec(started, last_present_time);
                     previous_frame = gettime();
                     phase = PHASE_PLAY;
                 } else if (phase != PHASE_ERROR) {
@@ -790,12 +934,24 @@ int main(void)
                 break;
             }
             case PHASE_PLAY: {
-                u32 down = WPAD_ButtonsDown(controller_channel);
+                u64 frame_start = gettime();
+                u32 type = 0;
+                u32 down;
                 u64 now;
                 u32 elapsed;
                 u32 held;
                 u32 pressed;
 
+                if (controller_channel < 0 ||
+                    WPAD_Probe(controller_channel, &type) != WPAD_ERR_NONE) {
+                    controller_channel = -1;
+                    motor_controller_selection_init(&controller_selection);
+                    measurement_have_previous = 0;
+                    phase = PHASE_RECONNECT;
+                    present_empty();
+                    break;
+                }
+                down = WPAD_ButtonsDown(controller_channel);
                 if ((down & WPAD_BUTTON_MINUS) && !disc_io_pending) {
                     u64 started = gettime();
 
@@ -806,14 +962,14 @@ int main(void)
                     present_empty();
                     break;
                 }
-                now = gettime();
+                now = frame_start;
                 elapsed = diff_msec(previous_frame, now);
                 previous_frame = now;
                 held = map_buttons(WPAD_ButtonsHeld(controller_channel));
                 pressed = map_buttons(down);
                 reaktorvagt_game_advance(&game, held, pressed, elapsed);
-                (void)reaktorvagt_game_take_events(&game);
-                run_frame();
+                handle_game_events(reaktorvagt_game_take_events(&game));
+                run_frame(frame_start);
                 break;
             }
             case PHASE_ERROR:
