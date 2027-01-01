@@ -2,17 +2,23 @@
 
 ## Aktuel status
 
-Prototype A er åbnet efter stopportbeslutningen. Den portable spilkerne og en separat Wii programdel er implementeret og kompileret med devkitPPC og libogc 3.0.4. DOL, WBFS og det statiske PPCkernearkiv er bygget og valideret automatisk. Den foregående GRFP03-artefakt er kørt på den fysiske Wii og nåede sejr efter fjendens nederlag, men den nonstokastiske instans rapporterede samtidig frysning og blink. Den rettede artefakt er endnu ikke fysisk gentestet, og prototypeporten er derfor ikke bestået.
+Prototype A er åbnet efter stopportbeslutningen. Den portable spilkerne og en separat Wii programdel er implementeret og kompileret med devkitPPC og libogc 3.0.4. DOL, WBFS og det statiske PPCkernearkiv er bygget og valideret automatisk. Den nonstokastiske instans har efter fysisk afprøvning meldt, at forløbet er OK bortset fra helbred ved kontrolpunktet og manglende hørbar lyd. PLUS genstarter fint, og de blå flader er identificeret som spillebanen. Den tidligere rapport om frysning efter sejr og mistanken om en grafikfejl er derfor ikke længere åbne fejl.
 
-Det aktuelle checkpoint fryser spillets klokke og angrebstimeren i sejr- og tabtilstand, ignorerer nye impulser undtagen PLUS og udelader den døde fjende fra både HUD og GX-vertexstrømmen. Tidspunkter for kold og varm indlæsning, ekstreme data, rå målerækkefølge, intervalvisning, lagrede impulser ved genforbindelse, kontrolpunkt gennem vægge og fjendens fastkørsel er også rettet. Måleserier for varm genindlæsning og frigivelse er adskilt, og rå arbejdstids- og intervalprøver bevares kronologisk. Disse ændringer er ikke en fysisk måling eller en ny stopportvurdering.
+Det aktuelle checkpoint genopfylder helbred ved hver ny indgang i et aktivt kontrolpunkt og viser fremgangsmåden i HUD’en. Baggrunds- og effektstemmernes meget lave lydstyrker er hævet til 255, og HUD’en viser nu ASND-status samt antallet af aktive stemmer. De genererede lydprøver er kontrolleret og ikke stille. Det er ikke bevist, at lydstyrken var hele årsagen til den manglende lyd, og den nye artefakt er ikke fysisk gentestet. Portable tests, sanitizere, stopporttests, devkitPPC-kompilering og to byteidentiske pakkebygninger er bestået. Prototypeporten er fortsat ikke bestået, og ekstern eksport af rå måleprøver mangler stadig.
 
 ## Registreret sejrsobservation
 
-Det uploadede billede `_DSF7419.JPG` fylder 1.601.811 byte og har SHA256 `4e2fba3566605ad1ae179d4a8810112437e0cfabc7d152d3e49b7d3690e8f328`. Det viser `HELBRED 4`, `FJENDE 0`, `TICK 3049`, `BILLEDER 3106`, `KOLD 239 MS`, `MEM1 MIN/START 22888384 B`, `MEM2 MIN/START 54302592 B`, `MAALING 3106/6000 BILLEDER` og teksten `REAKTOREN ER SIKRET - PLUS: GENSTART`. Samtidig ses blå grafikflader og `FJENDE: FORFOELGER`. Billedet er ét fotografi, ikke en videosekvens eller et SHA256-bevis for den kørende WBFS. Den senest distribuerede foregående pakke havde WBFS SHA256 `c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0`; identiteten af den fysisk kørende fil er ikke uafhængigt bekræftet af fotografiet.
+Det uploadede billede `_DSF7419.JPG` fylder 1.601.811 byte og har SHA256 `4e2fba3566605ad1ae179d4a8810112437e0cfabc7d152d3e49b7d3690e8f328`. Det viser `HELBRED 4`, `FJENDE 0`, `TICK 3049`, `BILLEDER 3106`, `KOLD 239 MS`, `MEM1 MIN/START 22888384 B`, `MEM2 MIN/START 54302592 B`, `MAALING 3106/6000 BILLEDER` og teksten `REAKTOREN ER SIKRET - PLUS: GENSTART`. Samtidig ses blå flader og `FJENDE: FORFOELGER`. Billedet er ét fotografi, ikke en videosekvens eller et SHA256-bevis for den kørende WBFS. Den distribuerede pakke havde WBFS SHA256 `c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0`; identiteten af den fysisk kørende fil er ikke uafhængigt bekræftet af fotografiet. Den nonstokastiske instans har senere identificeret de blå flader som spillebanen og bekræftet, at PLUS genstarter fint.
 
-En portabel reproduktion før rettelsen viste, at fem yderligere billeder efter sejr ændrede `TICK` fra 1 til 6 og lod `player_attack_steps` forblive 5 med `attack_strength = 0.833333`. Efter rettelsen er tilsvarende værdier `TICK = 1`, `player_attack_steps = 0` og `attack_strength = 0`. Dette dokumenterer tilstandsfejlen, men beviser ikke, at den er hele årsagen til det fysiske blink. Den rettede WBFS skal observeres separat på Wii.
+En portabel reproduktion før terminalrettelsen viste, at fem yderligere billeder efter sejr ændrede `TICK` fra 1 til 6 og lod `player_attack_steps` forblive 5 med `attack_strength = 0.833333`. Efter rettelsen er tilsvarende værdier `TICK = 1`, `player_attack_steps = 0` og `attack_strength = 0`. Dette dokumenterer tilstandsfejlen, men beviser ikke en fysisk årsag til den oprindelige rapport. Sejr er en tilsigtet pause med udtrykkelig PLUS-genstart, ikke i sig selv en dokumenteret frysning.
 
 Stopportkilden under `program/` og stopportartefakterne under `artefakter/` er ikke ændret af prototypesporet.
+
+## Registreret afprøvning før kontrolpunkts- og lydrettelsen
+
+Den nonstokastiske instans meldte efter den seneste fysiske afprøvning, at alt var OK bortset fra to funktioner: Det var ikke muligt at finde ud af at få helbred fra kontrolpunktet, og der var ingen lyd i spillet. Den tidligere kode kunne kun genopfylde helbred ved kontrolpunktets første aktivering. Hvis aktiveringen skete ved fuldt helbred, kunne senere skade ikke genopfyldes på samme sted. Den nye kantudløste logik og regressionstests er beskrevet nedenfor, men virkningen skal stadig observeres på Wii.
+
+Det seneste registrerede billede `_DSF7423.JPG` viser blandt andet `HELBRED 4`, `FJENDE 0`, `TICK 706`, `FJENDE: BESEJRET`, `KONTROLPUNKT: IKKE AKTIV`, `BILLEDER 1473`, `KOLD 239 MS`, `MEM1 MIN 22888096 B` og `MEM2 MIN 54302592 B`. Billedet er diagnostik og hverken et identitetsbevis for WBFS eller en fuld måleserie. Den efterfølgende afprøvningsrapport er det gældende grundlag for de to resterende funktionsfejl.
 
 ## Opdeling
 
@@ -22,7 +28,7 @@ Stopportkilden under `program/` og stopportartefakterne under `artefakter/` er i
 - `motor/measurement.c` og `measurement.h` indeholder faste pladser til 6.000 arbejdstids- og intervalprøver, et separat indeksarray til percentileberegning, FNV-1a-identiteter og faste treserier for varm genindlæsning og frigivelse.
 - `reaktorvagt/source/game.c` og `game.h` indeholder spillerbevægelse, nærkamp, helbred, fjendens patrulje-, forfølgelses- og angrebsfaser, cachede navigationsmål, kontrolpunkt, genstart samt sejr- og tabtilstande. Inddatakanter gemmes til næste faste skridt og bruges kun én gang. Sejr- og tabtilstande fryser klokken, nulstiller angrebstimeren og accepterer kun PLUS som ny handling.
 - `reaktorvagt/source/content.c` og `content.h` validerer binære bane- og regeldata. Ugyldige størrelser, magiske værdier, koordinater, regelgrænser og blokerede startpositioner afvises før spiltilstanden oprettes.
-- `reaktorvagt/source/main.c` indeholder Wii programdelen med A-baseret controllertildeling, synlig pause ved afbrydelse, direkte asynkron discadgang, FST-opslag, ASND, GX, kameraadapter, hændelseslyd, animation og ASCIIbrugerflade.
+- `reaktorvagt/source/main.c` indeholder Wii programdelen med A-baseret controllertildeling, synlig pause ved afbrydelse, direkte asynkron discadgang, FST-opslag, ASND, GX, kameraadapter, hændelseslyd, animation og ASCIIbrugerflade. HUD’en viser kontrolpunktsinstruks samt ASNDs pause- og stemmestatus gennem `ASND_Is_Paused()` og `ASND_StatusVoice()`.
 - `reaktorvagt/data/` indeholder den kompakte bane, justerbare regler, grafikbeskrivelser og original deterministisk lyd.
 - `scripts/pak_reaktorvagt_data.py` frembringer `level.bin`, `graphics.bin` og `audio.bin` med standardbiblioteket i Python. To genereringer skal være byteidentiske.
 
@@ -51,9 +57,11 @@ Spilleren bevæger sig med retningsinddata og angriber med en kantudløst angreb
 
 Fjendens patruljering og forfølgelse bruger samme cachede navigation. En direkte fri linje bruges med det samme. Ellers genberegnes synlighedsgrafen kun når omvejspunktet er nået, målet har flyttet sig væsentligt, eller navigationstilstanden er ugyldig. Skift af tilstand invaliderer cachen. En manglende rute giver intet bevægelsesskridt i stedet for et gættet mål.
 
-Et kontrolpunkt aktiveres ved nærhed og fri siglinje, genopfylder spillerens helbred og bruges ved genstart. Nul fjendehelbred giver sejrstilstand; nul spillerhelbred giver tabtilstand. I begge terminaltilstande standses yderligere faste skridt, klokken fryses, angrebstimeren nulstilles, og andre impulser end PLUS ignoreres. Den døde fjende vises som `BESEJRET` og udelades fra gengivelsen, så vertexantallet og de faktisk udsendte kuber stemmer overens. Genstart er udtrykkelig og ændrer ikke de numeriske kontraktbudgetter. Spillets hændelser afspilles på separate ASND-effektstemmer, mens de fire baggrundsstemmer fortsætter.
+Et kontrolpunkt aktiveres ved nærhed og fri siglinje og bruges ved genstart. Første aktivering udløser en hændelse også ved fuldt helbred. Ved hver senere ny indgang genopfyldes et skadet helbred til regelværdien og udløser én hændelse. Fortsat ophold inde i radius genopfylder ikke gentagne gange og udløser ikke nye hændelser. Spilleren skal derfor forlade og gå ind i kontrolpunktet igen efter skade; denne instruks vises i HUD’en. Nul fjendehelbred giver sejrstilstand; nul spillerhelbred giver tabtilstand. I begge terminaltilstande standses yderligere faste skridt, klokken fryses, angrebstimeren nulstilles, og andre impulser end PLUS ignoreres. Den døde fjende vises som `BESEJRET` og udelades fra gengivelsen, så vertexantallet og de faktisk udsendte kuber stemmer overens. Genstart er udtrykkelig og ændrer ikke de numeriske kontraktbudgetter. Spillets hændelser afspilles på separate ASND-effektstemmer, mens de fire baggrundsstemmer fortsætter.
 
 Wii programdelen kræver et registreret A-tryk på den kanal der vælges. Et A-tryk kan registreres før WPAD-kanalen er klar, og den valgte kanal vises under ventetiden. Hvis den aktive controller afbrydes, pauses simulationen, lagrede inddataimpulser nulstilles, og en genforbindelsesskærm kræver et nyt A-tryk. Impulser nulstilles også ved selve genoptagelsen. Retningsknapperne bevæger spilleren, A angriber, PLUS genstarter efter sejr eller tab, MINUS frigiver og genindlæser banen, og HOME afslutter når intet IOS-kald er aktivt. Der er ingen blinde inddataordrer under sort skærm.
+
+Lydfilen er kontrolleret som `SPA1` version 1 med 48.000 Hz, 16 stemmer og 4.800 bigendian prøver på 16 bit pr. stemme. Alle 16 stemmer har ikke-nulprøver, og testscriptet kontrollerer dette automatisk. De tidligere baggrundsstyrker på 12 og effektstyrker på 45–95 var meget lave i forhold til prøvernes amplituder. Det nye checkpoint bruger 255 for både baggrund og effekter uden at ændre lyddataene. HUD-linjen `LYD` skelner mellem ikke startet, pauset, fejl og klar samt viser aktive stemmer ud af 12; mindst fire baggrundsstemmer forventes. Statuskontrollen aflæser ASND-flag og beviser ikke i sig selv hørbar lyd på TV’et. Den fysiske rodårsag er derfor først afklaret, når den nye pakke er afprøvet med både statusaflæsning og lytning.
 
 ## Måling og diagnostik
 
@@ -76,14 +84,16 @@ Venting på disc viser ikke en ny HUD- og GX-præsentation for hvert ventende bi
 Følgende filer ligger i `reaktorvagt/artefakter/`:
 
 ```text
-0b65a2491fe9a6abb0ed268ebd26e5a7dd87a62cbecd5de7a0ebce2558418395  reaktorvagt.dol
-c555bc70b0cec736846f36537f51c73e41712cff5857f3bcdd8dc502bb43d71c  reaktorvagt [GRFP03].wbfs
-81e8411667a66d3ff99da09f68bd3490b5d3fc178ccb8dbfc8b62efc31581dbd  libreaktorvagt_core.a
+558653434d6616a1de76a59297213f74cd1ebbc3cc300194f819ce9ca32ee632  reaktorvagt.dol
+0b3a5c74e644ce55e6ae4e26a62fdb7692bd2fe47017e7df5a5d0ea80f56796b  reaktorvagt [GRFP03].wbfs
+bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
 ```
 
-Artefaktcommit for alle tre filer er `7b655ff5d2b266475e1a2bfbf3a8bb9386c28aef`.
+Artefaktcommit for alle tre filer er `892a6e105c0693a3b91d7648b0a578491ba3045d`.
 
-DOL fylder 384.544 byte, WBFS fylder 8 MiB og det debugstrippede kernearkiv fylder 28.168 byte. DiscID er `GRFP03`, titlen er `reaktorvagt`, regionen er `EUROPE`, IOS er 53 og `common_key_index` er 0. FST indeholder præcist `reaktorvagt/level.bin`, `reaktorvagt/graphics.bin` og `reaktorvagt/audio.bin`.
+DOL fylder 385.312 byte, WBFS fylder 8 MiB og det debugstrippede kernearkiv fylder 28.180 byte. DiscID er `GRFP03`, titlen er `reaktorvagt`, regionen er `EUROPE`, IOS er 53 og `common_key_index` er 0. FST indeholder præcist `reaktorvagt/level.bin`, `reaktorvagt/graphics.bin` og `reaktorvagt/audio.bin`.
+
+Den umiddelbart foregående pakke fra commit `7b655ff5d2b266475e1a2bfbf3a8bb9386c28aef` bevares som historik med DOL SHA256 `0b65a2491fe9a6abb0ed268ebd26e5a7dd87a62cbecd5de7a0ebce2558418395`, WBFS SHA256 `c555bc70b0cec736846f36537f51c73e41712cff5857f3bcdd8dc502bb43d71c` og kernearkiv SHA256 `81e8411667a66d3ff99da09f68bd3490b5d3fc178ccb8dbfc8b62efc31581dbd`. Dens DOL fyldte 384.544 byte og kernearkivet 28.168 byte.
 
 Den foregående pakke fra commit `f83b2628550e6eead4a7c0be6742c3ae69f9e1c7` bevares som historik med DOL SHA256 `d1dfba32f8f5641b18a3d9f4a71276353b064bc20f8c42d52062ed71c97dbead`, WBFS SHA256 `c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0` og kernearkiv SHA256 `52c8e96ec050c148306a9c6b53bd6011ba4790d5a25530557dd4537c1f122a01`. Dens DOL fyldte 384.256 byte og kernearkivet 27.976 byte.
 
@@ -105,7 +115,7 @@ python3 scripts/reaktorvagt_destination.py forbered --usb-sti "/sti/til/USB"
 
 Scriptet henter WBFS fra raw.githubusercontent.com med det fulde artefaktcommit, kontrollerer SHA256 før og efter kopiering og skriver atomart til `wbfs/reaktorvagt [GRFP03].wbfs`. En afvigende eksisterende fil afvises. `--opdater` flytter den først til en unik `kontrol-backup-`-mappe og forsøger gendannelse hvis erstatningen fejler. Scriptet starter ikke Wii og bestiller ingen manuelle tests.
 
-Destinationsscriptet er opdateret til artefaktcommit `7b655ff5d2b266475e1a2bfbf3a8bb9386c28aef` og WBFS SHA256 `c555bc70b0cec736846f36537f51c73e41712cff5857f3bcdd8dc502bb43d71c`. Den fastlåste rawURL er downloadkontrolleret efter publicering til en midlertidig mappe med bekræftet WBFS SHA256 `c555bc70b0cec736846f36537f51c73e41712cff5857f3bcdd8dc502bb43d71c`. Tidligere rawdownloadkontroller tilhører tidligere artefakter. Sandkassen har ikke ændret den fysiske USB eller Wii. Den foregående artefakt er observeret på Wii; den rettede fil skal installeres gennem det opdaterede script før en ny fysisk observation.
+Destinationsscriptet er opdateret til artefaktcommit `892a6e105c0693a3b91d7648b0a578491ba3045d` og WBFS SHA256 `0b3a5c74e644ce55e6ae4e26a62fdb7692bd2fe47017e7df5a5d0ea80f56796b`. Den fastlåste rawURL er downloadkontrolleret efter publicering til en midlertidig mappe med samme bekræftede WBFS SHA256. Tidligere rawdownloadkontroller tilhører tidligere artefakter. Sandkassen har ikke ændret den fysiske USB eller Wii. Den nye fil skal installeres gennem det opdaterede script før en ny fysisk observation. En afvigende eksisterende WBFS kræver et udtrykkeligt opdateringsvalg med `--opdater`, som bevarer den foregående fil i en unik backupmappe.
 
 ## Verifikation
 
@@ -115,9 +125,9 @@ Kør de portable kontroller med:
 python3 scripts/test_reaktorvagt.py
 ```
 
-Testprogrammet kompilerer med strenge C99-advarsler og kontrollerer klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, blokerede startpositioner, ekstreme regelværdier, kamp og angrebscooldown, frontsektor, siglinje, inddata ved nul og to skridt, impulsnulstilling, controllervalg med forsinket kanal, kontrolpunkt bag væg, navigation rundt om en væg, navigation på den aktuelle bane, fjendeadfærd samt determinisme. Sejrsregressionen kontrollerer frosset klokke, nul angrebsstyrke, ignorerede angrebsimpulser og bevaret PLUS-genstart. Statiske kontroller beskytter desuden at den døde fjende både udelades fra vertexantallet og fra de udsendte kuber.
+Testprogrammet kompilerer med strenge C99-advarsler og kontrollerer klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, blokerede startpositioner, ekstreme regelværdier, kamp og angrebscooldown, frontsektor, siglinje, inddata ved nul og to skridt, impulsnulstilling, controllervalg med forsinket kanal, kontrolpunkt bag væg, navigation rundt om en væg, navigation på den aktuelle bane, fjendeadfærd samt determinisme. Kontrolpunktsregressionen kontrollerer første aktivering, at skade ikke genopfyldes under fortsat ophold, genopfyldning ved ny indgang efter at have forladt radius, én hændelse pr. genopfyldning og genstart på et aktivt kontrolpunkt uden en falsk ny hændelse. Sejrsregressionen kontrollerer frosset klokke, nul angrebsstyrke, ignorerede angrebsimpulser og bevaret PLUS-genstart. Statiske kontroller beskytter desuden at den døde fjende både udelades fra vertexantallet og fra de udsendte kuber.
 
-Måletests kontrollerer usorterede percentilinddata, uændret rå rækkefølge, en kendt FNV-1a-vektor, intervalgrænsen 60/5.999, manglende intervaller og at en fjerde værdi ikke ændrer en treserie. Statiske kontroller beskytter placeringen af tidspunkterne for kold og varm indlæsning samt Wii-kobling, RGB8-format, discstier, hændelseslyd, genforbindelse og kernearkivets moduler. Seks destinationstilfælde kontrollerer kopiering, gentagelse, hashafvisning, backup og commit-pin.
+Måletests kontrollerer usorterede percentilinddata, uændret rå rækkefølge, en kendt FNV-1a-vektor, intervalgrænsen 60/5.999, manglende intervaller og at en fjerde værdi ikke ændrer en treserie. Statiske kontroller beskytter placeringen af tidspunkterne for kold og varm indlæsning samt Wii-kobling, RGB8-format, discstier, hændelseslyd, ASND-status, kontrolpunktsinstruks, genforbindelse og kernearkivets moduler. Seks destinationstilfælde kontrollerer kopiering, gentagelse, hashafvisning, backup og commit-pin.
 
 Følgende kontroller er kørt med bestået resultat efter rettelserne:
 
@@ -128,11 +138,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_stopport.py
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_reaktorvagt.sh
 ```
 
-DevkitPPC-kompilering og to fulde pakkebygninger er også bestået. Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. [CI-kørsel 53130557850](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53130557850) tilhører den foregående pakke og commit `3fbdef569bb95840f79ddd7ac87e131d4be8e53a`. Kompilering, hashkontrol og portable tests er ikke en fysisk prototypebeståelse. Den foregående `GRFP03`-artefakt har en registreret Wii-observation med sejr og efterfølgende frysning/blink. Den rettede artefakt har ingen registreret fysisk beståelse eller subjektiv spilbarhedsvurdering endnu.
+DevkitPPC-kompilering og to fulde pakkebygninger er også bestået. Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. [CI-kørsel 53134274876](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53134274876) tilhører den foregående pinkommit `1bf17d424620d5a9305c309b0bff85c7efeda67e` og er ikke kontrol af den nye pakke. Kompilering, hashkontrol og portable tests er ikke en fysisk prototypebeståelse. Den seneste fysiske rapport er OK bortset fra manglende kontrolpunktsheling og manglende hørbar lyd. Den nye artefakt har endnu ingen registreret fysisk gentest, og prototype A er derfor ikke registreret som bestået.
 
 ## Næste afgrænsede trin
 
-1. Den rettede WBFS skal installeres gennem det opdaterede destinationsscript og startes på Wii. Den afgrænsede gentest skal først kontrollere sejr efter fjendens nederlag, stabilt billede uden blå grafikflader, `FJENDE: BESEJRET`, frosset `TICK` og PLUS-genstart. Derefter kan bevægelse, kamp med siglinje, fjendens navigation, hændelseslyd, controllerafbrydelse og genforbindelse, kontrolpunkt, tab og genindlæsning med MINUS observeres.
-2. Registrer tider for kold indlæsning, varm genindlæsning og frigivelse samt MEM1 og MEM2 på Wii. Gennemfør tre separate kolde starter, de viste treserier og ti frigivelsescykler før en kontraktvurdering.
-3. Etablér en kontrolleret metode til eksport af de rå arbejdstids- og intervalprøver. FNV-identiteterne alene er ikke tilstrækkelige som rådataarkiv.
-4. Bevar kernearkivets SHA256 og ændringsoversigt til den senere genbrugstest med prototype B. Samarbejdsudvidelsen og indholdsudvidelsen åbnes ikke af dette checkpoint.
+1. Den nye WBFS skal installeres gennem det opdaterede destinationsscript og startes på Wii. Den afgrænsede gentest skal kun kontrollere de to rapporterede fejl: Læs `LYD`-linjens status og aktive stemmer, og lyt efter baggrundslyd og en hændelseseffekt. Tag derefter skade, forlad kontrolpunktets radius, gå ind igen og kontrollér, at `HELBRED` genopfyldes til 5. Sejr, PLUS-genstart og spillebanens blå flader skal ikke genundersøges som åbne fejl.
+2. Først når de funktionelle forløb er bekræftet, registreres tider for kold indlæsning, varm genindlæsning og frigivelse samt MEM1 og MEM2 på Wii. Gennemfør derefter tre separate kolde starter, de viste treserier og ti frigivelsescykler før en kontraktvurdering. Den aktuelle rettelse bestiller ikke disse fulde serier endnu.
+3. Etablér en kontrolleret metode til eksport af de rå arbejdstids- og intervalprøver før de fulde måleserier. FNV-identiteterne alene er ikke tilstrækkelige som rådataarkiv.
+4. Bevar kernearkivets SHA256 og ændringsoversigt til den senere genbrugstest med prototype B. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes ikke af dette checkpoint.

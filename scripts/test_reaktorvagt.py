@@ -2,6 +2,7 @@
 import os
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,23 @@ def validate_wii_wiring():
         raise RuntimeError("De nye portable moduler skal indgå i kernearkivet")
 
 
+def validate_audio(path):
+    data = path.read_bytes()
+    magic, version, voices, rate, samples, reserved0, reserved1, reserved2 = struct.unpack_from(
+        ">4s7I", data, 0
+    )
+    if (magic != b"SPA1" or version != 1 or voices != 16 or rate != 48000
+            or samples != 4800 or (reserved0, reserved1, reserved2) != (0, 0, 0)):
+        raise RuntimeError("Ugyldig Reaktorvagt-lydheader")
+    stride = samples * 2
+    if len(data) != 32 + voices * stride:
+        raise RuntimeError("Ugyldig Reaktorvagt-lydstørrelse")
+    for voice in range(voices):
+        values = struct.unpack_from(f">{samples}h", data, 32 + voice * stride)
+        if not any(values):
+            raise RuntimeError(f"Lydstemme {voice} er stille")
+
+
 def main():
     validate_wii_wiring()
     with tempfile.TemporaryDirectory(prefix="reaktorvagt-tests-") as temporary:
@@ -94,6 +112,7 @@ def main():
             actual = (first / name).stat().st_size
             if actual != size:
                 raise RuntimeError(f"{name}: forventede {size} byte, fik {actual}")
+        validate_audio(first / "audio.bin")
         compiler = shlex.split(os.environ.get("CC", "cc"))
         executable = base / "test_reaktorvagt"
         run(compiler + [
@@ -140,6 +159,7 @@ def main():
         print(result.stdout.strip())
         print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
         print("Reaktorvagttests: deterministiske data samt ugyldige regler, startpositioner og ekstreme vaerdier afvist")
+        print("Reaktorvagttests: 16 lydstemmer med ikke-nulprøver OK")
         print("Reaktorvagttests: 6 destinationstilfælde OK")
 
 
