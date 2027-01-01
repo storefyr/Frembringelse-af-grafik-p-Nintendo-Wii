@@ -51,7 +51,19 @@ DOL fylder 384.384 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den foregående
 
 Kontrolpunktsheling og lyd skal ikke gentestes. Standardartefakten `GRFP03` forbliver byteidentisk med den fysisk accepterede pakke. Prototype A er ikke fuldt bestået, før de gældende kontraktmålinger er fysisk dokumenteret.
 
-## Aktuel Reaktorvagtstatus: USB-fejl og direkte portdiagnose
+## Aktuel Reaktorvagtstatus: IOS 53-rutekontrol bygget
+
+Den nye separate diagnostik bruger artefaktcommit `5e4d559f8f6336eca958f79d817e534f158a7020`, build-ID `944F24498A156B32`, DiscID `GRFP04`, titlen `reaktorvagt-maaling` og IOS 53. Formålet er at aflæse den klassiske eksterne `OH0`-rute, som den første IOS 53-pilot ikke dokumenterede. IOS 53 er ikke på forhånd erklæret som løsning.
+
+```text
+3c110bbb58e7dd796d2cdd10e8b3661e7c1de54d234e133a17edc11c9ffa2f6b  reaktorvagt-maaling.dol
+224e264315c66dd39ad937d1697a4938c4f13da50643bb177fe6f7b69f6578d4  reaktorvagt-maaling [GRFP04].wbfs
+bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
+```
+
+DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To fulde diagnostiske bygninger var byteidentiske. Portable tests, sanitizere, destinationstests, WIT-validering og artefakthashkontroller bestod. Standardartefakten `GRFP03` blev genbygget byteidentisk med DOL SHA256 `3860ff6e42211b57abe4ce5804a5b6148aa9df9082944145929e8c75f6191c5f` og WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef`. Den nye diagnostik er ikke fysisk afprøvet og har ikke skrevet en RVM1-fil. Næste trin er et separat udtrykkeligt opdateringsvalg med backup efterfulgt af kun én tidlig diagnose i den oprindelige USB-port. Fulde måleserier og controllerafbrydelser forbliver lukkede.
+
+## Historisk: USB-fejl og direkte portdiagnose
 
 Den første fysiske pilot brugte artefaktcommit `05043d8475cd63627841280960311eeda843ddfb`, build-ID `2A4D45535FE645B6` og IOS 53. Efter 6.000 billeder gav ét tryk på 2 `EKSPORT FEJL: USB MONTERING`. DOL SHA256 var `9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068`, og WBFS SHA256 var `317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5`.
 
@@ -61,7 +73,7 @@ Den efterfølgende tidlige diagnose med artefaktcommit `61e5299358e201de4a22176e
 
 Retry-pakken fra artefaktcommit `42878b1c86efb1256c818d825a29987387a39964` og build-ID `43DF2E36AB8BBF97` gav samme `USB DIAG INGEN 0` efter højest 5 sekunders ventetid. Dens DOL SHA256 var `afac4a4bdd72b194202a0ff29ae7b6484e4ad3ebfd0de5cb60d6028d7caa3801`, og WBFS SHA256 var `0daff07958e6233da03eb63e4d189a77c8412c02cbe2c1b0e960221452276c06`. Den enkle initialiseringsrace er derfor ikke en tilstrækkelig forklaring.
 
-### Nuværende direkte portdiagnose
+### Historisk direkte portdiagnose under IOS 58
 
 Artefaktcommit `d78d418cb00527f78a5ae4c1a75addc61786abe1` har build-ID `84641605E826EC2F` og beholder IOS 58. Standardartefakten `GRFP03` beholder IOS 53 og er genbygget byteidentisk.
 
@@ -90,7 +102,7 @@ Kildekontrollen mod libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` vis
 
 Det efterfølgende portskifte kunne ikke bruges som planlagt. Den nonstokastiske instans rapporterede: ”USB Loader GX kan ikke se USB-pinden, når lagerpinden sættes i den anden USB-port”. Da loaderen ikke kunne se lageret, kunne den uændrede `GRFP04` ikke startes derfra, og der fremkom ingen ny `USB DIAG`. Portskiftet er derfor hverken en bestået eller en afsluttet spildiagnose. Den anden port afvises som testroute, og samme lager skal tilbage i den oprindelige port.
 
-Næste programmelkontrol forbereder en ny `GRFP04` med IOS 53 for at aflæse den klassiske eksterne `OH0`-rute. Den publicerede artefakt fra commit `d78d418cb00527f78a5ae4c1a75addc61786abe1` forbliver IOS 58 historik, indtil et nyt artefaktcheckpoint er publiceret. Formålet er at få de rutedata, som den første IOS 53-pilot ikke aflæste. IOS 53 er ikke på forhånd erklæret som løsning. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
+Den efterfølgende IOS 53-rutekontrol er nu bygget og registreret i den aktuelle status øverst. Artefakten fra commit `d78d418cb00527f78a5ae4c1a75addc61786abe1` bevares udelukkende som IOS 58 historik. Den nye diagnostik afventer et separat opdateringsvalg og er ikke fysisk afprøvet. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
