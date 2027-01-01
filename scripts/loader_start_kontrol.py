@@ -59,8 +59,7 @@ def er_almindelig_fil(root, path):
 
 
 def spring_mappe_over(name):
-    normalized = normaliseret(name)
-    return normalized in SPRING_OVER or normalized.startswith("kontrolbackup")
+    return normaliseret(name) in SPRING_OVER
 
 
 def unike_filer(root, paths):

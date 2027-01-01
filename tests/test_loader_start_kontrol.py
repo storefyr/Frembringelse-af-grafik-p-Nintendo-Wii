@@ -121,6 +121,10 @@ class LoaderStartKontrolTests(unittest.TestCase):
         )
         forwarder = elsewhere / "forwarder.dol"
         forwarder.write_bytes(make_dol())
+        backup = self.usb / "kontrol-backup-test" / "apps" / "usbloader_gx"
+        backup.mkdir(parents=True)
+        (backup / "boot.dol").write_bytes(make_dol())
+        (backup / "GXGlobal.cfg").write_text("LoaderIOS = 250\n", encoding="utf-8")
         before = snapshot(self.media)
         result, output, errors = self.run_main("--rod", str(self.usb))
         self.assertEqual(result, 0, errors)
@@ -130,6 +134,9 @@ class LoaderStartKontrolTests(unittest.TestCase):
         self.assertIn("GameIOS = 258", output)
         self.assertIn("Startkandidat: elsewhere/forwarder.dol", output)
         self.assertIn(hashlib.sha256(forwarder.read_bytes()).hexdigest(), output)
+        self.assertIn("Loadermappe: kontrol-backup-test/apps/usbloader_gx", output)
+        self.assertIn("DOL: kontrol-backup-test/apps/usbloader_gx/boot.dol", output)
+        self.assertIn("LoaderIOS = 250", output)
         self.assertNotIn("hemmelig", output)
         self.assertEqual(snapshot(self.media), before)
 
