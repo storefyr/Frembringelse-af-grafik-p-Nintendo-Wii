@@ -222,7 +222,7 @@ def main():
         print("Reaktorvagttests: 10 RVM1-validatortilfælde OK")
         print("Reaktorvagttests: C-eksport og Python-validator er enige OK")
         print("Reaktorvagttests: 8 målingsdestinationstilfælde OK")
-        print("Loaderstartkontrol: 5 skrivebeskyttede tilfælde OK")
+        print("Loaderstartkontrol: 6 skrivebeskyttede tilfælde OK")
 
 
 if __name__ == "__main__":

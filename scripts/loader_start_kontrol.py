@@ -9,7 +9,10 @@ from pathlib import Path
 
 LOADER_MAPPER = {"usbloadergx"}
 LOADER_FILER = {"boot.dol", "gxglobal.cfg", "meta.xml", "arguments.txt"}
-SPRING_OVER = {"systemvolumeinformation", "recyclebin", "wbfs"}
+SPRING_OVER = {
+    "systemvolumeinformation", "recyclebin", "wbfs", "git", "images", "cache",
+    "theme", "themes", "language", "languages", "nands",
+}
 MAX_DOL_DATA = 16 * 1024 * 1024
 MAX_TEKS_DATA = 1024 * 1024
 FOELSOMME_DELE = ("password", "passcode", "unlock", "token", "secret", "private", "server", "address", "url", "key")
@@ -55,39 +58,52 @@ def er_almindelig_fil(root, path):
     return path.is_file()
 
 
-def loadermapper(root):
-    result = []
-    for parent in (root, root / "apps"):
-        if not parent.is_dir() or parent.is_symlink():
-            continue
-        for child in parent.iterdir():
-            if child.is_dir() and not child.is_symlink() and normaliseret(child.name) in LOADER_MAPPER:
-                result.append(child)
-    return sorted(set(result), key=lambda path: str(path).casefold())
+def spring_mappe_over(name):
+    normalized = normaliseret(name)
+    return normalized in SPRING_OVER or normalized.startswith("kontrolbackup")
 
 
-def find_loaderfiler(root):
-    candidates = [root / "boot.dol", root / "GXGlobal.cfg", root / "config" / "GXGlobal.cfg"]
-    for directory in loadermapper(root):
-        for current, dirnames, filenames in os.walk(directory, followlinks=False):
-            current_path = Path(current)
-            relative = current_path.relative_to(directory)
-            if len(relative.parts) >= 4:
-                dirnames[:] = []
-            else:
-                dirnames[:] = [
-                    name for name in dirnames
-                    if normaliseret(name) not in SPRING_OVER
-                    and not (current_path / name).is_symlink()
-                ]
-            for name in filenames:
-                if name.lower() in LOADER_FILER:
-                    candidates.append(current_path / name)
+def unike_filer(root, paths):
     unique = {}
-    for path in candidates:
+    for path in paths:
         if er_almindelig_fil(root, path):
             unique[str(path.absolute())] = path
     return sorted(unique.values(), key=lambda path: str(path.relative_to(root)).casefold())
+
+
+def find_struktur(root):
+    directories = []
+    detailed = []
+    candidates = []
+    for current, dirnames, filenames in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        relative = current_path.relative_to(root)
+        if len(relative.parts) >= 6:
+            dirnames[:] = []
+        else:
+            dirnames[:] = [
+                name for name in dirnames
+                if not spring_mappe_over(name) and not (current_path / name).is_symlink()
+            ]
+        if current_path != root and normaliseret(current_path.name) in LOADER_MAPPER:
+            directories.append(current_path)
+        in_loader = any(
+            current_path == directory or directory in current_path.parents
+            for directory in directories
+        )
+        for name in filenames:
+            path = current_path / name
+            lowered = name.lower()
+            normalized = normaliseret(name)
+            if lowered == "gxglobal.cfg" or (in_loader and lowered in LOADER_FILER) or (current_path == root and lowered == "boot.dol"):
+                detailed.append(path)
+            elif lowered == "boot.dol" or (
+                lowered.endswith((".dol", ".elf", ".wad"))
+                and any(part in normalized for part in ("loader", "gx", "forwarder"))
+            ):
+                candidates.append(path)
+    directories = sorted(set(directories), key=lambda path: str(path.relative_to(root)).casefold())
+    return directories, unike_filer(root, detailed), unike_filer(root, candidates)
 
 
 def read_limited(path, maximum):
@@ -202,6 +218,51 @@ def vis_arguments(root, path):
         print("    Relevante argumenter: INGEN FUNDET")
 
 
+def vis_navne(label, names, limit=24):
+    print(f"{label}{', '.join(names[:limit]) if names else 'INGEN'}")
+    if len(names) > limit:
+        print(f"    Yderligere {len(names) - limit} navne ikke vist")
+
+
+def vis_mappe(root, directory):
+    entries = sorted(directory.iterdir(), key=lambda path: path.name.casefold())
+    directories = [
+        ren_tekst(path.name) + "/" for path in entries
+        if path.is_dir() and not path.is_symlink()
+    ]
+    files = [ren_tekst(path.name) for path in entries if er_almindelig_fil(root, path)]
+    print(f"  Loadermappe: {directory.relative_to(root)}")
+    vis_navne("    Mapper: ", directories)
+    vis_navne("    Filer: ", files)
+
+
+def vis_rod(root):
+    entries = sorted(root.iterdir(), key=lambda path: path.name.casefold())
+    names = []
+    for path in entries:
+        if path.is_dir() and not path.is_symlink():
+            names.append(ren_tekst(path.name) + "/")
+        elif er_almindelig_fil(root, path):
+            names.append(ren_tekst(path.name))
+    vis_navne("  Rodindhold: ", names, limit=30)
+
+
+def vis_kandidater(root, paths):
+    if not paths:
+        print("  Andre startkandidater: INGEN FUNDET")
+        return
+    for path in paths[:40]:
+        size = path.stat().st_size
+        print(f"  Startkandidat: {path.relative_to(root)}")
+        print(f"    Størrelse: {size} byte")
+        if size <= MAX_DOL_DATA:
+            print(f"    SHA256: {sha256_file(path)}")
+        else:
+            print("    SHA256: IKKE BEREGNET (over 16 MiB)")
+    if len(paths) > 40:
+        print(f"    Yderligere {len(paths) - 40} kandidater ikke vist")
+
+
 def inspicer_medie(root):
     root = root.absolute()
     if not root.is_dir():
@@ -209,10 +270,15 @@ def inspicer_medie(root):
     if root.is_symlink():
         raise KontrolFejl(f"Mediets sti må ikke være et symlink: {root}")
     print(f"Medie: {root}")
-    files = find_loaderfiler(root)
+    directories, files, candidates = find_struktur(root)
+    if directories:
+        for directory in directories:
+            vis_mappe(root, directory)
+    else:
+        print("  Loadermapper: INGEN FUNDET")
+        vis_rod(root)
     if not files:
         print("  Loaderfiler: INGEN FUNDET på dette medie")
-        return
     for path in files:
         name = path.name.lower()
         if name == "boot.dol":
@@ -223,6 +289,7 @@ def inspicer_medie(root):
             vis_meta(root, path)
         elif name == "arguments.txt":
             vis_arguments(root, path)
+    vis_kandidater(root, [path for path in candidates if path not in files])
 
 
 def medie_rodder(media_roots, roots):

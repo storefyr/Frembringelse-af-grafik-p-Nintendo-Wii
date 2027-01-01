@@ -110,6 +110,29 @@ class LoaderStartKontrolTests(unittest.TestCase):
         self.assertNotIn("LoaderIOS", output)
         self.assertNotIn("GameIOS", output)
 
+    def test_mappestruktur_og_globale_kandidater_vises(self):
+        cover = self.loader / "images" / "2D" / "GRFP02.png"
+        cover.parent.mkdir(parents=True)
+        cover.write_bytes(b"cover")
+        elsewhere = self.usb / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "GXGlobal.cfg").write_text(
+            "GameIOS = 258\npassword = hemmelig\n", encoding="utf-8"
+        )
+        forwarder = elsewhere / "forwarder.dol"
+        forwarder.write_bytes(make_dol())
+        before = snapshot(self.media)
+        result, output, errors = self.run_main("--rod", str(self.usb))
+        self.assertEqual(result, 0, errors)
+        self.assertIn("Loadermappe: apps/usbloader_gx", output)
+        self.assertIn("Mapper: images/", output)
+        self.assertIn("Konfiguration: elsewhere/GXGlobal.cfg", output)
+        self.assertIn("GameIOS = 258", output)
+        self.assertIn("Startkandidat: elsewhere/forwarder.dol", output)
+        self.assertIn(hashlib.sha256(forwarder.read_bytes()).hexdigest(), output)
+        self.assertNotIn("hemmelig", output)
+        self.assertEqual(snapshot(self.media), before)
+
     def test_ugyldig_medierod_giver_fejl(self):
         missing = self.base / "mangler"
         result, output, errors = self.run_main("--media-rod", str(missing))
