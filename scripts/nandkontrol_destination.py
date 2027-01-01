@@ -53,9 +53,9 @@ def hent_kandidat(destination, local_source, url):
         detail = result.stderr.strip() or f"curl afsluttede med kode {result.returncode}"
         raise DestinationError(f"Download fejlede: {detail}")
 
-ARTEFAKT_COMMIT = "b79a5779b81a741c231546f58f7ab75b7c6c0241"
-FORVENTET_DOL_SHA256 = "772804c69b1ce9b441150ddc6ea2a26773a5a03ff8c34434b2d3e628c86a353d"
-FORVENTET_META_SHA256 = "2185ab882cccca9a761d4ae769f87c3555d8bb873b90b408419fbe02109a951f"
+ARTEFAKT_COMMIT = "519e602ba8b6fbe585a65076ffc40fe60741be9f"
+FORVENTET_DOL_SHA256 = "5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f"
+FORVENTET_META_SHA256 = "8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5"
 BASE_URL = (
     "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/"
     + ARTEFAKT_COMMIT

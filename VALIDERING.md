@@ -151,7 +151,24 @@ IOS 258 SIZE -106
 
 `UNEO`-resultatet dokumenterer title-ID, version `0x0200`, tre indholdsposter og størrelser. Indholdspost 2 på 882.816 byte matcher referencens `ForwarderV5.1.dol`, men den installerede kanals indholds-SHA1 blev ikke vist, så fuld identitet er ikke bevist. IOS-værdierne fra version 1.2 accepteres ikke som gyldige metadata. Kildegennemgangen fandt en konkret ECDSA-offsetfejl: signaturblokken er 128 byte, mens parseren og testdata brugte 124 byte. Den gamle parser fejler på de nye testvektorer. Det beviser en programfejl, men ikke signaturtypen for hvert fysisk resultat. Aktiv title-ID returnerede `-1017`, så aktiv IOS var stadig ukendt.
 
-**Næste trin:** Version 1.3 fra artefaktcommit `b79a5779b81a741c231546f58f7ab75b7c6c0241` retter ECDSA-offset til 128 byte og viser signaturtype og headerstørrelse ved parserfejl. Aktiv IOS og revision aflæses skrivebeskyttet med `IOS_GetVersion()` og `IOS_GetRevision()` i stedet for den mislykkede ES-title-ID-forespørgsel. Den samlede side og ét billede bevares. DOL SHA256 er `772804c69b1ce9b441150ddc6ea2a26773a5a03ff8c34434b2d3e628c86a353d`, og metadata-SHA256 er `2185ab882cccca9a761d4ae769f87c3555d8bb873b90b408419fbe02109a951f`. Otte TMD-tests og otte destinationstests, sanitizere og to byteidentiske bygninger bestod. Den gamle parser fejler korrekt på de nye tests. Version 1.3 er endnu ikke fysisk afprøvet. Erstatning af den installerede version 1.2 kræver et nyt udtrykkeligt opdateringsvalg og backup af hele mappen. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
+### Fysisk samlet NANDkontrol med version 1.3
+
+Version 1.3 blev installeret og aflæst som én samlet side. `_DSF7439.JPG` har SHA256 `1d29af0961663992d45fe2d99de53ccb6d4e5ba178cd4283d3de046bc0596e14`. De nye eller ændrede rå resultater var:
+
+```text
+AKTIV IOS 58 REV 6176
+IOS 58  PARSE -1000 SIG00010001 H320
+IOS 222 VFF00 N03 B02 S64
+IOS 223 VFF00 N03 B02 S64
+IOS 249 PARSE -1000 SIG00010001 H320
+IOS 250 VFF00 N03 B02 S64
+```
+
+`UNEO`-resultatet var uændret fra version 1.2. IOS 224, 245, 246, 247, 248 og 258 gav stadig `SIZE -106`. Den aktive IOS ved Homebrew Channel-opstart er dokumenteret som IOS 58 med revision 6176, men det er ikke nødvendigvis loaderens spil-IOS. IOS 58 og 249 brugte RSA-2048 med header på 320 byte, så ECDSA-rettelsen forklarer ikke disse resterende fejl. Version 1.3 viste ikke indholdstallet, og resultaterne accepteres derfor stadig ikke som færdigvaliderede metadata.
+
+Kildekontrollen fandt desuden, at NANDkontrol kun accepterede 16 indholdsposter, mens libogc definerer `MAX_NUM_TMD_CONTENTS` som 512. Det beviser en for snæver grænse, men ikke at indholdstallet var årsagen til de fysiske fejl.
+
+**Næste trin:** Version 1.4 fra artefaktcommit `519e602ba8b6fbe585a65076ffc40fe60741be9f` validerer op til 512 indholdsposter, gemmer kun de første 16 til visning og viser præcise parserfejlkoder samt indholdstallet. Fejlkoderne `-2001`–`-2005` skelner argumenter, signatur, header, antal og trunkering. Den samlede side, aktiv IOS/revision og ét billede bevares. DOL SHA256 er `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f`, og metadata-SHA256 er `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Ti TMD-tests og otte destinationstests, sanitizere og to byteidentiske bygninger bestod. Version 1.4 er endnu ikke fysisk afprøvet. Erstatning af den installerede version 1.3 kræver et nyt udtrykkeligt opdateringsvalg og backup af hele mappen. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 
