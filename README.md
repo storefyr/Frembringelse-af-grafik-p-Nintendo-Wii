@@ -4,7 +4,7 @@
 
 Depotet følger den reviderede strategi i [STRATEGI.md](STRATEGI.md) og den foreløbige kontrakt i [KONTRAKT.md](KONTRAKT.md). Det langsigtede mål er en original motor til actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde.
 
-Den aktuelle kode er den minimale, belastede test for maskinellets og kameraets stopport. Den er ikke prototype A. Den samlede stopportvurdering dokumenteres separat i [VALIDERING.md](VALIDERING.md).
+Den aktuelle stopportkode er den minimale, belastede test for maskinellets og kameraets stopport. Den samlede stopportvurdering dokumenteres separat i [VALIDERING.md](VALIDERING.md). Prototype A Reaktorvagt bygges i et separat spor med en portabel kerne under `motor/` og spilmodul under `reaktorvagt/`; stopportkilden og dens artefakt ændres ikke af dette spor.
 
 Programmet bygger på den bekræftede startkæde fra [Voxelibre-p-Nintendo-Wii](https://github.com/storefyr/Voxelibre-p-Nintendo-Wii) med IOS 53 og `common_key_index = 0`.
 
@@ -36,6 +36,10 @@ Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Den efterfølgende genbrugsbeslutning og kravmatrixen i [VALIDERING.md](VALIDERING.md) er det gældende grundlag for den lukkede stopport.
 
 Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Den nonstokastiske instans har rapporteret ni gennemførte controllerforløb og positive subjektive vurderinger. De tilhørende numeriske afbrydelsestider er ikke transskriberet, men den senere beslutning accepterer det rapporterede grundlag. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md), mens modtagne bilag og rapporter er registreret øverst samme sted. Stopporten er lukket efter den udtrykkelige genbrugsbeslutning. De historiske råværdier og deres oprindelige begrænsninger bevares i [VALIDERING.md](VALIDERING.md).
+
+## Reaktorvagt under opbygning
+
+Det første prototypecheckpoint indeholder faste simuleringsskridt med højest to indhentningsskridt, interpolation, kollision, spillerbevægelse, nærkamp, helbred, fjendens patrulje-, forfølgelses- og angrebsfaser, kontrolpunkt, genstart samt vinder- og tabtilstande. Banens geometri og regler ligger i deterministiske datafiler. `python3 scripts/test_reaktorvagt.py` passerer de portable tests, og workflowen kører dem som et selvstændigt trin. Wii-frontend, GX, lyd, fysisk indlæsning, PPCkernearkiv og destinationsvalidering er endnu ikke færdige. Den præcise afgrænsning står i [REAKTORVAGT.md](REAKTORVAGT.md).
 
 ## Cover til USB Loader GX
 
@@ -73,7 +77,7 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er derfor åbnet. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
+Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er åbnet og har nu et portabelt kernecheckpoint. Næste trin er den separate Wii-frontend og derefter fysisk enkeltspillervalidering. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
 
 En overskridelse af et gældende budget skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring. De bortfaldne controllergrænser må ikke genindføres som skjulte timeouts.
 

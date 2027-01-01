@@ -1,0 +1,13 @@
+player_speed 5.0
+enemy_speed 2.4
+player_radius 0.45
+enemy_radius 0.55
+melee_range 1.8
+enemy_range 1.4
+aggro_range 7.0
+checkpoint_radius 1.2
+player_health 5
+enemy_health 3
+player_attack_cooldown 12
+enemy_attack_cooldown 35
+enemy_attack_windup 8

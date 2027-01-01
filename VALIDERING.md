@@ -23,6 +23,20 @@ Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret kra
 
 Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
 
+## Reaktorvagt kernecheckpoint
+
+Den stokastiske symbolsyntetisator har oprettet et separat prototypespor uden ændringer under `program/` eller i stopportartefakterne. `motor/` indeholder generelle faste skridt, højest to indhentningsskridt, interpolation og kollision. `reaktorvagt/source/` indeholder spilmodulets bevægelse, nærkamp, helbred, fjendeadfærd, kontrolpunkt, genstart samt vinder- og tabtilstande. `scripts/pak_reaktorvagt_data.py` frembringer deterministiske bane-, grafik- og lyddata.
+
+Følgende kommando er kørt med bestået resultat:
+
+```bash
+python3 scripts/test_reaktorvagt.py
+```
+
+Resultatet dækker klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, kamp og angrebscooldown, kontrolpunkt og genstart, fjendeadfærd samt determinisme. To datagenereringer var byteidentiske, og ugyldige regler blev afvist. Workflowen kører nu samme script som et separat trin.
+
+Dette er et portabelt delresultat. Wii-frontend, GX-gengivelse, lydåbning, fysisk indlæsning, deterministisk PPCkernearkiv, ReaktorvagtDOL, ReaktorvagtWBFS og destinationsvalidering er ikke gennemført. Prototype A er derfor ikke registreret som bestået.
+
 ## Aktuelt automatisk resultat for stopporten
 
 Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sandkasse med:

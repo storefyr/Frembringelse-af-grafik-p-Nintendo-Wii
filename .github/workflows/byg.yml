@@ -25,6 +25,9 @@ jobs:
       - name: Kør portable stopporttests
         run: python3 scripts/test_stopport.py
 
+      - name: Kør portable Reaktorvagttests
+        run: python3 scripts/test_reaktorvagt.py
+
       - name: Bevar forventede kontrolsummer
         run: cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"
 
