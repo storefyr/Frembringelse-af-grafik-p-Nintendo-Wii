@@ -385,6 +385,6 @@ int main(int argc, char **argv)
         test_enemy_and_determinism() != 0) {
         return 1;
     }
-    puts("Reaktorvagttests: maaling, controller valg, klokke, kollision, data, kamp, siglinje, inddata kanter, kontrolpunkt, fjende og determinisme OK");
+    puts("Reaktorvagttests: maaling, controllervalg, klokke, kollision, data, kamp, siglinje, inddatakanter, kontrolpunkt, fjende og determinisme OK");
     return 0;
 }

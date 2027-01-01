@@ -43,7 +43,7 @@ def validate_wii_wiring():
         if text not in source:
             raise RuntimeError(f"Reaktorvagt Wii-koblingen mangler: {text}")
     if "motor_segment_blocked" not in game_source or "pending_pressed" not in game_source:
-        raise RuntimeError("Kamp og inddata kanter skal bruge de portable kontroller")
+        raise RuntimeError("Kamp og inddatakanter skal bruge de portable kontroller")
     if "DI_Init(" in source or "GX_RGBA8" in source:
         raise RuntimeError("Reaktorvagt må ikke genindføre de afviste disc- eller GX-formater")
     if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
