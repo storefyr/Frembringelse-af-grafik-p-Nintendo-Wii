@@ -100,7 +100,31 @@ Den sjette aflæsning fandt den fulde loader på `/run/media/cric/disk`. `apps/u
 
 `GXGlobal.cfg` fylder 3.869 byte og har SHA256 `daf7a1d8ed25b5f1aaaa750ef8f3369478a54728914e7094ff7ab5ff09a3c639`. Den viser `LoaderIOS = 249`, `cios = 249`, `quickboot = 0`, `partition = 0`, `returnTo = 554e454f`, `HomeMenu = 1`, `MultiplePartitions = 1`, `USBPort = 0`, `USBAutoMount = 1` og `BlockIOSReload = 2`. Det matcher de tidligere menuaflæsninger, men beviser ikke hvilken kopi der er aktiv, eller at IOS 249 er defekt. WAD-kandidaten i `.Trash-1000` skal ikke installeres.
 
-**Næste trin:** Den separate [NANDkontrol](NANDKONTROL.md) er bygget til skrivebeskyttet aflæsning af `UNEO`-kanalen og udvalgte IOS-title_metadata. DOL SHA256 er `5a9c47345932f3cff814fd138ef49731240f5bfe4051f113dd1d57b114de0732`, metadata-SHA256 er `c424cd7964c184a1950c234e3627fe742fe37e1b7b0e14f901608b7efcff4235`, og to bygninger var byteidentiske. Syv parser-tests, sanitizere og ELF-kontrol af kun læsesymboler bestod. Artefakten er ikke installeret eller fysisk afprøvet. `scripts/nandkontrol_destination.py` er nu fastlåst til artefaktcommit `c9f62bbb9f99e951e1deffb17626d83481104932`; syv destinationstests og et reelt raw-download med gentagelse bestod. En fysisk installation kræver stadig udtrykkeligt destinationsvalg og backup. Der bestilles ingen IOS-ændring, formatering, opdatering eller måleserie.
+### Fysisk NANDkontrol med direkte ISFS-læsning
+
+Den første NANDkontrol-version blev installeret på `/run/media/cric/disk` efter valget `Ny installation på disk` og blev startet fra Homebrew Channel. Artefaktcommit var `c9f62bbb9f99e951e1deffb17626d83481104932`, DOL SHA256 `5a9c47345932f3cff814fd138ef49731240f5bfe4051f113dd1d57b114de0732` og metadata-SHA256 `c424cd7964c184a1950c234e3627fe742fe37e1b7b0e14f901608b7efcff4235`. De fire modtagne sider er registreret her:
+
+| Billede | SHA256 | Side og råt resultat |
+|---|---|---|
+| `_DSF7434.JPG` | `e83d4a822483c116ca38a546dc2b6786771566032fe6505f6c26be133ebdbdb0` | Side 1/4, `UNEO`: `KAN IKKE LAESES: -102` |
+| `_DSF7435.JPG` | `8afc8cf76d59c0914eaad3978bc694281a2d8ce8cadb9853e6de9976e75898cf` | Side 2/4, IOS-oversigt som nedenfor |
+| `_DSF7436.JPG` | `4476aa50eaf2e3e9b4a16d68aa7187d0216163de879bdad5cf12d126abc2563c` | Side 3/4, IOS 249: `KAN IKKE LAESES: -102` |
+| `_DSF7437.JPG` | `e4434c182e7f5dff3154f2f5507ec15db806df9222bd7ae680f308bf564f2ae5` | Side 4/4, IOS 58: `KAN IKKE LAESES: -102` |
+
+```text
+IOS 58  FEJL -102    IOS 245 FEJL -106
+IOS 222 FEJL -102    IOS 246 FEJL -106
+IOS 223 FEJL -102    IOS 247 FEJL -106
+IOS 224 FEJL -106    IOS 248 FEJL -106
+IOS 249 FEJL -102    IOS 250 FEJL -102
+IOS 258 FEJL -106
+```
+
+Den anvendte ISFS-fejlkonvention skelner normalt mellem `-102` som rettighedsafvisning og `-106` som manglende sti. Da version 1.0 ikke aflæste den aktive IOS, og rettighedsfejl også kan afhænge af overmapper, beviser mønstret ikke endeligt, hvilke titler der er installerede, eller deres versioner. Det er foreneligt med, at `UNEO`, IOS 58, 222, 223, 249 og 250 findes, men ikke kan læses direkte med den daværende IOS. De seks `-106`-resultater er ikke et endeligt fraværsbevis på tværs af alle IOS.
+
+Version 1.0 brugte `ISFS_Open` direkte på `title.tmd`. Libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at funktionen returnerer det rå resultat fra `IOS_Open`. Resultatet dokumenterer derfor en afvisning i den direkte læsevej, ikke en defekt IOS 249 og ikke loaderfejlens endelige årsag.
+
+**Næste trin:** Version 1.1 fra artefaktcommit `ec36dd7741847f05843608d0ea918ceb837a1848` bruger de skrivebeskyttede ES-funktioner `ES_GetStoredTMDSize` og `ES_GetStoredTMD` i stedet for direkte ISFS-filåbning. Den viser også aktiv title-ID og fejltrinnet `SIZE`, `LAES` eller `PARSE`. DOL SHA256 er `4e070ec83d004107fdd4b7a8c45aafed887c8406a2f46d95f266307cc62ae565`, og metadata-SHA256 er `c4b27a8ed01a7eb2a7eed9a3ff9c2c43458c53f9678866027dad816645ee798e`. To bygninger var byteidentiske, og portable tests samt sanitizere bestod. Den nye version er endnu ikke fysisk afprøvet. Erstatning af den installerede version 1.0 kræver et nyt udtrykkeligt opdateringsvalg og backup af hele mappen. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 
