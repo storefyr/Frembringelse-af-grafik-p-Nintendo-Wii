@@ -26,6 +26,7 @@
 #include "measurement_export.h"
 #include "maaling_build.h"
 #include <fat.h>
+#include <ogc/usb.h>
 #include <ogc/usbstorage.h>
 #include <sys/stat.h>
 #endif
@@ -53,6 +54,8 @@
 
 #ifdef REAKTORVAGT_DIAGNOSTIC
 #define REAKTORVAGT_DISC_ID "GRFP04"
+#define REAKTORVAGT_USB_CLASS_MASS_STORAGE 0x08u
+#define REAKTORVAGT_USB_DIAG_DEVICES 8u
 #else
 #define REAKTORVAGT_DISC_ID "GRFP03"
 #endif
@@ -528,6 +531,70 @@ static int export_path_state(const char *path)
     return errno == ENOENT ? 1 : -1;
 }
 
+static void diagnose_usb_device(void)
+{
+    usb_device_entry devices[REAKTORVAGT_USB_DIAG_DEVICES];
+    usbstorage_handle device;
+    u8 count = 0;
+    u8 index;
+    u8 lun;
+    s32 result;
+    s32 max_lun;
+    s32 lun_result;
+    int have_error = 0;
+
+    memset(devices, 0, sizeof(devices));
+    result = USB_GetDeviceList(devices, REAKTORVAGT_USB_DIAG_DEVICES,
+        REAKTORVAGT_USB_CLASS_MASS_STORAGE, &count);
+    if (result < 0) {
+        snprintf(export_status, sizeof(export_status), "USB DIAG LIST %d", (int)result);
+        return;
+    }
+    for (index = 0u; index < count && index < REAKTORVAGT_USB_DIAG_DEVICES; index++) {
+        if (devices[index].vid == 0u || devices[index].pid == 0u) {
+            continue;
+        }
+        result = USBStorage_Open(&device, devices[index].device_id,
+            devices[index].vid, devices[index].pid);
+        if (result < 0) {
+            snprintf(export_status, sizeof(export_status), "USB DIAG OPEN %04X:%04X %d",
+                (unsigned)devices[index].vid, (unsigned)devices[index].pid, (int)result);
+            have_error = 1;
+            continue;
+        }
+        max_lun = USBStorage_GetMaxLUN(&device);
+        lun_result = -1;
+        for (lun = 0u; lun < max_lun && lun < REAKTORVAGT_USB_DIAG_DEVICES; lun++) {
+            lun_result = USBStorage_MountLUN(&device, lun);
+            if (lun_result >= 0) {
+                snprintf(export_status, sizeof(export_status), "USB DIAG OK %04X:%04X L%u",
+                    (unsigned)devices[index].vid, (unsigned)devices[index].pid,
+                    (unsigned)lun);
+                USBStorage_Close(&device);
+                return;
+            }
+        }
+        snprintf(export_status, sizeof(export_status), "USB DIAG LUN %04X:%04X %d",
+            (unsigned)devices[index].vid, (unsigned)devices[index].pid, (int)lun_result);
+        have_error = 1;
+        USBStorage_Close(&device);
+    }
+    if (!have_error) {
+        snprintf(export_status, sizeof(export_status), "USB DIAG INGEN %u", (unsigned)count);
+    }
+}
+
+static void diagnose_usb(void)
+{
+    export_attempted = 1;
+    if (!__io_usbstorage.startup()) {
+        snprintf(export_status, sizeof(export_status), "USB DIAG START");
+        return;
+    }
+    diagnose_usb_device();
+    __io_usbstorage.shutdown();
+}
+
 static void export_write_data(const u8 *data, size_t size)
 {
     char final_path[80];
@@ -543,7 +610,7 @@ static void export_write_data(const u8 *data, size_t size)
         return;
     }
     if (!__io_usbstorage.isInserted()) {
-        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB ENHED");
+        diagnose_usb_device();
         __io_usbstorage.shutdown();
         return;
     }
@@ -943,12 +1010,12 @@ static void draw_hud(void)
             cold_load_ms, warm_reload_ms, release_ms, reload_count);
         hud_row(11, "RETNING: BEVAEG  A: ANGREB");
 #ifdef REAKTORVAGT_DIAGNOSTIC
-        if (!measurement.complete) {
-            hud_row(12, "MAALING PAAGAAR");
-        } else if (!export_attempted) {
-            hud_row(12, "2: EKSPORT TIL USB");
-        } else {
+        if (export_attempted) {
             hud_row(12, export_status);
+        } else if (!measurement.complete) {
+            hud_row(12, "2: USB DIAG  MAALING PAAGAAR");
+        } else {
+            hud_row(12, "2: EKSPORT TIL USB");
         }
 #endif
         hud_row(13, "PLUS: GENSTART  MINUS: GENINDLAES  HOME: AFSLUT");
@@ -1205,8 +1272,12 @@ int main(void)
                     break;
                 }
 #ifdef REAKTORVAGT_DIAGNOSTIC
-                if ((down & WPAD_BUTTON_2) && measurement.complete) {
-                    export_measurements();
+                if ((down & WPAD_BUTTON_2) && !export_attempted) {
+                    if (measurement.complete) {
+                        export_measurements();
+                    } else {
+                        diagnose_usb();
+                    }
                     present_empty();
                     break;
                 }
