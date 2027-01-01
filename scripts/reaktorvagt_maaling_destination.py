@@ -11,7 +11,7 @@ from pathlib import Path
 from stopport_destination import DestinationError, hent_kandidat, sha256_file
 from valider_reaktorvagt_maaling import parse_export
 
-ARTEFAKT_COMMIT = "61e5299358e201de4a22176efc2f558b5bc40db3"
+ARTEFAKT_COMMIT = "42878b1c86efb1256c818d825a29987387a39964"
 FILNAVN = "reaktorvagt-maaling [GRFP04].wbfs"
 FORVENTET_SHA256 = "0daff07958e6233da03eb63e4d189a77c8412c02cbe2c1b0e960221452276c06"
 FORVENTET_DOL_SHA256 = "afac4a4bdd72b194202a0ff29ae7b6484e4ad3ebfd0de5cb60d6028d7caa3801"
