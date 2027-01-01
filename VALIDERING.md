@@ -39,7 +39,7 @@ Programmet venter 10 sekunder, skifter midlertidigt til IOS 249 og aflæser kun 
 
 En IOS-kaldtimeout giver en vedvarende kritisk skærm uden yderligere IOS-kald, genindlæsning eller retur, fordi et aktivt kald ikke kan annulleres sikkert. En genoprettelsesfejl eller afvigende version/revision giver ligeledes vedvarende stop med instruks om manuel genstart. Disse forløb er ikke-konklusive og må ikke rapporteres som fysiske USB-beståelser eller fejlbeviser uden vurdering af den rå skærmobservation.
 
-**Diagnosen er ikke installeret og ikke fysisk kørt.** CI og et samlet child-shell-serviceforløb skal bestå, før et nyt udtrykkeligt valg om installation og fysisk start kan fremlægges. Standardartefakten `GRFP03`, diagnostikken `GRFP04`, loaderfiler, IOS/cIOS og USB-medier er ikke ændret.
+**Diagnosen er ikke installeret og ikke fysisk kørt.** [CI-kørsel 53211779336](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53211779336) bestod for kontrolcommit `9737360d27afea87a400306169dcc6a6d87dca5d`. Loggen viser 11 reload- og 11 destinationstests, Wii-bygningen på 195.232 byte samt `OK` for DOL og metadata i artefaktsammenligningen. Den samlede child-shell-serviceblok er også testet med raw-downloads på et falsk SD-medie: ny installation, gentagelse og opdatering med backup bestod, parentskallen forblev åben, og uafhængige filer var uændrede. Et nyt udtrykkeligt valg kræves før installation og fysisk start. Standardartefakten `GRFP03`, diagnostikken `GRFP04`, loaderfiler, IOS/cIOS og USB-medier er ikke ændret.
 
 ## Aktuel Reaktorvagtstatus: kontrolpunkt og lyd fysisk accepteret
 

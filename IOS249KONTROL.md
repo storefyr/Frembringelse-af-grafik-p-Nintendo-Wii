@@ -4,7 +4,7 @@
 
 IOS249Kontrol er et separat program til Homebrew Channel, som skal aflæse USB-ruterne direkte under et midlertidigt skift til IOS 249. Formålet er at skelne mellem det offline identificerede EHCI-modul fra d2x v10 beta52 og dens faktiske kørselstilstand. Resultatet skal bruges til at vælge mellem et IOS/USB-spor og et loader- eller konfigurationsspor. Det er ikke en cIOS-reparation og ikke en test af USB Loader GX.
 
-Den nonstokastiske instans har valgt **”Byg IOS 249-diagnose”**. Denne version er bygget og portabletestet, men **ikke installeret og ikke fysisk kørt**. Et fysisk forsøg kræver et senere udtrykkeligt valg efter bestået CI og et testet serviceforløb. Der er ikke ændret IOS, cIOS, NAND, loaderindstillinger, USB-medier eller Reaktorvagtartefakter.
+Den nonstokastiske instans har valgt **”Byg IOS 249-diagnose”**. Denne version er bygget og portabletestet, men **ikke installeret og ikke fysisk kørt**. CI og serviceforløbet er bestået, men et fysisk forsøg kræver et senere udtrykkeligt valg. Der er ikke ændret IOS, cIOS, NAND, loaderindstillinger, USB-medier eller Reaktorvagtartefakter.
 
 ## Fastlåst artefakt
 
@@ -20,7 +20,7 @@ e96a4487a0286c2a432302f6983ed1240dbb724e7cf2b974754e6d6e3eca9e39  ios249kontrol.
 739e8c44a9985f7de5acb46ef3cc91b092250c2d15353b6d2827a5454f170a48  SHA256SUMS
 ```
 
-DOL'en fylder 195.232 byte og har indgangspunkt `0x80003f00`. Metadata angiver version 1.0. To på hinanden følgende fulde bygninger var byteidentiske for DOL, metadata og `SHA256SUMS`.
+DOL'en fylder 195.232 byte og har indgangspunkt `0x80003f00`. Metadata angiver version 1.0. To på hinanden følgende fulde bygninger var byteidentiske for DOL, metadata og `SHA256SUMS`. [CI-kørsel 53211779336](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53211779336) bestod for kontrolcommit `9737360d27afea87a400306169dcc6a6d87dca5d`, inklusive de portable tests, Wii-bygningen og den afsluttende artefaktsammenligning.
 
 ## Automatisk forløb
 
@@ -87,4 +87,4 @@ Filerne installeres som `apps/ios249kontrol/boot.dol` og `apps/ios249kontrol/met
 
 ## Næste handling
 
-Først skal CI og et samlet child-shell-serviceforløb bestå. Derefter kræves et nyt udtrykkeligt valg før installation og fysisk start. Den fysiske ordre skal da angive præcis start fra Homebrew Channel, de automatiske 10/60/10-sekundersfaser, ét læsbart fotografi af resultatsiden og håndteringen af de to kritiske skærme. Der bestilles ikke et fysisk forsøg i dette checkpoint.
+CI og det samlede child-shell-serviceforløb er bestået. Serviceblokken er kørt tre gange mod et falsk SD-medie med rigtige raw-downloads og hashkontroller: ny installation, gentagelse og opdatering med backup. Parentskallen forblev åben, og uafhængige filer var uændrede. Der kræves nu et nyt udtrykkeligt valg før installation og fysisk start. Den fysiske ordre skal da angive præcis start fra Homebrew Channel, de automatiske 10/60/10-sekundersfaser, ét læsbart fotografi af resultatsiden og håndteringen af de to kritiske skærme. Der bestilles ikke et fysisk forsøg i dette checkpoint.
