@@ -65,7 +65,24 @@ DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To fulde diagno
 
 Den nonstokastiske instans har udtrykkeligt valgt ”Opdater med backup”. Det samlede serviceforløb er testet på en falsk USB-mappe med bevarelse af den gamle diagnostikfil, uændret standardfil og uændret uafhængig fil. Parentskallen forblev åben, og der blev ikke oprettet nogen måleindsamling. Serviceblokkens SHA256 er `82ac9a5a7789d4cf279cba61dc17e6b0f6136c88839facac11235fe7086f871c`. Serviceforløbet er efterfølgende eksekveret, men den nye diagnostik er stadig ikke fysisk afprøvet og har ikke skrevet en RVM1-fil. Fulde måleserier og controllerafbrydelser forbliver lukkede.
 
-### Computer kontrol efter loaderfejl på begge porte
+## Aktuel Reaktorvagtstatus: loaderens harddiskventen afbryder opstarten
+
+De nyeste billeder præciserer fejlen: USB Loader GX når ikke hovedmenuen, fordi opstarten standser ved harddiskventen og derefter returnerer til Wiiens originale menu. Det er ikke længere korrekt at bestille strømnulstilling eller yderligere aflæsning af de samme menuer som næste trin.
+
+| Bilag | SHA256 | Registreret indhold |
+| --- | --- | --- |
+| `_DSF7427.JPG` | `66d61cb62497f07b6748f5913c432245e39cb8da766eb811c8fac17ae3cf1610` | `Hard Drive Settings`: `Game/Install Partition: FAT32 (28.9…)`, `Multiple Partitions: ON`, `USB Port: 0`, `Mount USB at launch: ON`, `Game Split Size: Split each 4GB`, `Install Partitions: Remove update`, `GC Install Compressed: OFF` og `GC Install 32K Aligned: OFF` |
+| `_DSF7428.JPG` | `47977aa41873258953f8c4f2724ce24e07ac3825a6ff7618a01f16a2c4945f3c` | `Loader Settings`: `Loader's IOS: IOS 249`, `Game's IOS: IOS 249`, `Quick Boot: OFF`, `Block IOS Reload: Auto`, `Return To: USB Loader GX`, `Nand Saves Emulation: OFF` og `Nand Chan. Emulation: Full` |
+| `_DSF7430.JPG` | `1b048ba3718f2582818da9665258f2688e1a25d0381d01aa132d183750f89d33` | `Loading…`, `Waiting for HDD: 6 sec left` og `Press B to cancel`. Nederst ses `Rev. 1272 mod`; den delvist afskårne versionslinje og parentesens tegn bruges ikke som entydig versionsidentitet |
+| `_DSF7433.JPG` | `45fdef2c9a591d5e02d006fd2d4993a81e6b4dab2526f0163455373af8282644` | Wiiens originale menu med USB Loader GX-kanalen, Homebrew Channel og `Games: 13`, efter at loaderopstarten er returneret hertil |
+
+Trods den senere mundtlige forveksling viser de loaderspecifikke felter på `_DSF7427.JPG` og `_DSF7428.JPG`, at disse to billeder kommer fra USB Loader GX. `_DSF7433.JPG` er derimod den originale Wii-menu. De aflæste værdier dokumenterer tidligere viste indstillinger, men beviser ikke, at harddisken er monteret under den mislykkede opstart. `Loader's IOS` og `Game's IOS` ændres ikke, og `Mount USB at launch` forbliver `ON`.
+
+Kildekontrollen mod USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` viser i `StartUpProcess::USBSpinUp()`, at et klik på B bryder venteløkken. `Run()` fortsætter derefter med SD-montering, konfigurationsindlæsning og `FinalizeExecute()`. Hvis ingen USB-enhed er startet før annulleringen, returnerer `USBSpinUp()` falsk, så den efterfølgende `MountAllUSB(false)` springes over. B er derfor hverken en USB-montering eller en indstillingsændring. Den installerede `Rev. 1272 mod` er ikke bevist byteidentisk med denne kilde, så kilden er et begrundet grundlag for testen, ikke et fysisk bevis for den installerede bygning.
+
+**Næste fysiske trin:** Start USB Loader GX normalt med den kendte lagerpind i port 0. Når `Waiting for HDD` og `Press B to cancel` vises, trykkes **B én gang**. Der ændres ingen indstillinger, porte, partitioner eller artefakter. Resultatet skal oplyses som enten USB Loader GXs hovedmenu eller Wiiens originale menu, med et fotografi af det resulterende skærmbillede. En hovedmenu uden synlige spil er stadig et nyttigt resultat, fordi B kan have sprunget USB-monteringen over. Først derefter afgøres, om den allerede installerede IOS 53-diagnostik `GRFP04` kan få en fysisk afprøvning. Der bestilles ingen formatering, systemopdatering, ny artefakt eller måleserie.
+
+## Historisk: Computerkontrol efter loaderfejl på begge porte
 
 Den nonstokastiske instans rapporterede først, at USB Loader GX kunne se pinden i den anden port, og derefter at loaderen ikke kunne se den i nogen af Wiiens USB-porte. En efterfølgende skrivebeskyttet computerkontrol viste `sda` som en 28,9 GB `DataTraveler 3.0` med partitionen `sda1` som `vfat`, etiketten `WII` og UUID `E655-6D81`, monteret skrivbart på `/run/media/cric/WII`. Computeren kunne dermed læse både enhed, partition og filsystem.
 
@@ -73,9 +90,9 @@ Standardfilen havde fortsat SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d212
 
 Der er ikke dokumenteret grundlag for at formatere pinden, oprette den fra bunden eller opdatere Wiiens systemmenu, IOS eller USB Loader GX. Søgningen efter `GXGlobal.cfg` på pinden gav intet output; det beviser ikke, at den aktive konfigurationsfil ikke findes på et andet medie.
 
-Den nonstokastiske instans har derefter rapporteret, at **to andre USB-lagerpinde**, som tidligere har startet fint og ikke tidligere var ændret i dette forløb, heller ikke kan findes eller startes af USB Loader GX. Det udelukker den aktuelle pind som eneste årsag og styrker mistanken om Wiiens USB-tilstand eller loaderens indstillinger. Alle fysiske pindforsøg pauses derfor.
+Den nonstokastiske instans har derefter rapporteret, at **to andre USB-lagerpinde**, som tidligere har startet fint og ikke tidligere var ændret i dette forløb, heller ikke kan findes eller startes af USB Loader GX. Det udelukker den aktuelle pind som eneste årsag og styrker mistanken om Wiiens USB-tilstand eller loaderens indstillinger. Alle fysiske pindforsøg pauses derfor i det daværende spor.
 
-Den efterfølgende menuangivelse var ikke præcis nok. Kildekontrollen mod USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` viser, at `Global Settings` har `GUI Settings` som første knap, `Loader Settings` som anden og `Hard Drive Settings` som tredje på den første side. `Hard Drive Settings` indeholder `Game/Install Partition`, `Multiple Partitions`, eventuelt `SD Card Mode` og `USB Port`. `Loader Settings` bruger etiketterne `Loaders IOS` og `Games IOS`. `Mount USB at Launch` er ikke et selvstændigt indstillingsfelt i denne kildes `HardDriveSM` og skal derfor kun registreres som ”ikke vist”, hvis det ikke findes. Næste trin er skrivebeskyttet navigation til disse to menuer og fotografier af værdierne uden at aktivere nogen indstillingsfelter. Der bestilles ingen formatering, systemopdatering, ny artefakt eller spildiagnose før resultatet.
+Det daværende menuspor var baseret på USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2`. Kildens menuer og etiketter afviger fra den installerede `mod`-bygning: De efterfølgende fotografier viser udtrykkeligt `Mount USB at launch`, `Loader's IOS` og `Game's IOS`. Kilden bruges derfor ikke længere til at benægte disse felters forekomst. Menuaflæsningen er afsluttet af `_DSF7427.JPG` og `_DSF7428.JPG`; den aktuelle status og næste handling står i afsnittet ovenfor.
 
 ## Historisk: USB-fejl og direkte portdiagnose
 
