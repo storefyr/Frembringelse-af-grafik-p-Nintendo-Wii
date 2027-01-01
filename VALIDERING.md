@@ -45,6 +45,8 @@ c40baa64c544894c84535a278982a794d01a59a03334fd09af7acc7fc29742f9  reaktorvagt [G
 fb53814a384ebecca4e88a743954f1782b34cdd86b3bc5b2076e987686cdf1fc  libreaktorvagt_core.a
 ```
 
+Artefaktcommit er `981857092de5083e9502f4818ea6ae4fe2e139bb`. `scripts/reaktorvagt_destination.py` er fastlåst til dette commit og har bestået seks destinationstests. Standardforløbet hentede WBFS fra raw.githubusercontent.com til en midlertidig mappe og bekræftede SHA256 `c40baa64c544894c84535a278982a794d01a59a03334fd09af7acc7fc29742f9` efter kopiering. Scriptet starter ikke Wii eller manuelle tests. Den fysiske USB og Wii er ikke ændret.
+
 Dette er et kompilerings- og pakkeresultat, ikke en fysisk beståelse. Ingen Wii-kørsel, subjektiv spilbarhedsvurdering eller destinationsmåling er registreret for `GRFP03`. Prototype A er derfor ikke registreret som bestået.
 
 ## Aktuelt automatisk resultat for stopporten

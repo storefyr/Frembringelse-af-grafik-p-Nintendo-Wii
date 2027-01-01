@@ -41,6 +41,8 @@ c40baa64c544894c84535a278982a794d01a59a03334fd09af7acc7fc29742f9  reaktorvagt [G
 fb53814a384ebecca4e88a743954f1782b34cdd86b3bc5b2076e987686cdf1fc  libreaktorvagt_core.a
 ```
 
+Artefaktcommit for alle tre filer er `981857092de5083e9502f4818ea6ae4fe2e139bb`.
+
 DOL fylder 373.664 byte, WBFS fylder 8 MiB og det debugstrippede kernearkiv fylder 14.706 byte. DiscID er `GRFP03`, titlen er `reaktorvagt`, regionen er `EUROPE`, IOS er 53 og `common_key_index` er 0. FST indeholder præcist `reaktorvagt/level.bin`, `reaktorvagt/graphics.bin` og `reaktorvagt/audio.bin`.
 
 Bygningen køres med:
@@ -51,6 +53,18 @@ Bygningen køres med:
 
 Scriptet bygger den fælles fastlåste værktøjskæde først, hvis den mangler. Det kontrollerer to datagenereringer, WIT-pakken, FST-indholdet, DOL-startpunktet, IOSmetadata og common key. Kernearkivet bygges med deterministisk `ar`-tilstand efter debugstripning af objektkopier. To fulde bygninger var byteidentiske for DOL, WBFS og kernearkiv. En separat kontrol på tværs af to forskellige absolutte byggestier gav byteidentisk DOL, WBFS og kernearkiv.
 
+## Destinationsforberedelse
+
+Et separat, udtrykkeligt kald kan forberede USB-lageret med:
+
+```bash
+python3 scripts/reaktorvagt_destination.py forbered --usb-sti "/sti/til/USB"
+```
+
+Scriptet henter WBFS fra raw.githubusercontent.com med det fulde artefaktcommit, kontrollerer SHA256 før og efter kopiering og skriver atomart til `wbfs/reaktorvagt [GRFP03].wbfs`. En afvigende eksisterende fil afvises. `--opdater` flytter den først til en unik `kontrol-backup-`-mappe og forsøger gendannelse hvis erstatningen fejler. Scriptet starter ikke Wii og bestiller ingen manuelle tests.
+
+Standarddownloadet er kørt til en midlertidig mappe med bekræftet WBFS SHA256 `c40baa64c544894c84535a278982a794d01a59a03334fd09af7acc7fc29742f9`. Den fysiske USB og Wii er ikke ændret.
+
 ## Verifikation
 
 Kør de portable kontroller med:
@@ -59,7 +73,7 @@ Kør de portable kontroller med:
 python3 scripts/test_reaktorvagt.py
 ```
 
-Testprogrammet kompilerer med strenge C99-advarsler og kontrollerer klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, kamp og angrebscooldown, kontrolpunkt og genstart, fjendeadfærd samt determinisme. Det kontrollerer også Wii-koblingen, RGB8-formatet, de tre discstier og det deterministiske arkivscript. Generatorens output sammenlignes to gange, og ugyldige regler skal afvises.
+Testprogrammet kompilerer med strenge C99-advarsler og kontrollerer klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, kamp og angrebscooldown, kontrolpunkt og genstart, fjendeadfærd samt determinisme. Det kontrollerer også Wii-koblingen, RGB8-formatet, de tre discstier og det deterministiske arkivscript. Generatorens output sammenlignes to gange, og ugyldige regler skal afvises. Seks destinationstilfælde kontrollerer kopiering, gentagelse, hashafvisning, backup og commit-pin.
 
 Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. Sanitizere kan køres med:
 
@@ -71,7 +85,6 @@ Kompilering, hashkontrol og værtstests er ikke en fysisk prototypebeståelse. D
 
 ## Næste afgrænsede trin
 
-1. Registrer artefaktcommit og lav et destinationsscript med hashkontrol og backup, uden at installere eller starte noget automatisk.
-2. Efter et separat udtrykkeligt destinationsvalg skal den fysiske enkeltspiller startes fra den kontrollerede WBFS. Synlig tildeling, bevægelse, kamp, fjendeadfærd, kontrolpunkt, sejr, tab og MINUS-genindlæsning skal observeres.
-3. Mål ydeevne, indlæsning, frigivelse og hukommelsesstabilitet på Wii. Registrer eventuelle fejl før samarbejdsudvidelsen åbnes.
-4. Bevar kernearkivets SHA256 og ændringsoversigt til den senere genbrugstest med prototype B.
+1. Efter et separat udtrykkeligt destinationsvalg skal den fysiske enkeltspiller startes fra den kontrollerede WBFS. Synlig tildeling, bevægelse, kamp, fjendeadfærd, kontrolpunkt, sejr, tab og MINUS genindlæsning skal observeres.
+2. Mål ydeevne, indlæsning, frigivelse og hukommelsesstabilitet på Wii. Registrer eventuelle fejl før samarbejdsudvidelsen åbnes.
+3. Bevar kernearkivets SHA256 og ændringsoversigt til den senere genbrugstest med prototype B.

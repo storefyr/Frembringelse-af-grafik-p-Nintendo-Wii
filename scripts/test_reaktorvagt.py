@@ -81,9 +81,11 @@ def main():
             cwd=ROOT, capture_output=True, text=True)
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede ugyldigt helbred")
+        run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_destination.py")])
         print(result.stdout.strip())
         print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
         print("Reaktorvagttests: deterministiske data og ugyldige regler afvist")
+        print("Reaktorvagttests: 6 destinationstilfælde OK")
 
 
 if __name__ == "__main__":
