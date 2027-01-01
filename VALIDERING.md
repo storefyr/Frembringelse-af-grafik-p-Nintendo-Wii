@@ -197,33 +197,37 @@ IOS 58 og 249 har henholdsvis 19 og 26 indholdsposter. Begge lå over den tidlig
 
 IOS 249 er installeret og læsbart med version `FFFF` (65.535), 26 indholdsposter, bootindex 18 og første indholdsstørrelse 64 byte. Det modbeviser en simpel hypotese om en manglende eller ulæselig IOS 249-TMD, men beviser ikke cIOS-basversion, USB-modulernes funktion eller loaderfejlens årsag. IOS 222, 223 og 250 er læsbare med version `FF00`, tre poster, bootindex 2 og første størrelse 64 byte. Deres funktion er heller ikke dokumenteret. `SIZE -106` for de øvrige slots gælder kun den anvendte ES-læsevej og er ikke et universelt fraværsbevis.
 
-**Næste trin:** Den nonstokastiske instans har valgt rå [TMDeksport](TMDEKSPORT.md) til SD for at bevare IOS 249's indholds-ID'er og SHA1-værdier til offline identifikation af cIOS-base og USB-moduler. Den nuværende opsummering kan ikke alene udføre identifikationen. Artefaktcommit for den fysisk validerede NANDkontrol-opsummering er `519e602ba8b6fbe585a65076ffc40fe60741be9f`, DOL SHA256 `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f` og metadata-SHA256 `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
+**Videre analyse:** [TMDeksport](TMDEKSPORT.md) er efterfølgende gennemført fysisk og analyseret som dokumenteret nedenfor. NANDkontrol-opsummeringen alene kunne ikke udføre identifikationen. Artefaktcommit for den fysisk validerede NANDkontrol-opsummering er `519e602ba8b6fbe585a65076ffc40fe60741be9f`, DOL SHA256 `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f` og metadata-SHA256 `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
 
-## Aktuel TMDeksportstatus: lokal artefakt kontrolleret, fysisk eksport afventer
+## Aktuel TMDeksportstatus: fysisk eksport analyseret og title-ID rettet
 
-Den separate [TMDeksport](TMDEKSPORT.md) er implementeret efter det udtrykkelige valg om rå TMD-eksport til SD. Artefaktcommit er `b9b45ad3fbf123a7ecd9187148cfcde7e4d7aada`:
+Version 1.0 gennemførte en fysisk eksport til `sd:/tmdeksport-0001`. Fotografiet `_DSF7441.JPG` har SHA256 `ea8f2f51c84f4274447c45eb116a4f8461f0359b658cec3e31c5f6b69c6c6ecb` og viser aktiv IOS 58/revision 6176, `RESULTAT 6/6`, `MANIFEST OK` og størrelserne `592`, `1024`, `592`, `592`, `1420` og `592` byte for de seks titler. De modtagne tekstfiler har SHA256 `6e9775700feeae28cf95511b75590cf748db8f69065a27ef02438e65116e490d` for `RESULTAT.tsv` og `23c410e64b67afd2c04e5cfa80421a9ef6ff922278559d285492396c205abb34` for `RESULTAT.md`.
 
-```text
-38d0e49ce754b960119b2dd8449360331388300827954da63d2aa35419bffa4e  tmdeksport.dol
-8ec5d62a8a2380251fccdaea08e86f4a205e2278c0919b9b957095d8c1f4b028  meta.xml
-b833690428dc0082a5f8d823d26093f99438eecb80f004822f12f3b5c9454b9d  SHA256SUMS
-```
+Analysen afslørede en reel fejl i version 1.0: `0000000100000038` er IOS 56, ikke IOS 58. Posten mærket `IOS58` skal derfor læses som **IOS 56 v5662** med 15 poster og bootindex 14. NANDkontrols separate IOS 58-resultat med version `1820`, 19 poster og bootindex 18 er korrekt og uændret. De uploadede originaler omskrives ikke.
 
-DOL'en fylder 401.824 byte, har indgangspunkt `0x80003f00`, og metadata angiver version 1.0. To på hinanden følgende bygninger var byteidentiske for DOL, metadata og kontrolsummer. Den integrerede test bestod med:
+Version 1.1 retter title-ID til `000000010000003A` og filnavnet til `ios-0000003a.tmd`. Nye manifester bruger `tmdeksport-2`, mens historisk `tmdeksport-1` bevares med korrekt IOS 56-tolkning. Artefaktcommit er `6fb4e24a3a48365fb010ee457e8e324e7eb938d8`:
 
 ```text
-TMDeksporttests: kildeafgrænsning, 11 indsamlings- og 11 destinationstilfælde OK
+6ed8f9ecc4cd12de12d3afd5c8ebfb75f3ffa80d375e582b1b4cacfed9a0a25f  tmdeksport.dol
+c6f9e279de99bc7e82993b4d7ecfaf9c5a3169c96c3c62c03495ca98fa4faa84  meta.xml
+119d61b180a8f5daaa9723c0aff2dbd26f31f4d83463f9e71571c935d13f65ea  SHA256SUMS
 ```
 
-[CI-kørsel 53207150067](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53207150067) bestod for kontrolcommit `06ccdf4792bff8984685a119d27143e64a3b3d23`. Loggen viser begge testserier på 11 tilfælde, DOL-størrelse 401.824 byte, indgangspunkt `0x80003f00` og godkendt artefaktsammenligning.
+To bygninger var byteidentiske. Den integrerede test bestod med:
 
-Raw-serviceblokkene blev derefter eksekveret mod unikke midlertidige medier med fastlåst kontrolcommit og scripthashes. Frisk installation, gentagelse og opdatering med helmappebackup bestod. Uafhængige sentinelfiler og standard-`GRFP03`-sentinellen forblev uændrede, og forældreterminalen forblev åben. Et bevidst korrupt raw-script blev afvist med SHA256-fejl før destinationsændring. Indsamlingsblokken validerede en syntetisk komplet eksport til én ZIP med ni poster; et eksisterende output blev afvist, og dets sentinelindhold forblev uændret. Dette er service- og programmelkontrol, ikke fysisk Wii-validering.
+```text
+TMDeksporttests: kildeafgrænsning, 13 indsamlings- og 11 destinationstilfælde OK
+```
 
-Programmet opretter automatisk en ny `sd:/tmdeksport-NNNN`-mappe og skriver seks rå TMD-filer med `O_EXCL`. `RESULTAT.tsv` skrives til sidst. Der er én samlet side uden A-navigation; kun ét læsbart fotografi og **HOME** er nødvendigt efter en fysisk kørsel. Kildekontrollen forbyder NAND- og IOS-ændringer, titelskrivning, `O_TRUNC` og overskrivning.
+Version 1.1 er ikke fysisk installeret, og der bestilles ikke en ny eksport. [CI-kørsel 53207420980](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53207420980) og de tidligere raw-servicetests gjaldt version 1.0 og er historik, ikke bevis for den rettede artefakt.
 
-Destinationsscriptet er fastlåst til artefaktcommittet og begge hashes. Det installerer kun `apps/tmdeksport/boot.dol` og `meta.xml`, afviser afvigende destinationer og symlinks samt bevarer hele gamle mapper ved udtrykkelig opdatering. Indsamlingsscriptet validerer manifest og TMD-struktur og pakker de kontrollerede bytes uden at ændre originalerne.
+### Offlinefund for IOS 249
 
-**Der er endnu ikke udført fysisk installation, rå eksport eller cIOS-identifikation.** De grønne lokale kontroller og CI-kørslen er ikke destinationsbevis. Først efter en komplet eksport kan indholds-ID'er og SHA1-værdier sammenlignes offline med fastlåste referencer. Standardartefakterne `GRFP03` og `GRFP04`, loaderen og cover-sporet er uændrede.
+IOS 249-post `ID 00000020`, index 22, type `0001`, størrelse `15776` byte og SHA1 `636379c316fc91cd4a5d279d02a026a04ea7ca56` matcher præcist [EHCI.app fra d2x v10 beta52](https://archive.org/download/sdxc_20220731/apps/d2x-cIOS-Installer-Wii/v10/beta52/d2x-v10-beta52/EHCI.app). Referencefilens SHA256 er `383bf7ce1ef72d17bae29ee56d0381af386d7ab1196fe3db2357770bba43fa9f`. Dette identificerer EHCI/USB 2.0-modulet som v10 beta52. De undersøgte v10 beta53- og v11-beta3-moduler har andre hashes.
+
+Syv poster har samme SHA1 og størrelse i den fysiske IOS 56-eksport og IOS 249. Det understøtter IOS 56-basefamilien, men beviser ikke om cIOS'et brugte v5661 eller v5662. Referencens `ciosmaps.xml` angiver v5661, mens NUS-endpoints returnerede `502` under referenceforsøget. Kun afledte tekstfiler er uploadet, ikke rå TMD-filer, så hele cIOS'ets byteidentitet og rapportens filhashes kan ikke genberegnes uafhængigt her.
+
+**Konklusion:** IOS 249 er foreneligt med d2x v10 beta52 på IOS 56-basefamilien, og EHCI-modulet er direkte identificeret som v10 beta52. Præcis baseversion, øvrige modulers versionsidentitet og fysisk USB-funktion er ikke bevist. Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller loaderindstilling. Et kontrolleret skrivebeskyttet USB-forsøg under IOS 249 kræver separat udtrykkeligt valg, fordi aktiv IOS skiftes midlertidigt. Flere detaljer og referencehashes står i [TMDEKSPORT.md](TMDEKSPORT.md).
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 

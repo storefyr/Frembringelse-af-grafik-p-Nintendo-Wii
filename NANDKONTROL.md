@@ -142,7 +142,7 @@ IOS 58 og 249 har henholdsvis 19 og 26 indholdsposter. Begge lå over den tidlig
 
 IOS 249 er installeret og læsbart med version `FFFF` (65.535), 26 indholdsposter, bootindex 18 og første indholdsstørrelse 64 byte. Det modbeviser en simpel hypotese om en manglende eller ulæselig IOS 249-TMD, men beviser ikke cIOS-basversion, USB-modulernes funktion eller loaderfejlens årsag. IOS 222, 223 og 250 er læsbare med version `FF00`, tre poster, bootindex 2 og første størrelse 64 byte. Deres funktion er heller ikke dokumenteret. `SIZE -106` for de øvrige slots gælder kun den anvendte ES-læsevej og er ikke et universelt fraværsbevis.
 
-Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene identificere cIOS-basversion og USB-moduler. Den nonstokastiske instans har valgt [TMDeksport](TMDEKSPORT.md) til rå SD-eksport af de fulde TMD-strukturer før nogen IOS- eller loaderindstilling ændres. Programmet er lokalt bygget og testet, men endnu ikke fysisk installeret eller aflæst.
+Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene identificere cIOS-basversion og USB-moduler. Den efterfølgende fysiske [TMDeksport](TMDEKSPORT.md) version 1.0 er aflæst. Dens post mærket IOS 58 var reelt IOS 56 v5662, mens NANDkontrols egen IOS 58-aflæsning er korrekt. EHCI-modulet i IOS 249 matcher d2x v10 beta52, men præcis baseversion og USB-funktion er ikke bevist. Version 1.1 retter title-ID-fejlen uden ny installation eller loaderindstilling.
 
 ## Samlet skærm og ES-læsevej i version 1.4
 
