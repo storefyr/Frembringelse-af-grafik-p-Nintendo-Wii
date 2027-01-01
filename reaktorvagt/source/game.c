@@ -289,6 +289,12 @@ uint32_t reaktorvagt_game_advance(ReaktorvagtGame *game, uint32_t held, uint32_t
         reaktorvagt_game_restart(game);
         return 0;
     }
+    if (game->phase != REAKTORVAGT_PHASE_PLAYING) {
+        game->player_attack_steps = 0;
+        game->pending_pressed = 0;
+        game->step_events = 0;
+        return 0;
+    }
     game->pending_pressed |= pressed;
     game->step_events = 0;
     steps = motor_clock_advance(&game->clock, elapsed_ms);
@@ -297,6 +303,11 @@ uint32_t reaktorvagt_game_advance(ReaktorvagtGame *game, uint32_t held, uint32_t
 
         game->pending_pressed = 0;
         fixed_step(game, held, step_pressed);
+        if (game->phase != REAKTORVAGT_PHASE_PLAYING) {
+            game->player_attack_steps = 0;
+            game->pending_pressed = 0;
+            break;
+        }
     }
     return steps;
 }

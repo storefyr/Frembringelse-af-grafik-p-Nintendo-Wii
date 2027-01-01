@@ -308,6 +308,7 @@ static int test_combat_and_checkpoint(void)
     ReaktorvagtGame game;
     ReaktorvagtView view;
     uint32_t events;
+    uint32_t terminal_tick;
 
     reaktorvagt_game_init(&game, &content);
     CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 20u) == 1u);
@@ -322,6 +323,14 @@ static int test_combat_and_checkpoint(void)
     CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 20u) == 1u);
     CHECK(game.phase == REAKTORVAGT_PHASE_WON && game.enemy_health == 0u);
     CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_WON) != 0u);
+    terminal_tick = game.clock.tick;
+    reaktorvagt_game_view(&game, &view);
+    CHECK(view.attack_strength == 0.0f);
+    CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 20u) == 0u);
+    CHECK(game.clock.tick == terminal_tick && game.enemy_health == 0u);
+    CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_ATTACK) == 0u);
+    reaktorvagt_game_view(&game, &view);
+    CHECK(view.attack_strength == 0.0f);
     CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_RESTART, 20u) == 0u);
     CHECK(game.phase == REAKTORVAGT_PHASE_PLAYING && game.enemy_health == 3u);
 

@@ -640,7 +640,9 @@ static void emit_cube(float x, float y, float z, float size, const StopStyle *st
 
 static void render_geometry(const ReaktorvagtView *view)
 {
-    u32 vertices = 4u + content.level.obstacle_count * 24u + 3u * 24u;
+    int enemy_visible = view->enemy_health > 0u;
+    u32 vertices = 4u + content.level.obstacle_count * 24u + 2u * 24u +
+        (enemy_visible ? 24u : 0u);
     u32 index;
     float bob = sinf((float)game.clock.tick * 0.20f) * 0.08f;
 
@@ -660,8 +662,10 @@ static void render_geometry(const ReaktorvagtView *view)
     }
     emit_cube(view->player_position.x, view->player_position.y + 0.75f + bob,
         view->player_position.z, graphics.players[0].size, &graphics.players[0]);
-    emit_cube(view->enemy_position.x, view->enemy_position.y + 0.75f - bob,
-        view->enemy_position.z, graphics.enemy.size, &graphics.enemy);
+    if (enemy_visible) {
+        emit_cube(view->enemy_position.x, view->enemy_position.y + 0.75f - bob,
+            view->enemy_position.z, graphics.enemy.size, &graphics.enemy);
+    }
     emit_cube(content.checkpoint_spawn.x,
         motor_ground_height(&content.level, content.checkpoint_spawn.x, content.checkpoint_spawn.z) + 0.25f,
         content.checkpoint_spawn.z, graphics.particle.size,
@@ -751,7 +755,8 @@ static void draw_hud(void)
         hud_format(3, "HELBRED %u  FJENDE %u  TICK %u",
             view.player_health, view.enemy_health, (unsigned)game.clock.tick);
         hud_format(5, "FJENDE: %s  KONTROLPUNKT: %s",
-            enemy_mode_text(view.enemy_mode), view.checkpoint_active ? "AKTIV" : "IKKE AKTIV");
+            view.enemy_health == 0u ? "BESEJRET" : enemy_mode_text(view.enemy_mode),
+            view.checkpoint_active ? "AKTIV" : "IKKE AKTIV");
         hud_format(7, "ARBEJDE %u US  MAX %u US  BILLEDER %u",
             last_work_us, max_work_us, frame_count);
         hud_format(9, "KOLD %u MS  VARM %u MS  REL %u MS  GEN %u",

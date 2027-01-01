@@ -44,6 +44,9 @@ def validate_wii_wiring():
         "work_fnv1a",
         "capture_memory",
         "run_frame(frame_start)",
+        "int enemy_visible = view->enemy_health > 0u;",
+        "if (enemy_visible) {",
+        "view.enemy_health == 0u ? \"BESEJRET\" : enemy_mode_text(view.enemy_mode)",
         "FIL MANGLER: %s",
     ]
     for text in required:
