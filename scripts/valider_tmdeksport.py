@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import re
 import struct
 from pathlib import Path
 
@@ -8,6 +9,7 @@ FORBIDDEN = (
     "ES_ReimportTitleInit", "ES_AddTitleStart", "ES_AddContentStart",
     "ES_ImportBoot", "ES_LaunchTitle", "IOS_ReloadIOS", "IOS_LoadIOS",
     "IOS_LaunchNewIOS", "O_TRUNC", "fopen(", "WPAD_BUTTON_A", "PAGE_COUNT",
+    "0x0000000100000038ull", "ios-00000058", "format\\ttmdeksport-1",
 )
 REQUIRED = (
     "__io_wiisd.startup()",
@@ -23,14 +25,14 @@ REQUIRED = (
     "IOS_GetRevision()",
     "mkdir(directory_path",
     "RESULTAT.tsv",
-    "format\\ttmdeksport-1",
+    "format\\ttmdeksport-2",
     "OK\\t0\\t%u\\t%s.tmd",
     "complete\\t%u/%u",
     "WPAD_BUTTON_HOME",
     "HOME: AFSLUT",
     "SD SKRIVES - NAND UENDRET",
     "uneo-00010001554e454f",
-    "ios-00000058",
+    "ios-0000003a",
     "ios-000000de",
     "ios-000000df",
     "ios-000000f9",
@@ -50,6 +52,19 @@ def validate_source(root=ROOT):
         raise RuntimeError("TMDeksport skal have præcist ét O_EXCL-filåbningskald")
     if "#define TITLE_COUNT 6u" not in source:
         raise RuntimeError("TMDeksport skal have præcist seks titler")
+    entries = re.findall(
+        r'\{ "(ios-[0-9a-f]+)", "IOS(\d+)", 0x([0-9a-fA-F]+)ull',
+        source,
+    )
+    if len(entries) != 5:
+        raise RuntimeError("TMDeksport skal have præcist fem IOS-title-ID'er")
+    for filename, number_text, title_hex in entries:
+        number = int(number_text, 10)
+        expected_id = 0x0000000100000000 | number
+        if int(title_hex, 16) != expected_id:
+            raise RuntimeError(f"Forkert title-ID for IOS {number}: {title_hex}")
+        if filename != f"ios-{number:08x}":
+            raise RuntimeError(f"Forkert filnavn for IOS {number}: {filename}")
 
 
 def validate_artifact(root=ROOT):
@@ -65,8 +80,8 @@ def validate_artifact(root=ROOT):
     artifact_meta = (artifact / "meta.xml").read_bytes()
     if source_meta != artifact_meta:
         raise RuntimeError("TMDeksport-metadata er ikke byteidentisk")
-    if b"<version>1.0</version>" not in artifact_meta:
-        raise RuntimeError("TMDeksport-metadata mangler version 1.0")
+    if b"<version>1.1</version>" not in artifact_meta:
+        raise RuntimeError("TMDeksport-metadata mangler version 1.1")
     print("TMDeksport: kilde, DOL og metadata OK")
     print(f"DOL-størrelse: {len(dol)} byte")
     print(f"Indgangspunkt: 0x{entry:08x}")

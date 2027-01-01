@@ -36,7 +36,7 @@ typedef struct {
 
 static ExportTitle titles[TITLE_COUNT] = {
     { "uneo-00010001554e454f", "UNEO", 0x00010001554e454full, 0, 0u },
-    { "ios-00000058", "IOS58", 0x0000000100000038ull, 0, 0u },
+    { "ios-0000003a", "IOS58", 0x000000010000003aull, 0, 0u },
     { "ios-000000de", "IOS222", 0x00000001000000deull, 0, 0u },
     { "ios-000000df", "IOS223", 0x00000001000000dfull, 0, 0u },
     { "ios-000000f9", "IOS249", 0x00000001000000f9ull, 0, 0u },
@@ -171,7 +171,7 @@ static void write_manifest(void)
     u32 complete = 0u;
 
     manifest_used = 0u;
-    if (!append_manifest("format\ttmdeksport-1\n") ||
+    if (!append_manifest("format\ttmdeksport-2\n") ||
             !append_manifest("directory\t%s\n", directory_name) ||
             !append_manifest("active_ios\t%d\n", active_ios) ||
             !append_manifest("active_revision\t%d\n", active_revision)) {

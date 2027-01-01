@@ -30,33 +30,38 @@ def make_tmd(title_id, version, count, boot, signature=0x10001, first_size=64):
     return bytes(data)
 
 
-def physical_tmd(name):
-    title_id, _ = export.TITLES[name]
+def physical_tmd(name, definitions=None):
+    definitions = definitions or export.TITLES
+    title_id, _ = definitions[name]
     if name == "uneo-00010001554e454f":
         return make_tmd(title_id, 0x0200, 3, 1, first_size=1980208)
     if name == "ios-00000058":
+        return make_tmd(title_id, 0x161E, 15, 14)
+    if name == "ios-0000003a":
         return make_tmd(title_id, 0x1820, 19, 18)
     if name == "ios-000000f9":
         return make_tmd(title_id, 0xFFFF, 26, 18)
     return make_tmd(title_id, 0xFF00, 3, 2)
 
 
-def manifest_text(directory, titles):
+def manifest_text(directory, titles, definitions=None, format_name=None):
+    definitions = definitions or export.TITLES
+    format_name = format_name or export.CURRENT_FORMAT
     lines = [
-        "format\ttmdeksport-1",
+        f"format\t{format_name}",
         f"directory\t{directory}",
         "active_ios\t58",
         "active_revision\t6176",
     ]
     complete = 0
-    for name, (title_id, _) in export.TITLES.items():
+    for name, (title_id, _) in definitions.items():
         data = titles[name]
         if data is None:
             lines.append(f"title\t{name}\t{title_id:016X}\tFEJL\t-106\t0\t-")
         else:
             complete += 1
             lines.append(f"title\t{name}\t{title_id:016X}\tOK\t0\t{len(data)}\t{name}.tmd")
-    lines.append(f"complete\t{complete}/{len(export.TITLES)}")
+    lines.append(f"complete\t{complete}/{len(definitions)}")
     return "\n".join(lines) + "\n"
 
 
@@ -71,14 +76,17 @@ class TMDeksportTests(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def write_export(self, directory="tmdeksport-0001", titles=None):
-        titles = titles or {name: physical_tmd(name) for name in export.TITLES}
+    def write_export(self, directory="tmdeksport-0001", titles=None, definitions=None, format_name=None):
+        definitions = definitions or export.TITLES
+        format_name = format_name or export.CURRENT_FORMAT
+        titles = titles or {name: physical_tmd(name, definitions) for name in definitions}
         target = self.media / directory
         target.mkdir()
         for name, data in titles.items():
             if data is not None:
                 (target / f"{name}.tmd").write_bytes(data)
-        (target / "RESULTAT.tsv").write_text(manifest_text(directory, titles), encoding="utf-8")
+        manifest = manifest_text(directory, titles, definitions, format_name)
+        (target / "RESULTAT.tsv").write_text(manifest, encoding="utf-8")
         return target
 
     def test_komplet_pakke(self):
@@ -86,7 +94,8 @@ class TMDeksportTests(unittest.TestCase):
         directory, manifest, parsed, output = export.create_package(self.media, self.output)
         self.assertEqual(directory, source)
         self.assertEqual(manifest["active_revision"], 6176)
-        self.assertEqual(parsed["ios-00000058"]["content_count"], 19)
+        self.assertEqual(parsed["ios-0000003a"]["content_count"], 19)
+        self.assertEqual(manifest["format"], export.CURRENT_FORMAT)
         self.assertEqual(parsed["ios-000000f9"]["content_count"], 26)
         self.assertEqual(parsed["ios-000000f9"]["title_version"], 0xFFFF)
         with zipfile.ZipFile(output) as package:
@@ -181,10 +190,38 @@ class TMDeksportTests(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(external.read_bytes(), physical_tmd(name))
 
+    def test_ios_numre_title_id_og_filnavn(self):
+        for definitions in (export.TITLES, export.LEGACY_TITLES):
+            for name, (title_id, label) in definitions.items():
+                if not label.startswith("IOS"):
+                    continue
+                number = int(label[3:], 10)
+                self.assertEqual(title_id, 0x0000000100000000 | number, name)
+                if definitions is export.TITLES:
+                    self.assertEqual(name, f"ios-{number:08x}")
+
+    def test_legacy_format_bevares_som_ios56(self):
+        source = self.write_export(
+            definitions=export.LEGACY_TITLES,
+            format_name=export.FORMAT,
+        )
+        directory, manifest, parsed, output = export.create_package(self.media, self.output)
+        self.assertEqual(directory, source)
+        self.assertEqual(manifest["format"], export.FORMAT)
+        self.assertEqual(manifest["definitions"], export.LEGACY_TITLES)
+        self.assertEqual(manifest["definitions"]["ios-00000058"][1], "IOS56")
+        self.assertEqual(parsed["ios-00000058"]["title_version"], 0x161E)
+        self.assertEqual(parsed["ios-00000058"]["content_count"], 15)
+        with zipfile.ZipFile(output) as package:
+            self.assertEqual(len(package.namelist()), 9)
+            report = package.read(f"{source.name}/RESULTAT.md").decode("utf-8")
+            self.assertIn("## IOS56", report)
+            self.assertNotIn("## IOS58", report)
+
     def test_signaturstørrelser(self):
         for signature, header in export.SIGNATURE_SIZES.items():
             with self.subTest(signature=signature):
-                title_id = export.TITLES["ios-00000058"][0]
+                title_id = export.TITLES["ios-0000003a"][0]
                 data = make_tmd(title_id, 0x1820, 1, 0, signature=signature)
                 result = export.parse_tmd(data, title_id)
                 self.assertEqual(result["header_size"], header)

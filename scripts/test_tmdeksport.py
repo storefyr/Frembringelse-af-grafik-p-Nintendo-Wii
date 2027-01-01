@@ -13,7 +13,7 @@ def main():
             sys.executable,
             str(ROOT / "tests" / test),
         ], cwd=ROOT, check=True)
-    print("TMDeksporttests: kildeafgrænsning, 11 indsamlings- og 11 destinationstilfælde OK")
+    print("TMDeksporttests: kildeafgrænsning, 13 indsamlings- og 11 destinationstilfælde OK")
 
 
 if __name__ == "__main__":

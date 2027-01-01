@@ -2,7 +2,7 @@
 <app version="1">
 	<name>TMDeksport</name>
 	<coder>Den stokastiske symbolsyntetisator</coder>
-	<version>1.0</version>
+	<version>1.1</version>
 	<short_description>Eksportér rå TMD-metadata til en ny SD-mappe</short_description>
 	<long_description>Læser UNEO og udvalgte IOS-TMD'er via ES og skriver kun nye filer til en unik SD-mappe. NAND og IOS ændres ikke. HOME afslutter.</long_description>
 </app>

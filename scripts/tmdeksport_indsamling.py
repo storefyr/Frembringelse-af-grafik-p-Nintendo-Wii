@@ -8,16 +8,27 @@ import zipfile
 from pathlib import Path
 
 FORMAT = "tmdeksport-1"
+CURRENT_FORMAT = "tmdeksport-2"
 DIRECTORY_REGEX = re.compile(r"tmdeksport-(\d{4})")
 SIGNATURE_SIZES = {0x10000: 576, 0x10001: 320, 0x10002: 128}
-TITLES = {
+LEGACY_TITLES = {
     "uneo-00010001554e454f": (0x00010001554E454F, "UNEO"),
-    "ios-00000058": (0x0000000100000038, "IOS58"),
+    "ios-00000058": (0x0000000100000038, "IOS56"),
     "ios-000000de": (0x00000001000000DE, "IOS222"),
     "ios-000000df": (0x00000001000000DF, "IOS223"),
     "ios-000000f9": (0x00000001000000F9, "IOS249"),
     "ios-000000fa": (0x00000001000000FA, "IOS250"),
 }
+TITLES = {
+    "uneo-00010001554e454f": (0x00010001554E454F, "UNEO"),
+    "ios-0000003a": (0x000000010000003A, "IOS58"),
+    "ios-000000de": (0x00000001000000DE, "IOS222"),
+    "ios-000000df": (0x00000001000000DF, "IOS223"),
+    "ios-000000f9": (0x00000001000000F9, "IOS249"),
+    "ios-000000fa": (0x00000001000000FA, "IOS250"),
+}
+TITLE_DEFINITIONS = {**LEGACY_TITLES, **TITLES}
+FORMAT_DEFINITIONS = {FORMAT: LEGACY_TITLES, CURRENT_FORMAT: TITLES}
 
 
 def require(condition, message):
@@ -95,9 +106,9 @@ def parse_manifest(data, export_directory):
         if fields[0] == "title":
             require(len(fields) == 7, f"Ugyldig titellinje: {line}")
             _, name, title_id, status, result, size, filename = fields
-            require(name in TITLES, f"Ukendt titel i manifestet: {name}")
+            require(name in TITLE_DEFINITIONS, f"Ukendt titel i manifestet: {name}")
             require(name not in titles, f"Dubleret titel i manifestet: {name}")
-            expected_id, _ = TITLES[name]
+            expected_id, _ = TITLE_DEFINITIONS[name]
             require(title_id == f"{expected_id:016X}", f"Forkert title-ID for {name}")
             require(status in ("OK", "FEJL"), f"Ukendt status for {name}: {status}")
             result_value = int(result, 10)
@@ -125,18 +136,26 @@ def parse_manifest(data, export_directory):
                     f"Ukendt manifestfelt: {key}")
                 require(key not in header, f"Dubleret manifestfelt: {key}")
                 header[key] = value
-    require(header.get("format") == FORMAT, "Ukendt TMDeksport-format")
+    format_name = header.get("format")
+    require(format_name in FORMAT_DEFINITIONS, "Ukendt TMDeksport-format")
+    definitions = FORMAT_DEFINITIONS[format_name]
     require(header.get("directory") == export_directory.name, "Mappenavnet afviger fra manifestet")
     require(all(key in header for key in ("active_ios", "active_revision")),
         "Aktiv IOS eller revision mangler i manifestet")
     active_ios = int(header["active_ios"], 10)
     active_revision = int(header["active_revision"], 10)
     require(0 < active_ios <= 255 and active_revision > 0, "Aktiv IOS eller revision er ugyldig")
-    require(complete == f"{len(TITLES)}/{len(TITLES)}", "Eksporten er ikke komplet")
-    require(set(titles) == set(TITLES), "Manifestet mangler eller har ekstra titler")
+    require(complete == f"{len(definitions)}/{len(definitions)}", "Eksporten er ikke komplet")
+    require(set(titles) == set(definitions), "Manifestet mangler eller har ekstra titler")
     for name, title in titles.items():
         require(title["status"] == "OK", f"Eksporten af {name} fejlede: {title['result']}")
-    return {"active_ios": active_ios, "active_revision": active_revision, "titles": titles}
+    return {
+        "format": format_name,
+        "definitions": definitions,
+        "active_ios": active_ios,
+        "active_revision": active_revision,
+        "titles": titles,
+    }
 
 
 def find_export_directory(media):
@@ -168,7 +187,7 @@ def report_markdown(export_directory, manifest, parsed):
         "Rå TMD-filer er valideret strukturelt og med SHA256. cIOS-base og USB-funktion kræver separat sammenligning og er ikke bevist af eksporten alene.",
         "",
     ]
-    for name, (expected_id, label) in TITLES.items():
+    for name, (expected_id, label) in manifest["definitions"].items():
         result = parsed[name]
         lines.extend([
             f"## {label}",
@@ -204,7 +223,7 @@ def create_package(media, output):
     manifest = parse_manifest(manifest_data, export_directory)
     parsed = {}
     checksum_lines = []
-    for name, (expected_id, _) in TITLES.items():
+    for name, (expected_id, _) in manifest["definitions"].items():
         title = manifest["titles"][name]
         path = regular_file(export_directory, title["filename"])
         data = path.read_bytes()
@@ -224,7 +243,8 @@ def create_package(media, output):
     require(output.parent.is_dir(), f"Outputmappen findes ikke: {output.parent}")
     require(not output.exists(), f"Outputfilen findes allerede: {output}")
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as package:
-        for name, title in manifest["titles"].items():
+        for name in manifest["definitions"]:
+            title = manifest["titles"][name]
             filename = title["filename"]
             package.writestr(f"{export_directory.name}/{filename}", parsed[name]["data"])
         package.writestr(f"{export_directory.name}/RESULTAT.tsv", manifest_data)
