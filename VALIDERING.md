@@ -61,7 +61,9 @@ Den nye separate diagnostik bruger artefaktcommit `5e4d559f8f6336eca958f79d817e5
 bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
 ```
 
-DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To fulde diagnostiske bygninger var byteidentiske. Portable tests, sanitizere, destinationstests, WIT-validering og artefakthashkontroller bestod. Standardartefakten `GRFP03` blev genbygget byteidentisk med DOL SHA256 `3860ff6e42211b57abe4ce5804a5b6148aa9df9082944145929e8c75f6191c5f` og WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef`. Den nye diagnostik er ikke fysisk afprøvet og har ikke skrevet en RVM1-fil. Næste trin er et separat udtrykkeligt opdateringsvalg med backup efterfulgt af kun én tidlig diagnose i den oprindelige USB-port. Fulde måleserier og controllerafbrydelser forbliver lukkede.
+DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To fulde diagnostiske bygninger var byteidentiske. Portable tests, sanitizere, destinationstests, WIT-validering og artefakthashkontroller bestod. Standardartefakten `GRFP03` blev genbygget byteidentisk med DOL SHA256 `3860ff6e42211b57abe4ce5804a5b6148aa9df9082944145929e8c75f6191c5f` og WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef`. [CI-kørsel 53171495925](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53171495925) bestod for kontrolcommit `f70f019d1a5988830d13e2cc98a78f9d0ccbaf75`. Den tidligere kørsel `53171220406` standsede ved destinationspins, som endnu pegede på den forrige WBFS; fejlen er reproducert og rettet i kontrolcommittet.
+
+Den nonstokastiske instans har udtrykkeligt valgt ”Opdater med backup”. Det samlede serviceforløb er testet på en falsk USB-mappe med bevarelse af den gamle diagnostikfil, uændret standardfil og uændret uafhængig fil. Parentskallen forblev åben, og der blev ikke oprettet nogen måleindsamling. Serviceblokkens SHA256 er `82ac9a5a7789d4cf279cba61dc17e6b0f6136c88839facac11235fe7086f871c`. Den nye diagnostik er stadig ikke fysisk afprøvet og har ikke skrevet en RVM1-fil. Næste trin er serviceforløbets eksekvering efterfulgt af kun én tidlig diagnose i den oprindelige USB-port. Fulde måleserier og controllerafbrydelser forbliver lukkede.
 
 ## Historisk: USB-fejl og direkte portdiagnose
 
@@ -102,7 +104,7 @@ Kildekontrollen mod libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` vis
 
 Det efterfølgende portskifte kunne ikke bruges som planlagt. Den nonstokastiske instans rapporterede: ”USB Loader GX kan ikke se USB-pinden, når lagerpinden sættes i den anden USB-port”. Da loaderen ikke kunne se lageret, kunne den uændrede `GRFP04` ikke startes derfra, og der fremkom ingen ny `USB DIAG`. Portskiftet er derfor hverken en bestået eller en afsluttet spildiagnose. Den anden port afvises som testroute, og samme lager skal tilbage i den oprindelige port.
 
-Den efterfølgende IOS 53-rutekontrol er nu bygget og registreret i den aktuelle status øverst. Artefakten fra commit `d78d418cb00527f78a5ae4c1a75addc61786abe1` bevares udelukkende som IOS 58 historik. Den nye diagnostik afventer et separat opdateringsvalg og er ikke fysisk afprøvet. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
+Den efterfølgende IOS 53-rutekontrol er nu bygget og registreret i den aktuelle status øverst. Artefakten fra commit `d78d418cb00527f78a5ae4c1a75addc61786abe1` bevares udelukkende som IOS 58 historik. Den nye diagnostik har fået et udtrykkeligt opdateringsvalg med backup og er ikke fysisk afprøvet. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
