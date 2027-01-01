@@ -29,19 +29,19 @@
 #define BOOT_HEADER_SIZE 0x430u
 #define DI_IO_TIMEOUT_MS 5000u
 #define MAX_DISC_FILE_SIZE (16u * 1024u * 1024u)
-#define PROTOTYPE_BACKGROUND_VOICE_COUNT 4u
-#define PROTOTYPE_VOICE_COUNT 12u
-#define PROTOTYPE_BACKGROUND_VOLUME 255u
+#define PROTOTYPE_EFFECT_FIRST_VOICE 4u
+#define PROTOTYPE_EFFECT_VOICE_COUNT 8u
+#define PROTOTYPE_VOICE_COUNT (PROTOTYPE_EFFECT_FIRST_VOICE + PROTOTYPE_EFFECT_VOICE_COUNT)
 #define PROTOTYPE_EFFECT_VOLUME 255u
 #define CONTROLLER_CHANNELS MOTOR_CONTROLLER_CHANNEL_COUNT
-#define EFFECT_ATTACK_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 0u)
-#define EFFECT_ENEMY_HIT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 1u)
-#define EFFECT_PLAYER_HIT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 2u)
-#define EFFECT_CHECKPOINT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 3u)
-#define EFFECT_WON_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 4u)
-#define EFFECT_LOST_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 5u)
-#define EFFECT_RESTART_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 6u)
-#define EFFECT_ENEMY_ATTACK_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 7u)
+#define EFFECT_ATTACK_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 0u)
+#define EFFECT_ENEMY_HIT_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 1u)
+#define EFFECT_PLAYER_HIT_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 2u)
+#define EFFECT_CHECKPOINT_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 3u)
+#define EFFECT_WON_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 4u)
+#define EFFECT_LOST_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 5u)
+#define EFFECT_RESTART_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 6u)
+#define EFFECT_ENEMY_ATTACK_VOICE (PROTOTYPE_EFFECT_FIRST_VOICE + 7u)
 
 typedef enum {
     PHASE_ASSIGN,
@@ -431,8 +431,6 @@ static void unload_scene(void)
 
 static int start_sound(void)
 {
-    u32 index;
-
     if (sound.voice_count < PROTOTYPE_VOICE_COUNT) {
         set_error("FOR FAA LYDSTEMMER");
         return 0;
@@ -440,19 +438,6 @@ static int start_sound(void)
     if (!asnd_ready) {
         ASND_Init();
         asnd_ready = 1;
-    }
-    DCFlushRange((void *)sound.samples, sound.samples_size);
-    for (index = 0; index < PROTOTYPE_BACKGROUND_VOICE_COUNT; index++) {
-        void *voice_data = (u8 *)sound.samples + index * sound.voice_stride;
-        s32 status = ASND_SetInfiniteVoice((s32)index, VOICE_MONO_16BIT_BE,
-            (s32)sound.sample_rate, 0, voice_data, (s32)sound.voice_stride,
-            PROTOTYPE_BACKGROUND_VOLUME, PROTOTYPE_BACKGROUND_VOLUME);
-
-        if (status == SND_INVALID) {
-            stop_sound();
-            set_error("ASND STEMME %u FEJLEDE", index);
-            return 0;
-        }
     }
     ASND_Pause(0);
     return 1;
@@ -463,7 +448,8 @@ static void play_effect(u32 voice)
     void *voice_data;
     s32 status;
 
-    if (!asnd_ready || voice >= sound.voice_count) {
+    if (!asnd_ready || voice < PROTOTYPE_EFFECT_FIRST_VOICE ||
+        voice >= PROTOTYPE_VOICE_COUNT || voice >= sound.voice_count) {
         return;
     }
     voice_data = (u8 *)sound.samples + voice * sound.voice_stride;
@@ -778,7 +764,7 @@ static void draw_hud(void)
             sound_status = "IKKE STARTET";
         } else if (ASND_Is_Paused()) {
             sound_status = "PAUSET";
-        } else if (active_voices < PROTOTYPE_BACKGROUND_VOICE_COUNT) {
+        } else if (active_voices > PROTOTYPE_EFFECT_VOICE_COUNT) {
             sound_status = "FEJL";
         } else {
             sound_status = "KLAR";
@@ -806,9 +792,9 @@ static void draw_hud(void)
         }
         hud_format(17, "MEM1 MIN %u B  MEM2 MIN %u B",
             memory_min.mem1_free, memory_min.mem2_free);
-        hud_format(18, "LYD: %s  AKTIVE %u/%u  BAGGRUND MIN %u",
+        hud_format(18, "LYD: %s  AKTIVE %u/%u  EFFEKTER %u",
             sound_status, active_voices, PROTOTYPE_VOICE_COUNT,
-            PROTOTYPE_BACKGROUND_VOICE_COUNT);
+            PROTOTYPE_EFFECT_VOICE_COUNT);
         hud_format(19, "MEM1 START %u B  MEM2 START %u B",
             memory_initial.mem1_free, memory_initial.mem2_free);
         hud_format(20, "FNV W %08X  I %08X",

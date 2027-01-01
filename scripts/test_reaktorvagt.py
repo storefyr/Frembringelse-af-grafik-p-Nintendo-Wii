@@ -38,6 +38,8 @@ def validate_wii_wiring():
         "ASND_Is_Paused",
         "ASND_StatusVoice",
         "SND_WORKING",
+        "PROTOTYPE_EFFECT_FIRST_VOICE 4u",
+        "LYD: %s  AKTIVE %u/%u  EFFEKTER %u",
         "FORLAD OG GA IND I KONTROLPUNKTET IGEN FOR AT FYLD HELBRED",
         "motor_measurement_add",
         "motor_measurement_series_add",
@@ -69,6 +71,8 @@ def validate_wii_wiring():
         raise RuntimeError("Fjendens forfølgelse skal bruge rutefinding")
     if "DI_Init(" in source or "GX_RGBA8" in source:
         raise RuntimeError("Reaktorvagt må ikke genindføre de afviste disc- eller GX-formater")
+    if "ASND_SetInfiniteVoice" in source:
+        raise RuntimeError("Reaktorvagt må ikke afspille konstante baggrundsloops")
     if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
         raise RuntimeError("Indhentningsloftet skal være to faste skridt")
     if "powerpc-eabi-ar\" rcsD" not in build or "powerpc-eabi-strip\" --strip-debug" not in build:
