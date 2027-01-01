@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>NANDkontrol</name>
+	<coder>Den stokastiske symbolsyntetisator</coder>
+	<version>1.0</version>
+	<short_description>Skrivebeskyttet aflæsning af kanal og IOS metadata</short_description>
+	<long_description>Viser UNEO-kanalens og udvalgte IOS-title_metadata uden at ændre NAND eller genindlæse IOS. A skifter side, og HOME afslutter.</long_description>
+</app>

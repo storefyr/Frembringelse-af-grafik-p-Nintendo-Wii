@@ -28,11 +28,15 @@ jobs:
       - name: Kør portable Reaktorvagttests
         run: python3 scripts/test_reaktorvagt.py
 
+      - name: Kør portable NANDkontroltests
+        run: python3 scripts/test_nandkontrol.py
+
       - name: Bevar forventede kontrolsummer
         run: |
           cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"
           cp reaktorvagt/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-reaktorvagt-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-reaktorvagt-SHA256SUMS"
           cp reaktorvagt/artefakter/diagnostik/SHA256SUMS "$RUNNER_TEMP/forventet-reaktorvagt-maaling-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-reaktorvagt-maaling-SHA256SUMS"
+          cp nandkontrol/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS"
 
       - name: Byg alle artefakter med fastlåste pakker
         run: |
@@ -48,6 +52,7 @@ jobs:
               ./scripts/byg_grafik.sh
               ./scripts/byg_reaktorvagt.sh
               GRAFIK_DIAGNOSTIC=1 ./scripts/byg_reaktorvagt.sh
+              ./scripts/byg_nandkontrol.sh
             '
 
       - name: Kontroller loaderpatch med devkitPPC
@@ -76,4 +81,10 @@ jobs:
             git diff --exit-code -- reaktorvagt/artefakter/diagnostik
           else
             echo "Ingen tidligere Reaktorvagtmålingskontrolsummer at sammenligne med."
+          fi
+          if [ -s "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS" ]; then
+            (cd nandkontrol/artefakter && sha256sum -c "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS")
+            git diff --exit-code -- nandkontrol/artefakter
+          else
+            echo "Ingen tidligere NANDkontrol-kontrolsummer at sammenligne med."
           fi

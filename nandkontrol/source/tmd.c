@@ -1,0 +1,73 @@
+#include "tmd.h"
+
+#include <string.h>
+
+static uint16_t read_u16(const uint8_t *data)
+{
+    return (uint16_t)((uint16_t)data[0] << 8 | data[1]);
+}
+
+static uint32_t read_u32(const uint8_t *data)
+{
+    return (uint32_t)data[0] << 24 | (uint32_t)data[1] << 16 |
+        (uint32_t)data[2] << 8 | data[3];
+}
+
+static uint64_t read_u64(const uint8_t *data)
+{
+    return (uint64_t)read_u32(data) << 32 | read_u32(data + 4);
+}
+
+int nand_tmd_parse(const uint8_t *data, size_t size, NandTmdView *view)
+{
+    size_t base;
+    size_t contents;
+    uint32_t signature;
+    size_t signature_size;
+    uint16_t count;
+    uint16_t index;
+
+    if (data == NULL || view == NULL || size < 4u) {
+        return -1;
+    }
+    memset(view, 0, sizeof(*view));
+    signature = read_u32(data);
+    if (signature == 0x10000u) {
+        signature_size = 512u;
+    } else if (signature == 0x10001u) {
+        signature_size = 256u;
+    } else if (signature == 0x10002u) {
+        signature_size = 60u;
+    } else {
+        return -1;
+    }
+    base = 4u + signature_size + 60u;
+    if (base > size || size - base < 0xa4u) {
+        return -1;
+    }
+    contents = base + 0xa4u;
+    count = read_u16(data + base + 0x9eu);
+    if (count > NANDKONTROL_TMD_MAX_CONTENTS ||
+            (size_t)count > (size - contents) / 36u) {
+        return -1;
+    }
+    view->version = data[base + 0x40u];
+    view->system_version = read_u64(data + base + 0x44u);
+    view->title_id = read_u64(data + base + 0x4cu);
+    view->title_type = read_u32(data + base + 0x54u);
+    view->access_rights = read_u32(data + base + 0x98u);
+    view->title_version = read_u16(data + base + 0x9cu);
+    view->content_count = count;
+    view->boot_index = read_u16(data + base + 0xa0u);
+    for (index = 0; index < count; ++index) {
+        const uint8_t *record = data + contents + (size_t)index * 36u;
+        NandTmdContent *content = &view->contents[index];
+
+        content->id = read_u32(record);
+        content->index = read_u16(record + 4);
+        content->type = read_u16(record + 6);
+        content->size = read_u64(record + 8);
+        memcpy(content->sha1, record + 16, sizeof(content->sha1));
+    }
+    return 0;
+}
