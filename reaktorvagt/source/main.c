@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <unistd.h>
 #include <malloc.h>
 #include <math.h>
 #include <errno.h>
@@ -56,6 +57,8 @@
 #define REAKTORVAGT_DISC_ID "GRFP04"
 #define REAKTORVAGT_USB_CLASS_MASS_STORAGE 0x08u
 #define REAKTORVAGT_USB_DIAG_DEVICES 8u
+#define REAKTORVAGT_USB_LIST_ATTEMPTS 50u
+#define REAKTORVAGT_USB_LIST_DELAY_US 100000u
 #else
 #define REAKTORVAGT_DISC_ID "GRFP03"
 #endif
@@ -531,6 +534,23 @@ static int export_path_state(const char *path)
     return errno == ENOENT ? 1 : -1;
 }
 
+static s32 wait_for_usb_list(usb_device_entry *devices, u8 capacity, u8 *count)
+{
+    u8 attempt;
+    s32 result = 0;
+
+    for (attempt = 0u; attempt < REAKTORVAGT_USB_LIST_ATTEMPTS; attempt++) {
+        *count = 0u;
+        result = USB_GetDeviceList(devices, capacity,
+            REAKTORVAGT_USB_CLASS_MASS_STORAGE, count);
+        if (result < 0 || *count > 0u) {
+            return result;
+        }
+        usleep(REAKTORVAGT_USB_LIST_DELAY_US);
+    }
+    return result;
+}
+
 static void diagnose_usb_device(void)
 {
     usb_device_entry devices[REAKTORVAGT_USB_DIAG_DEVICES];
@@ -544,8 +564,7 @@ static void diagnose_usb_device(void)
     int have_error = 0;
 
     memset(devices, 0, sizeof(devices));
-    result = USB_GetDeviceList(devices, REAKTORVAGT_USB_DIAG_DEVICES,
-        REAKTORVAGT_USB_CLASS_MASS_STORAGE, &count);
+    result = wait_for_usb_list(devices, REAKTORVAGT_USB_DIAG_DEVICES, &count);
     if (result < 0) {
         snprintf(export_status, sizeof(export_status), "USB DIAG LIST %d", (int)result);
         return;
@@ -604,9 +623,24 @@ static void export_write_data(const u8 *data, size_t size)
     int failed;
     int mounted = 0;
     FILE *file;
+    usb_device_entry device;
+    u8 device_count = 0u;
+    s32 list_result;
 
     if (!__io_usbstorage.startup()) {
         snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB START");
+        return;
+    }
+    list_result = wait_for_usb_list(&device, 1u, &device_count);
+    if (list_result < 0) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB LIST %d",
+            (int)list_result);
+        __io_usbstorage.shutdown();
+        return;
+    }
+    if (device_count == 0u) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB INGEN");
+        __io_usbstorage.shutdown();
         return;
     }
     if (!__io_usbstorage.isInserted()) {

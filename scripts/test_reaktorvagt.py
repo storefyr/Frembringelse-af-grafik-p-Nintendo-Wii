@@ -45,7 +45,12 @@ def validate_wii_wiring():
         "__io_usbstorage.startup()",
         "__io_usbstorage.isInserted()",
         "EKSPORT FEJL: USB START",
+        "EKSPORT FEJL: USB LIST",
+        "EKSPORT FEJL: USB INGEN",
         "EKSPORT FEJL: USB FILSYSTEM",
+        "wait_for_usb_list",
+        "REAKTORVAGT_USB_LIST_ATTEMPTS 50u",
+        "REAKTORVAGT_USB_LIST_DELAY_US 100000u",
         "USB DIAG LIST",
         "USB DIAG OPEN",
         "USB DIAG LUN",
@@ -82,8 +87,11 @@ def validate_wii_wiring():
         if text not in source:
             raise RuntimeError(f"Reaktorvagt Wii-koblingen mangler: {text}")
     export = source[source.index("static void export_write_data"):source.index("static void export_measurements")]
-    if not (export.index("__io_usbstorage.startup()") < export.index("__io_usbstorage.isInserted()") < export.index("fatMountSimple")):
-        raise RuntimeError("USB-fejl skal skelne start, enhed og filsystem i den faktiske rækkefølge")
+    if not (export.index("__io_usbstorage.startup()") < export.index("wait_for_usb_list") < export.index("__io_usbstorage.isInserted()") < export.index("fatMountSimple")):
+        raise RuntimeError("USB-listen skal være klar før enhedsåbning og filsystemmontering")
+    diagnosis = source[source.index("static void diagnose_usb_device"):source.index("static void diagnose_usb(void)")]
+    if "result = wait_for_usb_list" not in diagnosis:
+        raise RuntimeError("Den tidlige diagnose skal også vente på den asynkrone enhedsliste")
     assignment = source[source.index("case PHASE_ASSIGN:"):source.index("case PHASE_RECONNECT:")]
     if assignment.index("load_signal_started = gettime();") > assignment.index("present_empty();"):
         raise RuntimeError("Kold indlæsning skal starte før indlæsningsskærmen")
