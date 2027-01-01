@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "reaktorvagt_destination.py"
 ARTEFAKT = ROOT / "reaktorvagt" / "artefakter" / "reaktorvagt [GRFP03].wbfs"
 FILNAVN = "reaktorvagt [GRFP03].wbfs"
-FORVENTET_SHA256 = "c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0"
-COMMIT = "f83b2628550e6eead4a7c0be6742c3ae69f9e1c7"
+FORVENTET_SHA256 = "c555bc70b0cec736846f36537f51c73e41712cff5857f3bcdd8dc502bb43d71c"
+COMMIT = "7b655ff5d2b266475e1a2bfbf3a8bb9386c28aef"
 
 
 def run_script(*arguments):
@@ -104,8 +104,8 @@ class ReaktorvagtDestinationTests(unittest.TestCase):
         self.assertIn("raw.githubusercontent.com", source)
         self.assertNotIn("/main/", source)
         self.assertIn(FORVENTET_SHA256, source)
-        self.assertIn("d1dfba32f8f5641b18a3d9f4a71276353b064bc20f8c42d52062ed71c97dbead", source)
-        self.assertIn("52c8e96ec050c148306a9c6b53bd6011ba4790d5a25530557dd4537c1f122a01", source)
+        self.assertIn("0b65a2491fe9a6abb0ed268ebd26e5a7dd87a62cbecd5de7a0ebce2558418395", source)
+        self.assertIn("81e8411667a66d3ff99da09f68bd3490b5d3fc178ccb8dbfc8b62efc31581dbd", source)
 
 
 if __name__ == "__main__":
