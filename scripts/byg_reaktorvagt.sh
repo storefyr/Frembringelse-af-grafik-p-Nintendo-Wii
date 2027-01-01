@@ -11,6 +11,7 @@ case "$DIAGNOSTIC" in
 		BUILD_DIR="$ROOT_DIR/.bygning/reaktorvagt"
 		ARTIFACT_DIR="$ROOT_DIR/reaktorvagt/artefakter"
 		DISC_ID="GRFP03"
+		IOS="53"
 		TITLE="reaktorvagt"
 		DOL_ARTIFACT="reaktorvagt.dol"
 		WBFS_ARTIFACT="reaktorvagt [GRFP03].wbfs"
@@ -19,6 +20,7 @@ case "$DIAGNOSTIC" in
 		BUILD_DIR="$ROOT_DIR/.bygning/reaktorvagt-maaling"
 		ARTIFACT_DIR="$ROOT_DIR/reaktorvagt/artefakter/diagnostik"
 		DISC_ID="GRFP04"
+		IOS="58"
 		TITLE="reaktorvagt-maaling"
 		DOL_ARTIFACT="reaktorvagt-maaling.dol"
 		WBFS_ARTIFACT="reaktorvagt-maaling [GRFP04].wbfs"
@@ -141,8 +143,8 @@ done
 
 BASIS="$BUILD_DIR/reaktorvagt-ios21.wbfs"
 BASIS_EXTRACTION="$BUILD_DIR/ios21-udpakning"
-IOS53="$BUILD_DIR/reaktorvagt-ios53.wbfs"
-COMPOSE_IOS53="$BUILD_DIR/compose-ios53"
+IOS_IMAGE="$BUILD_DIR/reaktorvagt-ios$IOS.wbfs"
+COMPOSE_IOS="$BUILD_DIR/compose-ios$IOS"
 COMPOSE_KEY="$BUILD_DIR/compose-key"
 OUTPUT="$BUILD_DIR/reaktorvagt.wbfs"
 EXTRACTION="$BUILD_DIR/udpakning"
@@ -152,16 +154,17 @@ EXTRACTION="$BUILD_DIR/udpakning"
 "$WIT" verify "$BASIS"
 mkdir -p "$BASIS_EXTRACTION"
 "$WIT" extract --overwrite "$BASIS" "$BASIS_EXTRACTION"
-mkdir -p "$COMPOSE_IOS53"
-cp -a "$BASIS_EXTRACTION/." "$COMPOSE_IOS53/"
-rm -f -- "$COMPOSE_IOS53/setup.bat" "$COMPOSE_IOS53/setup.sh" "$COMPOSE_IOS53/setup.txt"
-python3 - "$COMPOSE_IOS53/tmd.bin" "$COMPOSE_IOS53/ticket.bin" <<'PY'
+mkdir -p "$COMPOSE_IOS"
+cp -a "$BASIS_EXTRACTION/." "$COMPOSE_IOS/"
+rm -f -- "$COMPOSE_IOS/setup.bat" "$COMPOSE_IOS/setup.sh" "$COMPOSE_IOS/setup.txt"
+python3 - "$COMPOSE_IOS/tmd.bin" "$COMPOSE_IOS/ticket.bin" "$IOS" <<'PY'
 from pathlib import Path
 import struct
 import sys
 
 tmd_path = Path(sys.argv[1])
 ticket_path = Path(sys.argv[2])
+ios = int(sys.argv[3])
 tmd = bytearray(tmd_path.read_bytes())
 ticket = ticket_path.read_bytes()
 if struct.unpack_from(">I", tmd, 0)[0] != 0x10001:
@@ -170,13 +173,13 @@ if tmd[0x184:0x18C] != struct.pack(">II", 1, 21):
     raise ValueError("Basisfilen har ikke TMDsystemversion IOS 21")
 if len(ticket) < 0x24E or ticket[0x1F1] != 151:
     raise ValueError("Basisfilen har ikke common_key_index 151")
-struct.pack_into(">II", tmd, 0x184, 1, 53)
+struct.pack_into(">II", tmd, 0x184, 1, ios)
 tmd_path.write_bytes(tmd)
 PY
-"$WIT" copy --overwrite "$COMPOSE_IOS53" "$IOS53"
-"$WIT" verify "$IOS53"
+"$WIT" copy --overwrite "$COMPOSE_IOS" "$IOS_IMAGE"
+"$WIT" verify "$IOS_IMAGE"
 mkdir -p "$COMPOSE_KEY"
-"$WIT" extract --overwrite "$IOS53" "$COMPOSE_KEY"
+"$WIT" extract --overwrite "$IOS_IMAGE" "$COMPOSE_KEY"
 rm -f -- "$COMPOSE_KEY/setup.bat" "$COMPOSE_KEY/setup.sh" "$COMPOSE_KEY/setup.txt"
 "$WIT" copy --overwrite --common-key 0 "$COMPOSE_KEY" "$OUTPUT"
 "$WIT" verify "$OUTPUT"
@@ -196,7 +199,7 @@ python3 "$ROOT_DIR/scripts/valider_artefakter.py" \
 	--id "$DISC_ID" \
 	--titel "$TITLE" \
 	--region EUROPE \
-	--ios 53 \
+	--ios "$IOS" \
 	--common-key 0
 "$WIT" dump -lll "$OUTPUT" | grep -E 'DATA 0[[:space:]]+f800000[[:space:]]' >/dev/null
 
@@ -208,6 +211,7 @@ cp --sparse=always "$OUTPUT" "$ARTIFACT_DIR/$WBFS_ARTIFACT"
 	sha256sum "$DOL_ARTIFACT" "$WBFS_ARTIFACT" libreaktorvagt_core.a > SHA256SUMS
 )
 make -C "$ROOT_DIR/reaktorvagt" clean
+printf 'ReaktorvagtIOS: %s\n' "$IOS"
 printf 'ReaktorvagtDOL: %s\n' "$ARTIFACT_DIR/$DOL_ARTIFACT"
 printf 'ReaktorvagtWBFS: %s\n' "$ARTIFACT_DIR/$WBFS_ARTIFACT"
 printf 'Kernearkiv: %s\n' "$ARTIFACT_DIR/libreaktorvagt_core.a"

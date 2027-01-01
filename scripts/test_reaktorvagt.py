@@ -42,6 +42,11 @@ def validate_wii_wiring():
         "SND_WORKING",
         "reaktorvagt_export_write(data, size, &measurement, &metadata)",
         "fatMountSimple(\"usb\", &__io_usbstorage)",
+        "__io_usbstorage.startup()",
+        "__io_usbstorage.isInserted()",
+        "EKSPORT FEJL: USB START",
+        "EKSPORT FEJL: USB ENHED",
+        "EKSPORT FEJL: USB FILSYSTEM",
         "rename(temporary_path, final_path)",
         "REAKTORVAGT_MAALING_BUILD_ID",
         "WPAD_BUTTON_2",
@@ -67,6 +72,9 @@ def validate_wii_wiring():
     for text in required:
         if text not in source:
             raise RuntimeError(f"Reaktorvagt Wii-koblingen mangler: {text}")
+    export = source[source.index("static void export_write_data"):source.index("static void export_measurements")]
+    if not (export.index("__io_usbstorage.startup()") < export.index("__io_usbstorage.isInserted()") < export.index("fatMountSimple")):
+        raise RuntimeError("USB-fejl skal skelne start, enhed og filsystem i den faktiske rækkefølge")
     assignment = source[source.index("case PHASE_ASSIGN:"):source.index("case PHASE_RECONNECT:")]
     if assignment.index("load_signal_started = gettime();") > assignment.index("present_empty();"):
         raise RuntimeError("Kold indlæsning skal starte før indlæsningsskærmen")
@@ -83,6 +91,8 @@ def validate_wii_wiring():
         raise RuntimeError("Reaktorvagt må ikke afspille konstante baggrundsloops")
     if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
         raise RuntimeError("Indhentningsloftet skal være to faste skridt")
+    if "IOS=\"53\"" not in build or "IOS=\"58\"" not in build or "--ios \"$IOS\"" not in build:
+        raise RuntimeError("Standard og diagnostik skal bruge hver deres fastlåste IOS")
     if "powerpc-eabi-ar\" rcsD" not in build or "powerpc-eabi-strip\" --strip-debug" not in build:
         raise RuntimeError("Kernearkivet skal være deterministisk og uden debugstier")
     if "controller_selection.o" not in build or "measurement.o" not in build or "navigation.o" not in build:

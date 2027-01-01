@@ -113,7 +113,7 @@ def validate_start_metadata(extracted, expected_ios, expected_common_key):
     require(ticket_title == tmd_title == boot_title, "Ticket, TMD og boot har forskellige title IDer")
 
 
-def validate_concept_delta(extracted, basis):
+def validate_concept_delta(extracted, basis, expected_ios):
     final_files = extracted_files(extracted)
     basis_files = extracted_files(basis)
     require(final_files.keys() == basis_files.keys(), "Fillisten afviger fra IOS 21basis")
@@ -132,8 +132,8 @@ def validate_concept_delta(extracted, basis):
             require(before[0x1BF:0x1CF] == after[0x1BF:0x1CF], "Ticketens title key er ændret")
         elif name == "tmd.bin":
             require(changed <= allowed_tmd, "TMD er ændret uden for de tilladte felter")
-            require(0x18B in changed and before[0x18B] == 0x15 and after[0x18B] == 0x35,
-                "TMDens IOSbyte er ikke ændret fra 21 til 53")
+            require(0x18B in changed and before[0x18B] == 0x15 and after[0x18B] == expected_ios,
+                f"TMDens IOSbyte er ikke ændret fra 21 til {expected_ios}")
             require(before[:0x140] == after[:0x140], "TMDsignaturen er ændret")
         elif name == "sys/boot.bin":
             require(changed <= set(range(0x420, 0x430)), "boot.bin er ændret uden for placeringsfelterne")
@@ -169,7 +169,7 @@ def run(args):
     if args.ios is not None:
         validate_start_metadata(args.udpakning, args.ios, args.common_key)
     if args.basis_udpakning is not None:
-        validate_concept_delta(args.udpakning, args.basis_udpakning)
+        validate_concept_delta(args.udpakning, args.basis_udpakning, args.ios)
 
     print(f"DOL: {section_count} afsnit og startpunkt 0x{entry_point:08x} er gyldige")
     print(f"WBFS: magi og sektorjustering er gyldige ved {sector_size} byte")

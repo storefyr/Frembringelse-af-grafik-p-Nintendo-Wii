@@ -538,8 +538,18 @@ static void export_write_data(const u8 *data, size_t size)
     int mounted = 0;
     FILE *file;
 
+    if (!__io_usbstorage.startup()) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB START");
+        return;
+    }
+    if (!__io_usbstorage.isInserted()) {
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB ENHED");
+        __io_usbstorage.shutdown();
+        return;
+    }
     if (!fatMountSimple("usb", &__io_usbstorage)) {
-        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB MONTERING");
+        snprintf(export_status, sizeof(export_status), "EKSPORT FEJL: USB FILSYSTEM");
+        __io_usbstorage.shutdown();
         return;
     }
     mounted = 1;
