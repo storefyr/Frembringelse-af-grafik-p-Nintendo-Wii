@@ -51,23 +51,27 @@ DOL fylder 384.384 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den foregående
 
 Kontrolpunktsheling og lyd skal ikke gentestes. Standardartefakten `GRFP03` forbliver byteidentisk med den fysisk accepterede pakke. Prototype A er ikke fuldt bestået, før de gældende kontraktmålinger er fysisk dokumenteret.
 
-## Aktuel Reaktorvagtstatus: diagnostisk USB-fejl og IOS 58-rettelse
+## Aktuel Reaktorvagtstatus: to mislykkede USB-piloter og tidlig enhedsdiagnose
 
-Den første fysiske pilot med `GRFP04` nåede 6.000 billeder, men ét tryk på 2 gav `EKSPORT FEJL: USB MONTERING`. Der blev ikke skrevet en RVM1-fil. Piloten brugte artefaktcommit `05043d8475cd63627841280960311eeda843ddfb`, build-ID `2A4D45535FE645B6` og IOS 53. Dens DOL SHA256 var `9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068`, og WBFS SHA256 var `317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5`. Resultatet er en registreret fysisk fejl, ikke en bestået eksport.
+Den første fysiske pilot brugte artefaktcommit `05043d8475cd63627841280960311eeda843ddfb`, build-ID `2A4D45535FE645B6` og IOS 53. Efter 6.000 billeder gav ét tryk på 2 `EKSPORT FEJL: USB MONTERING`. DOL SHA256 var `9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068`, og WBFS SHA256 var `317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5`.
 
-Den efterfølgende diagnostik fra artefaktcommit `5300d1e36ff4447f52edc6f420a03d1baa9f1a5e` bruger IOS 58 og build-ID `FF2B96CFC90D21AF`. Standardartefakten `GRFP03` beholder IOS 53 og er genbygget byteidentisk. Libfats kilde viser, at `fatMountSimple` allerede søger efter den første gyldige FAT-partition, så loaderens `usb1:`-sti er ikke alene bevis for en partitionsfejl. IOS-valget er en kildebaseret hypotese om masselagerunderstøttelse, ikke en fysisk bevist årsag. Fejlmeldingen er samtidig opdelt i `USB START`, `USB ENHED` og `USB FILSYSTEM`.
+Den anden fysiske pilot brugte artefaktcommit `5300d1e36ff4447f52edc6f420a03d1baa9f1a5e`, build-ID `FF2B96CFC90D21AF` og IOS 58. USB-systemet startede, men enhedskontrollen gav `USB ENHED`. DOL SHA256 var `a4da41f15b66858dcc7401fb3a296d85eb55dd590b9441411d63b4bab164ac82`, og WBFS SHA256 var `f4a742d5479692f2a6a18133a86030d4b93467c17083a3d66c48708476aaed1c`. Ingen af piloterne skrev en RVM1-fil. Begge resultater er registrerede fysiske fejl, ikke beståede eksporter. IOS 58 løste derfor ikke enhedsåbningen alene.
+
+### Nuværende tidlig enhedsdiagnose
+
+Artefaktcommit `61e5299358e201de4a22176efc2f558b5bc40db3` har build-ID `C2260058D7D31BF7` og beholder IOS 58. Standardartefakten `GRFP03` beholder IOS 53 og er genbygget byteidentisk.
 
 ```text
-a4da41f15b66858dcc7401fb3a296d85eb55dd590b9441411d63b4bab164ac82  reaktorvagt-maaling.dol
-f4a742d5479692f2a6a18133a86030d4b93467c17083a3d66c48708476aaed1c  reaktorvagt-maaling [GRFP04].wbfs
+bef120125985ed5a87c3287e0acff396bc4557c208422c189972a51cd2e6c1f3  reaktorvagt-maaling.dol
+a5ec48ab2aa22bddbdad6625b68398fdd2fd125154cdf22bce6b6c2281354489  reaktorvagt-maaling [GRFP04].wbfs
 bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
 ```
 
-DOL fylder 479.648 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To diagnostiske bygninger var byteidentiske. Portable tests, sanitizers, stopporttests, otte destinationstests og artefakthashkontroller bestod. [CI-kørsel 53160452283](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53160452283) bestod, og et reelt raw-download fra artefaktcommittet bekræftede WBFS-hashen.
+DOL fylder 480.544 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To diagnostiske bygninger var byteidentiske. Portable tests, sanitizers, stopporttests, otte destinationstests og artefakthashkontroller bestod. [CI-kørsel 53163687709](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53163687709) bestod, og et reelt raw-download bekræftede WBFS-hashen.
 
-`RVM1` version 1, den uafhængige Python-validator og libfat 1.1.5 er uændrede. Destinationsscriptet er fastlåst til den nye pakke og nægter at overskrive en afvigende fil uden et udtrykkeligt `--opdater`. Indsamlingen skriver præcist de validerede bytes samt `SHA256SUMS` og `RESULTAT.md` til en ny mappe og sletter ikke USB-målefilerne.
+Før 6.000 billeder kan 2 nu køre en tidlig diagnose med `USB_GetDeviceList`, `USBStorage_Open` og `USBStorage_MountLUN`. HUD’en viser `USB DIAG LIST`, `OPEN`, `LUN`, `INGEN` eller `OK` med konkrete værdier. Diagnosen påvirker hukommelsen og spærrer eksport i samme opstart. Den skal derfor efterfølges af HOME og en ren genstart før enhver måling. `RVM1`-formatet og validatoren er uændrede.
 
-**Den nye IOS 58-pakke er endnu ikke fysisk afprøvet.** Næste afgrænsede valg er ét nyt pilotforløb med opdatering af den eksisterende diagnostikfil og backup. Standard-`GRFP03` skal ikke ændres. Fulde måleserier og controllerafbrydelser bestilles ikke før piloten er vurderet.
+**Den tidlige diagnose er endnu ikke fysisk afprøvet.** Næste afgrænsede valg er opdatering af den eksisterende diagnostikfil med backup og kun denne tidlige kontrol. Der indsamles ingen måledata. Standard-`GRFP03` skal ikke ændres, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
