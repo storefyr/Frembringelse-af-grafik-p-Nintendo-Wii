@@ -77,7 +77,7 @@ python3 scripts/reaktorvagt_destination.py forbered --usb-sti "/sti/til/USB"
 
 Scriptet henter WBFS fra raw.githubusercontent.com med det fulde artefaktcommit, kontrollerer SHA256 før og efter kopiering og skriver atomart til `wbfs/reaktorvagt [GRFP03].wbfs`. En afvigende eksisterende fil afvises. `--opdater` flytter den først til en unik `kontrol-backup-`-mappe og forsøger gendannelse hvis erstatningen fejler. Scriptet starter ikke Wii og bestiller ingen manuelle tests.
 
-Destinationsscriptet er opdateret til artefaktcommit `05d10092e5a2a2596870fc1feb0b063e38cef86c` og WBFS SHA256 `c0e5fe33fb62f8c7300e2aa7ccae694fc9514fb81596fb98ae45320dc7e287db`. Den tidligere rawdownloadkontrol tilhørte den forrige artefakt. Den nye fastlåste URL skal downloadkontrolleres efter publicering. Den fysiske USB og Wii er ikke ændret.
+Destinationsscriptet er opdateret til artefaktcommit `05d10092e5a2a2596870fc1feb0b063e38cef86c` og WBFS SHA256 `c0e5fe33fb62f8c7300e2aa7ccae694fc9514fb81596fb98ae45320dc7e287db`. Den tidligere rawdownloadkontrol tilhørte den forrige artefakt. Den nye fastlåste URL er downloadkontrolleret efter publicering til en midlertidig mappe med bekræftet WBFS SHA256 `c0e5fe33fb62f8c7300e2aa7ccae694fc9514fb81596fb98ae45320dc7e287db`. Den fysiske USB og Wii er ikke ændret.
 
 ## Verifikation
 
@@ -97,7 +97,7 @@ PYTHONDONTWRITEBYTECODE=1 CC='cc -fsanitize=address,undefined -fno-omit-frame-po
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_reaktorvagt.sh
 ```
 
-Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. Kompilering, hashkontrol og værtstests er ikke en fysisk prototypebeståelse. Der er ikke registreret nogen Wii-kørsel, subjektiv spilbarhedsvurdering eller destinationsmåling for `GRFP03`.
+Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. [CI-kørsel 53127877811](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53127877811) bestod alle trin for commit `354577f271ab653d6a7bf2aa5eb65488aafe2d18`. Kompilering, hashkontrol og værtstests er ikke en fysisk prototypebeståelse. Der er ikke registreret nogen Wii-kørsel, subjektiv spilbarhedsvurdering eller destinationsmåling for `GRFP03`.
 
 ## Næste afgrænsede trin
 

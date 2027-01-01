@@ -45,7 +45,7 @@ c0e5fe33fb62f8c7300e2aa7ccae694fc9514fb81596fb98ae45320dc7e287db  reaktorvagt [G
 2b15aa54cc19f9d129be52d499edba91b03673d92309ec91c9f987809be2316d  libreaktorvagt_core.a
 ```
 
-Artefaktcommit er `05d10092e5a2a2596870fc1feb0b063e38cef86c`. `scripts/reaktorvagt_destination.py` er fastlåst til dette commit og de nye hashes. De seks destinationstests kontrollerer lokal kopiering, gentagelse, hashafvisning, backup og commit-pin. Den nye rawdownload skal kontrolleres efter publicering. Scriptet starter ikke Wii eller manuelle tests. Den fysiske USB og Wii er ikke ændret.
+Artefaktcommit er `05d10092e5a2a2596870fc1feb0b063e38cef86c`. `scripts/reaktorvagt_destination.py` er fastlåst til dette commit og de nye hashes. De seks destinationstests kontrollerer lokal kopiering, gentagelse, hashafvisning, backup og commit-pin. Den nye fastlåste rawURL er downloadkontrolleret efter publicering til en midlertidig mappe med bekræftet WBFS SHA256 `c0e5fe33fb62f8c7300e2aa7ccae694fc9514fb81596fb98ae45320dc7e287db`. [CI-kørsel 53127877811](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53127877811) bestod alle trin for commit `354577f271ab653d6a7bf2aa5eb65488aafe2d18`. Scriptet starter ikke Wii eller manuelle tests. Den fysiske USB og Wii er ikke ændret.
 
 Den forrige pakke fra commit `981857092de5083e9502f4818ea6ae4fe2e139bb` bevares som historik med DOL SHA256 `d0e8d263a2bb4a201efdc1139aa4ea782f4e4c00954868ebe5eec8b29f1cfb50`, WBFS SHA256 `c40baa64c544894c84535a278982a794d01a59a03334fd09af7acc7fc29742f9` og kernearkiv SHA256 `fb53814a384ebecca4e88a743954f1782b34cdd86b3bc5b2076e987686cdf1fc`. Dens tidligere rawdownloadkontrol er ikke en kontrol af den nye pakke.
 
