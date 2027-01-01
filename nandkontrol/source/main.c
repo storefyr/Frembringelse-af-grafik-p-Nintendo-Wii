@@ -10,10 +10,7 @@
 #include "tmd.h"
 
 #define TMD_CAPACITY 65536u
-#define PAGE_COUNT 4u
 #define IOS_COUNT 11u
-#define IOS_58_INDEX 0u
-#define IOS_249_INDEX 8u
 #define TMD_SIZE_ERROR (-1001)
 #define TMD_PARSE_ERROR (-1000)
 #define STAGE_NONE 0
@@ -105,13 +102,13 @@ static const char *stage_name(int stage)
     return "UKENDT";
 }
 
-static void print_contents(const NandTmdView *view)
+static void print_channel_contents(const NandTmdView *view)
 {
     u32 index;
     u32 count = view->content_count;
 
-    if (count > 8u) {
-        count = 8u;
+    if (count > 3u) {
+        count = 3u;
     }
     for (index = 0; index < count; ++index) {
         const NandTmdContent *content = &view->contents[index];
@@ -121,80 +118,51 @@ static void print_contents(const NandTmdView *view)
             (unsigned long long)content->size);
     }
     if (view->content_count > count) {
-        hud_format(5u + count, "... %u FLERE", (unsigned)(view->content_count - count));
+        hud_format(8, "... %u FLERE", (unsigned)(view->content_count - count));
     }
 }
 
-static void print_channel(void)
-{
-    hud_row(1, "NANDKONTROL - UNEO KANAL");
-    if (channel_result != 0) {
-        hud_format(3, "FEJL VED %s: %d", stage_name(channel_stage), channel_result);
-    } else {
-        hud_format(2, "TITLE %016llX", (unsigned long long)channel_view.title_id);
-        hud_format(3, "V%04X N%u B%u",
-            (unsigned)channel_view.title_version, (unsigned)channel_view.content_count,
-            (unsigned)channel_view.boot_index);
-        print_contents(&channel_view);
-    }
-}
-
-static void print_ios_summary(void)
+static void print_summary(void)
 {
     u32 index;
 
-    hud_row(1, "NANDKONTROL - IOS OVERSIGT");
-    hud_row(2, "V=VERSION N=INDHOLD B=BOOT S=FOERSTE STOERRELSE");
+    hud_row(1, "NANDKONTROL - SAMLET OVERSIGT");
+    if (active_title_result < 0) {
+        hud_format(2, "AKTIV TITLE FEJL: %d", active_title_result);
+    } else {
+        hud_format(2, "AKTIV TITLE %016llX", (unsigned long long)active_title_id);
+    }
+    if (channel_result != 0) {
+        hud_format(3, "UNEO FEJL VED %s: %d", stage_name(channel_stage), channel_result);
+    } else {
+        hud_format(3, "UNEO TITLE %016llX", (unsigned long long)channel_view.title_id);
+        hud_format(4, "V%04X N%u B%u",
+            (unsigned)channel_view.title_version, (unsigned)channel_view.content_count,
+            (unsigned)channel_view.boot_index);
+        print_channel_contents(&channel_view);
+    }
+    hud_row(9, "IOS V=VERSION N=INDHOLD B=BOOT S=FOERSTE STOERRELSE");
     for (index = 0; index < IOS_COUNT; ++index) {
         if (ios_results[index] != 0) {
-            hud_format(3u + index, "IOS %3u %s %d", (unsigned)ios_numbers[index],
+            hud_format(10u + index, "IOS %3u %s %d", (unsigned)ios_numbers[index],
                 stage_name(ios_stages[index]), ios_results[index]);
         } else {
             const NandTmdView *view = &ios_views[index];
             unsigned long long first_size = view->content_count > 0u ?
                 (unsigned long long)view->contents[0].size : 0ULL;
 
-            hud_format(3u + index, "IOS %3u V%04X N%02u B%02u S%llu",
+            hud_format(10u + index, "IOS %3u V%04X N%02u B%02u S%llu",
                 (unsigned)ios_numbers[index], (unsigned)view->title_version,
                 (unsigned)view->content_count, (unsigned)view->boot_index, first_size);
         }
     }
 }
 
-static void print_ios_detail(u32 index)
-{
-    const NandTmdView *view = &ios_views[index];
-
-    hud_format(1, "NANDKONTROL - IOS %u DETALJER", (unsigned)ios_numbers[index]);
-    if (ios_results[index] != 0) {
-        hud_format(3, "FEJL VED %s: %d", stage_name(ios_stages[index]), ios_results[index]);
-    } else {
-        hud_format(2, "TITLE %016llX", (unsigned long long)view->title_id);
-        hud_format(3, "V%04X N%u B%u", (unsigned)view->title_version,
-            (unsigned)view->content_count, (unsigned)view->boot_index);
-        print_contents(view);
-    }
-}
-
-static void draw_page(u32 page)
+static void draw_page(void)
 {
     printf("\x1b[2J");
-    if (page == 0u) {
-        print_channel();
-    } else if (page == 1u) {
-        print_ios_summary();
-    } else if (page == 2u) {
-        print_ios_detail(IOS_249_INDEX);
-    } else {
-        print_ios_detail(IOS_58_INDEX);
-    }
-    if (active_title_result < 0) {
-        hud_format(19, "AKTIV TITLE FEJL: %d", active_title_result);
-    } else {
-        hud_format(19, "AKTIV TITLE %016llX", (unsigned long long)active_title_id);
-    }
-    hud_format(20, "SIDE %u/%u", (unsigned)page + 1u, PAGE_COUNT);
-    hud_row(22, "A: NAESTE SIDE  HOME: AFSLUT");
+    print_summary();
+    hud_row(22, "HOME: AFSLUT");
     hud_row(23, "KUN LAESNING - INGEN IOS-SKIFT");
 }
 
@@ -221,7 +189,6 @@ static int initialize_video(void)
 
 int main(void)
 {
-    u32 page = 0u;
     int running = 1;
     int dirty = 1;
     int wpad_result;
@@ -253,9 +220,6 @@ int main(void)
         down = WPAD_ButtonsDown(0);
         if (down & WPAD_BUTTON_HOME) {
             running = 0;
-        } else if ((down & WPAD_BUTTON_A) && es_result >= 0) {
-            page = (page + 1u) % PAGE_COUNT;
-            dirty = 1;
         }
         if (dirty) {
             if (es_result < 0) {
@@ -263,7 +227,7 @@ int main(void)
                 hud_format(1, "ES INITIALISERING FEJL: %d", es_result);
                 hud_row(22, "HOME: AFSLUT");
             } else {
-                draw_page(page);
+                draw_page();
             }
             dirty = 0;
         }

@@ -19,8 +19,14 @@ REQUIRED = (
     "STAGE_READ",
     "STAGE_PARSE",
     "WPAD_BUTTON_HOME",
-    "WPAD_BUTTON_A",
-    "PAGE_COUNT 4u",
+    "NANDKONTROL - SAMLET OVERSIGT",
+    "AKTIV TITLE",
+    "UNEO TITLE",
+    "print_channel_contents",
+    "#define IOS_COUNT 11u",
+    "hud_row(9, \"IOS V=VERSION N=INDHOLD B=BOOT S=FOERSTE STOERRELSE\")",
+    "hud_format(10u + index",
+    "HOME: AFSLUT",
 )
 
 
@@ -34,6 +40,8 @@ def validate_source(root=ROOT):
             raise RuntimeError(f"Manglende NANDkontrol-kobling: {text}")
     if source.count("ES_GetStoredTMD(") != 1:
         raise RuntimeError("Der skal være præcist ét ES_GetStoredTMD-kald med læsetilstand")
+    if "WPAD_BUTTON_A" in source or "PAGE_COUNT" in source:
+        raise RuntimeError("NANDkontrol skal have én samlet side uden A-navigation")
 
 
 def validate_artifact(root=ROOT):
@@ -49,8 +57,8 @@ def validate_artifact(root=ROOT):
     artifact_meta = (artifact / "meta.xml").read_bytes()
     if source_meta != artifact_meta:
         raise RuntimeError("NANDkontrol-metadata er ikke byteidentisk")
-    if b"<version>1.1</version>" not in artifact_meta:
-        raise RuntimeError("NANDkontrol-metadata mangler version 1.1")
+    if b"<version>1.2</version>" not in artifact_meta:
+        raise RuntimeError("NANDkontrol-metadata mangler version 1.2")
     print("NANDkontrol: kilde, DOL og metadata OK")
     print(f"DOL-størrelse: {len(dol)} byte")
     print(f"Indgangspunkt: 0x{entry:08x}")
