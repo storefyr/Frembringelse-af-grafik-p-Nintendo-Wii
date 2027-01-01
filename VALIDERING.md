@@ -51,25 +51,23 @@ DOL fylder 384.384 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den foregående
 
 Kontrolpunktsheling og lyd skal ikke gentestes. Standardartefakten `GRFP03` forbliver byteidentisk med den fysisk accepterede pakke. Prototype A er ikke fuldt bestået, før de gældende kontraktmålinger er fysisk dokumenteret.
 
-## Aktuel Reaktorvagtstatus: diagnostisk rådataeksport klar til fysisk pilot
+## Aktuel Reaktorvagtstatus: diagnostisk USB-fejl og IOS 58-rettelse
 
-Artefaktcommit `05043d8475cd63627841280960311eeda843ddfb` tilføjede en separat diagnostik med DiscID `GRFP04`, titlen `reaktorvagt-maaling` og build-ID `2A4D45535FE645B6`. Standardspillet fik ingen eksport- eller filskrivningskode. To diagnostiske bygninger var byteidentiske, og [CI-kørsel 53156655873](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53156655873) bestod, herunder portable tests, standard- og diagnostikbygning, loaderpatchkontrol og artefaktsammenligninger.
+Den første fysiske pilot med `GRFP04` nåede 6.000 billeder, men ét tryk på 2 gav `EKSPORT FEJL: USB MONTERING`. Der blev ikke skrevet en RVM1-fil. Piloten brugte artefaktcommit `05043d8475cd63627841280960311eeda843ddfb`, build-ID `2A4D45535FE645B6` og IOS 53. Dens DOL SHA256 var `9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068`, og WBFS SHA256 var `317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5`. Resultatet er en registreret fysisk fejl, ikke en bestået eksport.
+
+Den efterfølgende diagnostik fra artefaktcommit `5300d1e36ff4447f52edc6f420a03d1baa9f1a5e` bruger IOS 58 og build-ID `FF2B96CFC90D21AF`. Standardartefakten `GRFP03` beholder IOS 53 og er genbygget byteidentisk. Libfats kilde viser, at `fatMountSimple` allerede søger efter den første gyldige FAT-partition, så loaderens `usb1:`-sti er ikke alene bevis for en partitionsfejl. IOS-valget er en kildebaseret hypotese om masselagerunderstøttelse, ikke en fysisk bevist årsag. Fejlmeldingen er samtidig opdelt i `USB START`, `USB ENHED` og `USB FILSYSTEM`.
 
 ```text
-9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068  reaktorvagt-maaling.dol
-317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5  reaktorvagt-maaling [GRFP04].wbfs
+a4da41f15b66858dcc7401fb3a296d85eb55dd590b9441411d63b4bab164ac82  reaktorvagt-maaling.dol
+f4a742d5479692f2a6a18133a86030d4b93467c17083a3d66c48708476aaed1c  reaktorvagt-maaling [GRFP04].wbfs
 bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
 ```
 
-DOL fylder 479.328 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Kernearkivet er byteidentisk med standardpakkens. Efter 6.000 arbejdstidsprøver kan diagnostikken skrive `usb:/reaktorvagt-maaling-NNNN.bin` gennem en `.tmp`-fil og atomisk omdøbning. Eksisterende målefiler overskrives ikke, og eksportallokeringen indgår ikke i det eksporterede hukommelsesminimum.
+DOL fylder 479.648 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To diagnostiske bygninger var byteidentiske. Portable tests, sanitizers, stopporttests, otte destinationstests og artefakthashkontroller bestod. [CI-kørsel 53160452283](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53160452283) bestod, og et reelt raw-download fra artefaktcommittet bekræftede WBFS-hashen.
 
-`RVM1` version 1 har en 192-byte bigendian header efterfulgt af kronologiske arbejdstids- og intervalprøver. En fuld serie har 6.000 arbejdstidsprøver og 5.999 intervaller. `scripts/valider_reaktorvagt_maaling.py` genskaber uafhængigt identiteter og statistik og kontrollerer build-ID, DiscID, hukommelsesrelationer og treserier. C-eksport og Python-validator er krydskontrolleret med en faktisk C-frembragt fil. Ti validatortilfælde er bestået.
+`RVM1` version 1, den uafhængige Python-validator og libfat 1.1.5 er uændrede. Destinationsscriptet er fastlåst til den nye pakke og nægter at overskrive en afvigende fil uden et udtrykkeligt `--opdater`. Indsamlingen skriver præcist de validerede bytes samt `SHA256SUMS` og `RESULTAT.md` til en ny mappe og sletter ikke USB-målefilerne.
 
-Libfat 1.1.5 er fastlåst til commit `154f7829d43421754085877d533d66743d42619a` med SHA256 for 25 kildefiler og med licensen i `tredjepart/libfat-LICENSE.txt`. Det bruges kun i `GRFP04`.
-
-`scripts/reaktorvagt_maaling_destination.py` har kommandoerne `forbered` og `indsaml`. Forberedelsen kontrollerer den fastlåste WBFS og nægter at overskrive en afvigende fil uden et udtrykkeligt `--opdater`. Indsamlingen kræver korrekt WBFS, build-ID og fulde rå serier, afviser efterladte `.tmp`-filer og skriver præcist de validerede bytes samt `SHA256SUMS` og `RESULTAT.md` til en ny mappe. USB-målefilerne slettes ikke. Otte destinationstests og et reelt raw-download er bestået.
-
-**Fysisk USB-skrivning og indsamling er endnu ikke udført.** Næste afgrænsede destinationsvalg er ét pilotforløb med `GRFP04` ved siden af standard-`GRFP03`. Fulde måleserier og controllerafbrydelser bestilles ikke før piloten er vurderet. De automatiske kontroller beviser ikke i sig selv fysisk eksport eller prototypebeståelse.
+**Den nye IOS 58-pakke er endnu ikke fysisk afprøvet.** Næste afgrænsede valg er ét nyt pilotforløb med opdatering af den eksisterende diagnostikfil og backup. Standard-`GRFP03` skal ikke ændres. Fulde måleserier og controllerafbrydelser bestilles ikke før piloten er vurderet.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
