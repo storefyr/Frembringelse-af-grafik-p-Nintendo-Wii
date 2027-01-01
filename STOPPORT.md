@@ -25,7 +25,21 @@ Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares
 
 RGB8rettelsen fra den tidligere GXfejl er bevaret. Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
 
-Programmet viser sin egen resultatoversigt, men den samlede port forbliver afventende, fordi de numeriske slutværdier for netop den aktuelle WBFS ikke er transskriberet i det gennemgåede bilagmateriale. Den rapporterede gennemførelse og de positive subjektive udsagn er bevaret i [VALIDERING.md](VALIDERING.md) med udtrykkeligt artefaktforbehold. Allerede modtagne bilag genbruges; denne afgrænsning er ikke en anmodning om nye målinger.
+Programmet viser sin egen resultatoversigt, men den samlede port forbliver afventende, fordi de numeriske slutværdier for netop den aktuelle WBFS ikke er transskriberet i det gennemgåede bilagmateriale. Den rapporterede gennemførelse og de positive subjektive udsagn er bevaret i [VALIDERING.md](VALIDERING.md) med udtrykkeligt artefaktforbehold.
+
+## Næste nødvendige destinationsvalidering
+
+De tidligere komplette sider er historiske eller byteidentiske duplikater, og de aktuelle numeriske slutværdier mangler. Ét nyt komplet forløb på WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` er derfor strengt nødvendigt for at afgøre de objektive krav. Flere løse aflæsninger bestilles ikke.
+
+Før start kontrolleres den monterede USBfil uden ændringer:
+
+```bash
+sha256sum "/run/media/cric/WII/wbfs/stopport [GRFP02].wbfs"
+```
+
+Forventet SHA256 er `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Hvis hashværdien stemmer, skal filen ikke geninstalleres. Derefter gennemføres ét sammenhængende forløb efter trin 1–5 nedenfor. Der trykkes ikke under sort skærm, og HOME, POWER og SYNC bruges ikke under målingen.
+
+De tre kolde starter er allerede bestået. Side 7s generelle genstartsinstruktion skal ikke følges for denne artefakt. De rapporterede subjektive vurderinger genbruges, medmindre det nye forløb giver anledning til en ændret vurdering. Når den automatiske slutoversigt åbner, fotograferes alle syv sider som én ny serie. Side 5 skal vise `MASKE` og sidefoden uden numeriske grænser.
 
 ## Indhold i testen
 
