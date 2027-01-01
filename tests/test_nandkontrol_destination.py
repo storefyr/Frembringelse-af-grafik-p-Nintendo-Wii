@@ -1,5 +1,8 @@
 import contextlib
 import io
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import nandkontrol_destination as destination
-from stopport_destination import DestinationError, sha256_file
+from nandkontrol_destination import DestinationError, sha256_file
 
 DOL = ROOT / "nandkontrol" / "artefakter" / "nandkontrol.dol"
 META = ROOT / "nandkontrol" / "artefakter" / "meta.xml"
@@ -89,6 +92,37 @@ class NANDkontrolDestinationTests(unittest.TestCase):
         with self.assertRaises(DestinationError):
             destination.forbered(missing, DOL, META)
         self.assertFalse(missing.exists())
+
+    def test_enkeltfilkoersel_uden_depotscripts(self):
+        isolated = self.base / "isoleret"
+        isolated.mkdir()
+        script = isolated / "nandkontrol_destination.py"
+        shutil.copyfile(ROOT / "scripts" / "nandkontrol_destination.py", script)
+        environment = os.environ.copy()
+        environment["PYTHONPATH"] = ""
+        environment["PYTHONDONTWRITEBYTECODE"] = "1"
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                "forbered",
+                "--sd-sti",
+                str(self.sd),
+                "--dol-kilde",
+                str(DOL),
+                "--meta-kilde",
+                str(META),
+            ],
+            cwd=self.base,
+            env=environment,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        installed = self.sd / "apps" / "nandkontrol"
+        self.assertEqual(sha256_file(installed / "boot.dol"), destination.FORVENTET_DOL_SHA256)
+        self.assertEqual(sha256_file(installed / "meta.xml"), destination.FORVENTET_META_SHA256)
+        self.assertIn("NANDkontrol-destination: KLAR", result.stdout)
 
     def test_download_erfastlaast(self):
         source = (ROOT / "scripts" / "nandkontrol_destination.py").read_text(encoding="utf-8")

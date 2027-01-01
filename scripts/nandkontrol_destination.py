@@ -1,12 +1,57 @@
 #!/usr/bin/env python3
 import argparse
+import hashlib
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from stopport_destination import DestinationError, hent_kandidat, sha256_file
+
+class DestinationError(Exception):
+    pass
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        while True:
+            block = source.read(1024 * 1024)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def hent_kandidat(destination, local_source, url):
+    if local_source is not None:
+        source = Path(local_source).expanduser().resolve()
+        if not source.is_file():
+            raise DestinationError(f"Kildefilen findes ikke: {source}")
+        shutil.copyfile(source, destination)
+        return
+    curl = shutil.which("curl")
+    if curl is None:
+        raise DestinationError("curl kræves til download, men blev ikke fundet")
+    result = subprocess.run(
+        [
+            curl,
+            "-fsSL",
+            "--connect-timeout",
+            "20",
+            "--max-time",
+            "120",
+            url,
+            "-o",
+            str(destination),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        detail = result.stderr.strip() or f"curl afsluttede med kode {result.returncode}"
+        raise DestinationError(f"Download fejlede: {detail}")
 
 ARTEFAKT_COMMIT = "c9f62bbb9f99e951e1deffb17626d83481104932"
 FORVENTET_DOL_SHA256 = "5a9c47345932f3cff814fd138ef49731240f5bfe4051f113dd1d57b114de0732"
