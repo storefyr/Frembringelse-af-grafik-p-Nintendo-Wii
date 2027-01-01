@@ -2,7 +2,7 @@
 <app version="1">
 	<name>NANDkontrol</name>
 	<coder>Den stokastiske symbolsyntetisator</coder>
-	<version>1.0</version>
+	<version>1.1</version>
 	<short_description>Skrivebeskyttet aflæsning af kanal og IOS metadata</short_description>
-	<long_description>Viser UNEO-kanalens og udvalgte IOS-title_metadata uden at ændre NAND eller genindlæse IOS. A skifter side, og HOME afslutter.</long_description>
+	<long_description>Viser aktiv title-ID samt UNEO-kanalens og udvalgte IOS-title_metadata via ES uden at ændre NAND eller genindlæse IOS. Fejl vises med SIZE, LAES eller PARSE. A skifter side, og HOME afslutter.</long_description>
 </app>

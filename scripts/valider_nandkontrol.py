@@ -4,13 +4,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN = (
-    "ISFS_Write", "ISFS_CreateFile", "ISFS_CreateDir", "ISFS_Delete",
-    "ISFS_Rename", "ISFS_SetAttr", "ISFS_Format", "IOS_ReloadIOS", "IOS_LoadIOS",
+    "ISFS_", "ES_SetUID", "ES_Identify", "ES_AddTicket", "ES_DeleteTicket",
+    "ES_ReimportTitleInit", "ES_AddTitleStart", "ES_AddContentStart",
+    "ES_ImportBoot", "ES_LaunchTitle", "IOS_ReloadIOS", "IOS_LoadIOS",
 )
 REQUIRED = (
-    "ISFS_Open(path, ISFS_OPEN_READ)",
-    "/title/00010001/554e454f/content/title.tmd",
-    "/title/00000001/%08x/content/title.tmd",
+    "__ES_Init()",
+    "ES_GetTitleID(&active_title_id)",
+    "ES_GetStoredTMDSize(title_id, &size)",
+    "ES_GetStoredTMD(title_id, (signed_blob *)tmd_data, size)",
+    "0x00010001554e454full",
+    "0x0000000100000000ull",
+    "STAGE_SIZE",
+    "STAGE_READ",
+    "STAGE_PARSE",
     "WPAD_BUTTON_HOME",
     "WPAD_BUTTON_A",
     "PAGE_COUNT 4u",
@@ -25,8 +32,8 @@ def validate_source(root=ROOT):
     for text in REQUIRED:
         if text not in source:
             raise RuntimeError(f"Manglende NANDkontrol-kobling: {text}")
-    if source.count("ISFS_Open(") != 1:
-        raise RuntimeError("Der skal være præcist ét ISFS_Open-kald med læsetilstand")
+    if source.count("ES_GetStoredTMD(") != 1:
+        raise RuntimeError("Der skal være præcist ét ES_GetStoredTMD-kald med læsetilstand")
 
 
 def validate_artifact(root=ROOT):
@@ -42,8 +49,8 @@ def validate_artifact(root=ROOT):
     artifact_meta = (artifact / "meta.xml").read_bytes()
     if source_meta != artifact_meta:
         raise RuntimeError("NANDkontrol-metadata er ikke byteidentisk")
-    if b"<version>1.0</version>" not in artifact_meta:
-        raise RuntimeError("NANDkontrol-metadata mangler version 1.0")
+    if b"<version>1.1</version>" not in artifact_meta:
+        raise RuntimeError("NANDkontrol-metadata mangler version 1.1")
     print("NANDkontrol: kilde, DOL og metadata OK")
     print(f"DOL-størrelse: {len(dol)} byte")
     print(f"Indgangspunkt: 0x{entry:08x}")
