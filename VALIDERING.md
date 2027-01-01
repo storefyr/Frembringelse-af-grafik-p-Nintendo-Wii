@@ -49,7 +49,27 @@ bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt
 
 DOL fylder 384.384 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den foregående pakke fra commit `892a6e105c0693a3b91d7648b0a578491ba3045d` bevares som historik med DOL SHA256 `558653434d6616a1de76a59297213f74cd1ebbc3cc300194f819ce9ca32ee632`, WBFS SHA256 `0b3a5c74e644ce55e6ae4e26a62fdb7692bd2fe47017e7df5a5d0ea80f56796b` og samme kernearkivhash. Dens fysiske afprøvning bekræftede kontrolpunktsheling og registrerede den konstante summen.
 
-Kontrolpunktsheling og lyd skal ikke gentestes. Næste tekniske trin er kontrolleret eksport af rå arbejdstids- og intervalprøver i den stokastiske sandkasse. Først når eksporten er verificeret, bestilles de fysiske serier for kold indlæsning, varm genindlæsning, frigivelse, MEM1, MEM2 og ti cykler. Fulde måleserier og controllerafbrydelser er ikke bestilt nu. Prototype A er ikke fuldt bestået, før de senere kontraktmålinger er fysisk dokumenteret. FNV-identiteterne er ikke et rådataarkiv.
+Kontrolpunktsheling og lyd skal ikke gentestes. Standardartefakten `GRFP03` forbliver byteidentisk med den fysisk accepterede pakke. Prototype A er ikke fuldt bestået, før de gældende kontraktmålinger er fysisk dokumenteret.
+
+## Aktuel Reaktorvagtstatus: diagnostisk rådataeksport klar til fysisk pilot
+
+Artefaktcommit `05043d8475cd63627841280960311eeda843ddfb` tilføjede en separat diagnostik med DiscID `GRFP04`, titlen `reaktorvagt-maaling` og build-ID `2A4D45535FE645B6`. Standardspillet fik ingen eksport- eller filskrivningskode. To diagnostiske bygninger var byteidentiske, og [CI-kørsel 53156655873](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53156655873) bestod, herunder portable tests, standard- og diagnostikbygning, loaderpatchkontrol og artefaktsammenligninger.
+
+```text
+9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068  reaktorvagt-maaling.dol
+317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5  reaktorvagt-maaling [GRFP04].wbfs
+bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
+```
+
+DOL fylder 479.328 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Kernearkivet er byteidentisk med standardpakkens. Efter 6.000 arbejdstidsprøver kan diagnostikken skrive `usb:/reaktorvagt-maaling-NNNN.bin` gennem en `.tmp`-fil og atomisk omdøbning. Eksisterende målefiler overskrives ikke, og eksportallokeringen indgår ikke i det eksporterede hukommelsesminimum.
+
+`RVM1` version 1 har en 192-byte bigendian header efterfulgt af kronologiske arbejdstids- og intervalprøver. En fuld serie har 6.000 arbejdstidsprøver og 5.999 intervaller. `scripts/valider_reaktorvagt_maaling.py` genskaber uafhængigt identiteter og statistik og kontrollerer build-ID, DiscID, hukommelsesrelationer og treserier. C-eksport og Python-validator er krydskontrolleret med en faktisk C-frembragt fil. Ti validatortilfælde er bestået.
+
+Libfat 1.1.5 er fastlåst til commit `154f7829d43421754085877d533d66743d42619a` med SHA256 for 25 kildefiler og med licensen i `tredjepart/libfat-LICENSE.txt`. Det bruges kun i `GRFP04`.
+
+`scripts/reaktorvagt_maaling_destination.py` har kommandoerne `forbered` og `indsaml`. Forberedelsen kontrollerer den fastlåste WBFS og nægter at overskrive en afvigende fil uden et udtrykkeligt `--opdater`. Indsamlingen kræver korrekt WBFS, build-ID og fulde rå serier, afviser efterladte `.tmp`-filer og skriver præcist de validerede bytes samt `SHA256SUMS` og `RESULTAT.md` til en ny mappe. USB-målefilerne slettes ikke. Otte destinationstests og et reelt raw-download er bestået.
+
+**Fysisk USB-skrivning og indsamling er endnu ikke udført.** Næste afgrænsede destinationsvalg er ét pilotforløb med `GRFP04` ved siden af standard-`GRFP03`. Fulde måleserier og controllerafbrydelser bestilles ikke før piloten er vurderet. De automatiske kontroller beviser ikke i sig selv fysisk eksport eller prototypebeståelse.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 

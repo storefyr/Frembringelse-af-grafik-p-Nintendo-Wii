@@ -178,6 +178,7 @@ def main():
             raise RuntimeError("Generatoren accepterede en ekstrem angrebsafstand")
         run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_destination.py")])
         run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_export.py")])
+        run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_maaling_destination.py")])
         print(result.stdout.strip())
         print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
         print("Reaktorvagttests: deterministiske data samt ugyldige regler, startpositioner og ekstreme vaerdier afvist")
@@ -185,6 +186,7 @@ def main():
         print("Reaktorvagttests: 6 destinationstilfælde OK")
         print("Reaktorvagttests: 10 RVM1-validatortilfælde OK")
         print("Reaktorvagttests: C-eksport og Python-validator er enige OK")
+        print("Reaktorvagttests: 8 målingsdestinationstilfælde OK")
 
 
 if __name__ == "__main__":

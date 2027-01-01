@@ -4,7 +4,7 @@
 
 Prototype A er åbnet efter stopportbeslutningen. Den portable spilkerne og en separat Wii programdel er implementeret og kompileret med devkitPPC og libogc 3.0.4. DOL, WBFS og det statiske PPCkernearkiv er bygget og valideret automatisk. Efter installation af WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef` rapporterede den nonstokastiske instans: ”Afprøvning: Al lyd OK”. Den foregående afprøvning havde allerede bekræftet kontrolpunktsheling. Begge funktioner er dermed fysisk accepteret. PLUS genstarter fint, og de blå flader er identificeret som spillebanen.
 
-Det aktuelle checkpoint fjerner de fire kontinuerlige baggrundsloops. Stemme 0–3 startes ikke, mens otte effektstemmer på stemme 4–11 kun afspilles ved spilhændelser. `AKTIVE 0/12` er normal hviletilstand, og `EFFEKTER 8` viser det maksimale antal samtidige effektstemmer. Portable tests, sanitizere, stopporttests, devkitPPC-kompilering og to byteidentiske pakkebygninger er bestået. En statisk regression forhindrer genindførelse af `ASND_SetInfiniteVoice` i Reaktorvagt. Prototypeporten er fortsat ikke fuldt bestået, fordi kontrolleret eksport af rå måleprøver og de senere kontraktmålinger mangler. Der bestilles ingen ny kontrolpunkts- eller lydtest.
+Det aktuelle checkpoint fjerner de fire kontinuerlige baggrundsloops. Stemme 0–3 startes ikke, mens otte effektstemmer på stemme 4–11 kun afspilles ved spilhændelser. `AKTIVE 0/12` er normal hviletilstand, og `EFFEKTER 8` viser det maksimale antal samtidige effektstemmer. Portable tests, sanitizere, stopporttests, devkitPPC-kompilering og to byteidentiske pakkebygninger er bestået. En statisk regression forhindrer genindførelse af `ASND_SetInfiniteVoice` i Reaktorvagt. Prototypeporten er fortsat ikke fuldt bestået. En separat `GRFP04`-diagnostik med kontrolleret RVM1-eksport er nu implementeret og CI-valideret, men fysisk USB-skrivning og de senere kontraktmålinger mangler. Standardartefakten `GRFP03` er byteidentisk med den fysisk accepterede pakke. Der bestilles ingen ny kontrolpunkts- eller lydtest.
 
 ## Registreret sejrsobservation
 
@@ -67,7 +67,7 @@ Lydfilen er kontrolleret som `SPA1` version 1 med 48.000 Hz, 16 stemmer og 4.800
 
 `MotorMeasurement` har faste pladser til 6.000 arbejdstidsprøver og 6.000 billedintervalprøver. Arbejdstiden starter før controllerlæsning og simulation og slutter efter GX-kopiering, men før ventetid på vertikal synkronisering. Intervallerne måles mellem starttidspunkterne for billederne som i stopportmetoden. Det faktiske antal intervalprøver vises, fordi det første billede ikke har et foregående interval.
 
-Percentiler beregnes med nærmeste rang gennem et separat indeksarray. De rå arbejdstids- og intervalprøver ændres eller sorteres derfor ikke. FNV-1a-identiteter for de to kronologiske serier vises som `FNV W` og `FNV I`. FNV-1a er ikke kryptografisk og er kun en identitetskontrol. Ekstern eksport af de rå prøver er ikke implementeret og skal etableres før de kan arkiveres som fuldt revisionsgrunnlag.
+Percentiler beregnes med nærmeste rang gennem et separat indeksarray. De rå arbejdstids- og intervalprøver ændres eller sorteres derfor ikke. FNV-1a-identiteter for de to kronologiske serier vises som `FNV W` og `FNV I`. FNV-1a er ikke kryptografisk og er kun en identitetskontrol. Den separate `GRFP04`-diagnostik kan eksportere prøverne som `RVM1` efter den fulde serie. Standardartefakten `GRFP03` har ingen eksport- eller filskrivningskode.
 
 Intervalvisningen viser både `lange intervaller / alle intervaller` og en procentværdi afrundet til nærmeste milliondel. Beståelse af 1%-kravet skal afgøres fra den rå tæller og nævner, ikke fra den afrundede procent alene. Ved 6.000 arbejdstidsprøver beregnes p95, p99 og maksimum uden dynamisk allokering.
 
@@ -107,6 +107,26 @@ Bygningen køres med:
 
 Scriptet bygger den fælles fastlåste værktøjskæde først, hvis den mangler. Det kontrollerer to datagenereringer, WIT-pakken, FST-indholdet, DOL-startpunktet, IOSmetadata og common key. Kernearkivet bygges med deterministisk `ar`-tilstand efter debugstripning af objektkopier og indeholder motor, navigation, controllervalg, måling, spilmodul og dataparsing. To fulde bygninger efter rettelserne var byteidentiske for DOL, WBFS og kernearkiv. Kontrol på tværs af absolutte byggestier er ikke gentaget for dette checkpoint.
 
+## Diagnostisk rådataeksport
+
+Den separate diagnostiske artefakt ligger i `reaktorvagt/artefakter/diagnostik/` og bruger DiscID `GRFP04` og titlen `reaktorvagt-maaling`. Dens artefaktcommit er `05043d8475cd63627841280960311eeda843ddfb`, og dens build-ID er `2A4D45535FE645B6`. Build-ID'et er de første 16 hexadecimale tegn i SHA256 for et deterministisk manifest over spil-, motor-, data-, eksport- og byggefiler samt libfatmanifestet.
+
+```text
+9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068  reaktorvagt-maaling.dol
+317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5  reaktorvagt-maaling [GRFP04].wbfs
+bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
+```
+
+DOL fylder 479.328 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Kernearkivet er byteidentisk med standardpakkens arkiv. To fulde diagnostiske bygninger var byteidentiske, og [CI-kørsel 53156655873](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53156655873) bestod for artefaktcommittet. Standardartefakten `GRFP03` blev samtidig genbygget byteidentisk med WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef`.
+
+Efter 6.000 arbejdstidsprøver viser diagnostikkens HUD `2: EKSPORT TIL USB`. Et tryk på 2 standser den målte frame og skriver en entydig `usb:/reaktorvagt-maaling-NNNN.bin`. Først skrives en `.tmp`-fil, som lukkes og omdøbes. Eksisterende `.bin`- og `.tmp`-filer springes over, USB afmonteres på både succes- og fejlvej, og eksportallokeringen indgår ikke i det eksporterede hukommelsesminimum. En fejl kan ikke efterlade en tilsyneladende færdig `.bin`-fil. Der er ikke udført fysisk USB-skrivning endnu.
+
+`RVM1` version 1 har en 192-byte bigendian header med build-ID, DiscID, antal, percentiler, intervalstatistik, FNV-1a, tider, controllerkanal, to hukommelsessnapshots og begge treserier. De reserverede 14 bytes skal være nul. Headeren efterfølges af `work_count` arbejdstidsprøver og derefter `interval_count` intervalprøver som `uint32_t` i kronologisk rækkefølge. En fuld serie har 6.000 arbejdstidsprøver og 5.999 intervaller, fordi det første billede ikke har et foregående interval.
+
+`scripts/valider_reaktorvagt_maaling.py` kontrollerer uafhængigt header, filstørrelse, build-ID, DiscID, hukommelsesrelationer, seriegrænser samt genskabte FNV-1a, p95, p99, maksimum, lange intervaller og treserier. `--fuld` kræver præcist 6.000 og 5.999 prøver. C-modulets egen uddatafil accepteres af denne Python-validator. Ti validatortilfælde og otte destinationstilfælde er bestået.
+
+Libfat 1.1.5 er fastlåst til commit `154f7829d43421754085877d533d66743d42619a` med SHA256 for 25 kildefiler i `scripts/libfat_kilder.tsv`. Licensen ligger i `tredjepart/libfat-LICENSE.txt`. Libfat bruges kun af `GRFP04`, ikke af standardprototypen eller stopporten.
+
 ## Destinationsforberedelse
 
 Et separat, udtrykkeligt kald kan forberede USB-lageret med:
@@ -117,7 +137,25 @@ python3 scripts/reaktorvagt_destination.py forbered --usb-sti "/sti/til/USB"
 
 Scriptet henter WBFS fra raw.githubusercontent.com med det fulde artefaktcommit, kontrollerer SHA256 før og efter kopiering og skriver atomart til `wbfs/reaktorvagt [GRFP03].wbfs`. En afvigende eksisterende fil afvises. `--opdater` flytter den først til en unik `kontrol-backup-`-mappe og forsøger gendannelse hvis erstatningen fejler. Scriptet starter ikke Wii og bestiller ingen manuelle tests.
 
-Destinationsscriptet er opdateret til artefaktcommit `1c053da9f2819b105550ce1f7b53a0e869a1fa9f` og WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef`. Den fastlåste rawURL er downloadkontrolleret efter publicering til en midlertidig mappe med samme bekræftede WBFS SHA256. Tidligere rawdownloadkontroller tilhører tidligere artefakter. Sandkassen har ikke ændret den fysiske USB eller Wii. Den nye fil skal installeres gennem det opdaterede script før en ny fysisk observation. En afvigende eksisterende WBFS kræver et udtrykkeligt opdateringsvalg med `--opdater`, som bevarer den foregående fil i en unik backupmappe.
+Destinationsscriptet er fastlåst til artefaktcommit `1c053da9f2819b105550ce1f7b53a0e869a1fa9f` og WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef`. Den fastlåste rawURL er downloadkontrolleret efter publicering til en midlertidig mappe med samme bekræftede WBFS SHA256. Den fysiske installation og de efterfølgende positive funktionsrapporter er allerede registreret, så standardfilen skal ikke geninstalleres for eksportarbejdet. Sandkassen har ikke ændret den fysiske USB eller Wii. En afvigende eksisterende WBFS kræver et udtrykkeligt opdateringsvalg med `--opdater`, som bevarer den foregående fil i en unik backupmappe.
+
+### Diagnostisk destination og indsamling
+
+Den diagnostiske WBFS forberedes separat uden at erstatte standardartefakten `GRFP03`:
+
+```bash
+python3 scripts/reaktorvagt_maaling_destination.py forbered --usb-sti "/sti/til/USB"
+```
+
+Scriptet henter fra det fulde artefaktcommit, kontrollerer WBFS SHA256 `317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5` og build-ID `2A4D45535FE645B6` og skriver til `wbfs/reaktorvagt-maaling [GRFP04].wbfs`. Raw-downloadet er bekræftet. En afvigende eksisterende fil afvises som standard. `--opdater` kræver et separat udtrykkeligt valg og bevarer den foregående fil i en unik backupmappe.
+
+Efter en fysisk eksport indsamles og valideres filerne med en ny, tom resultatmappe:
+
+```bash
+python3 scripts/reaktorvagt_maaling_destination.py indsaml --usb-sti "/sti/til/USB" --output-mappe "/sti/til/ny-resultatmappe"
+```
+
+Indsamlingen kræver den forventede diagnostiske WBFS på USB, det forventede build-ID og fulde rå serier. Den afviser efterladte `.tmp`-filer, skriver præcist de validerede bytes til en mappe som ikke må findes i forvejen, opretter `SHA256SUMS` og `RESULTAT.md` og sletter ikke USB-målefilerne. Otte tests dækker installation, gentagelse, backup, to serier, bevarelse af det validerede datagrundlag, forkert build-ID, forkert WBFS, midlertidige filer og manglende målefiler.
 
 ## Verifikation
 
@@ -137,14 +175,15 @@ Følgende kontroller er kørt med bestået resultat efter rettelserne:
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_reaktorvagt.py
 PYTHONDONTWRITEBYTECODE=1 CC='cc -fsanitize=address,undefined -fno-omit-frame-pointer' python3 scripts/test_reaktorvagt.py
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_stopport.py
-GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_reaktorvagt.sh
+GRAFIK_PACKAGE_ARCHIVE=1 GRAFIK_DIAGNOSTIC=0 ./scripts/byg_reaktorvagt.sh
+GRAFIK_PACKAGE_ARCHIVE=1 GRAFIK_DIAGNOSTIC=1 ./scripts/byg_reaktorvagt.sh
 ```
 
-DevkitPPC-kompilering og to fulde pakkebygninger er også bestået. Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. [CI-kørsel 53140840910](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53140840910) bestod for pinkommit `ac92ca11946d87a1bf65216fa90a1711dc0df573` og den aktuelle pakke. Kompilering, hashkontrol og portable tests er ikke i sig selv en fysisk prototypebeståelse. De fysiske rapporter har efterfølgende bekræftet både kontrolpunktsheling og al lyd. Prototype A er derfor funktionelt accepteret på disse områder, men ikke fuldt bestået før rådataeksport og kontraktmålingerne er gennemført.
+DevkitPPC-kompilering samt to standard- og to diagnostiske pakkebygninger er bestået. Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter stopport, standardprototype og diagnostik i det digestfastlåste devkitPPC-image. [CI-kørsel 53156655873](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53156655873) bestod for artefaktcommit `05043d8475cd63627841280960311eeda843ddfb`. Kompilering, hashkontrol og portable tests er ikke i sig selv en fysisk prototypebeståelse. De fysiske rapporter har bekræftet både kontrolpunktsheling og al lyd på standardartefakten `GRFP03`. Prototype A er derfor funktionelt accepteret på disse områder, men ikke fuldt bestået før den diagnostiske eksport er fysisk kontrolleret og de gældende kontraktmålinger er gennemført.
 
 ## Næste afgrænsede trin
 
-1. Kontrolpunktsheling og lyd er fysisk bekræftet på den aktuelle WBFS. Sejr, PLUS-genstart og spillebanens blå flader er også afklaret og skal ikke genundersøges.
-2. Etablér en kontrolleret metode til eksport af de rå arbejdstids- og intervalprøver før de fulde måleserier. FNV-identiteterne alene er ikke tilstrækkelige som rådataarkiv. Dette tekniske trin udføres i den stokastiske sandkasse og kræver ingen ny manuel afprøvning af lyd eller kontrolpunkt.
-3. Når eksporten er kontrolleret, registreres tider for kold indlæsning, varm genindlæsning og frigivelse samt MEM1 og MEM2 på Wii. Gennemfør derefter tre separate kolde starter, de viste treserier og ti frigivelsescykler før en kontraktvurdering. De fulde serier bestilles ikke før eksporten er klar.
+1. Kontrolpunktsheling og lyd er fysisk bekræftet på standard-WBFS. Sejr, PLUS-genstart og spillebanens blå flader er også afklaret og skal ikke genundersøges.
+2. RVM1-eksport, uafhængig validering og destinationsautomation er implementeret og CI-kontrolleret. Næste trin er ét fysisk pilotforløb med den separate `GRFP04`, hvor den nonstokastiske instans udtrykkeligt vælger installation og USB-skrivning. Piloten skal bekræfte én eksport og indsamling, ikke starte en fuld måleserie.
+3. Når piloten er bestået, kan de gældende serier for kold indlæsning, varm genindlæsning, frigivelse, MEM1, MEM2, ti frigivelsescykler og controllerforhold planlægges separat. Stopportens accepterede målinger genbruges ikke som prototype A-bevis.
 4. Bevar kernearkivets SHA256 og ændringsoversigt til den senere genbrugstest med prototype B. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes ikke af dette checkpoint.

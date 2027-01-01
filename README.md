@@ -39,7 +39,7 @@ Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indled
 
 ## Reaktorvagt under opbygning
 
-Prototypecheckpoint’et indeholder faste simuleringsskridt med højest to indhentningsskridt, interpolation, kollision, spillerbevægelse, nærkamp med frontsektor og siglinje, helbred, cachede fjendenavigation, kontrolpunkt med siglinje, genstart samt sejr- og tabtilstande. Sejr og tab fryser klokken og angrebstimeren, og den døde fjende udelades fra HUD og GX-vertexstrømmen. Kold og varm indlæsning måles fra deres faktiske signaler, og rå prøver bevares kronologisk. Den aktuelle WBFS har SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef` og artefaktcommit `1c053da9f2819b105550ce1f7b53a0e869a1fa9f`. Den nonstokastiske instans har fysisk bekræftet kontrolpunktsheling og efterfølgende rapporteret ”Afprøvning: Al lyd OK”. De fire tidligere baggrundsloops er fjernet, og otte hændelseslyde bevares på stemme 4–11. `python3 scripts/test_reaktorvagt.py`, sanitizers, stopporttests og to byteidentiske bygninger er bestået. Rawdownload og [CI-kørsel 53140840910](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53140840910) er også bestået. Kontrolleret eksport af rå måleprøver og de senere kontraktmålinger mangler stadig; lyd og kontrolpunkt skal ikke gentestes. Den præcise afgrænsning og artefakthashes står i [REAKTORVAGT.md](REAKTORVAGT.md).
+Prototypecheckpoint’et indeholder faste simuleringsskridt med højest to indhentningsskridt, interpolation, kollision, spillerbevægelse, nærkamp med frontsektor og siglinje, helbred, cachede fjendenavigation, kontrolpunkt med siglinje, genstart samt sejr- og tabtilstande. Sejr og tab fryser klokken og angrebstimeren, og den døde fjende udelades fra HUD og GX-vertexstrømmen. Kold og varm indlæsning måles fra deres faktiske signaler, og rå prøver bevares kronologisk. WBFS for standardartefakten har SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef` og artefaktcommit `1c053da9f2819b105550ce1f7b53a0e869a1fa9f`. Den nonstokastiske instans har fysisk bekræftet kontrolpunktsheling og efterfølgende rapporteret ”Afprøvning: Al lyd OK”. De fire tidligere baggrundsloops er fjernet, og otte hændelseslyde bevares på stemme 4–11. Portable tests, sanitizers, stopporttests og byteidentiske standard- og diagnostikbygninger er bestået. Rawdownloads og [CI-kørsel 53156655873](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53156655873) er også bestået. Den separate diagnostik `GRFP04` kan eksportere fulde rå serier som `RVM1` til USB, og destinationscriptet validerer og indsamler dem uden at overskrive eksisterende målefiler. Fysisk USB-eksport er endnu ikke bevist; næste trin er ét pilotforløb, ikke en fuld måleserie. Lyd og kontrolpunkt skal ikke gentestes. Den præcise afgrænsning og artefakthashes står i [REAKTORVAGT.md](REAKTORVAGT.md).
 
 ## Cover til USB Loader GX
 
@@ -77,7 +77,7 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er åbnet og har en automatisk valideret Wiiartefaktpakke med fysisk bekræftet kontrolpunktsheling og lyd. Næste trin er kontrolleret eksport af rå arbejdstids- og intervalprøver i den stokastiske sandkasse. Kontrolpunktsheling, lyd, sejr og PLUS-genstart er allerede observeret og skal ikke genbestilles. Først når eksporten er verificeret, genoptages de fulde måleserier. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
+Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er åbnet og har en automatisk valideret Wiiartefaktpakke med fysisk bekræftet kontrolpunktsheling og lyd. Råeksport er nu implementeret i den separate diagnostik `GRFP04` med uafhængig `RVM1`-validering og destinationsautomation. Næste trin er ét udtrykkeligt valgt fysisk pilotforløb med installation ved siden af standardartefakten `GRFP03` og skrivning af nye målefiler til USB. Kontrolpunktsheling, lyd, sejr og PLUS-genstart skal ikke genbestilles. Fulde måleserier planlægges først efter en bestået pilot. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
 
 En overskridelse af et gældende budget skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring. De bortfaldne controllergrænser må ikke genindføres som skjulte timeouts.
 
@@ -97,6 +97,10 @@ Resultater:
 - `reaktorvagt/artefakter/reaktorvagt [GRFP03].wbfs`
 - `reaktorvagt/artefakter/libreaktorvagt_core.a`
 - `reaktorvagt/artefakter/SHA256SUMS`
+- `reaktorvagt/artefakter/diagnostik/reaktorvagt-maaling.dol`
+- `reaktorvagt/artefakter/diagnostik/reaktorvagt-maaling [GRFP04].wbfs`
+- `reaktorvagt/artefakter/diagnostik/libreaktorvagt_core.a`
+- `reaktorvagt/artefakter/diagnostik/SHA256SUMS`
 
 De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagnostisk historik.
 
@@ -113,5 +117,6 @@ De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagn
 9. `scripts/valider_stopport_fst.py` kontrollerer bootmetadata, den faktisk udpakkede FST og byteidentiteten for alle tre datafiler.
 10. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkt, discmetadata, IOS, nøgleindeks og de tilladte metadataændringer.
 11. `scripts/byg_reaktorvagt.sh` bygger den separate `GRFP03`-pakke med samme startkæde, tre Reaktorvagtdatafiler og et debugstrippet deterministisk PPCkernearkiv. `scripts/valider_reaktorvagt_fst.py` kontrollerer pakkens egne stier og data.
+12. Samme script bygger med `GRAFIK_DIAGNOSTIC=1` den separate `GRFP04` med RVM1-eksport og den kildefastlåste libfat. Diagnostikkens build-ID, artefakter og byteidentitet kontrolleres særskilt, mens standardartefakten `GRFP03` skal forblive uændret.
 
 Kilder og licenser for den medfølgende apploader og HackMii ISO er beskrevet i [tredjepart/KILDE.md](tredjepart/KILDE.md). De faktiske valideringsresultater findes i [VALIDERING.md](VALIDERING.md).
