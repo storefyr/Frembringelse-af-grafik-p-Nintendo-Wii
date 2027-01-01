@@ -156,10 +156,10 @@ class TMDeksportTests(unittest.TestCase):
 
     def test_eksisterende_output_afvises(self):
         self.write_export()
-        self.output.write_bytes(b"bevar-mig")
+        self.output.write_bytes(b"bevar-data")
         with self.assertRaises(ValueError):
             export.create_package(self.media, self.output)
-        self.assertEqual(self.output.read_bytes(), b"bevar-mig")
+        self.assertEqual(self.output.read_bytes(), b"bevar-data")
 
     def test_output_symlink_afvises(self):
         self.write_export()

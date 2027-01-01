@@ -142,7 +142,7 @@ IOS 58 og 249 har henholdsvis 19 og 26 indholdsposter. Begge lå over den tidlig
 
 IOS 249 er installeret og læsbart med version `FFFF` (65.535), 26 indholdsposter, bootindex 18 og første indholdsstørrelse 64 byte. Det modbeviser en simpel hypotese om en manglende eller ulæselig IOS 249-TMD, men beviser ikke cIOS-basversion, USB-modulernes funktion eller loaderfejlens årsag. IOS 222, 223 og 250 er læsbare med version `FF00`, tre poster, bootindex 2 og første størrelse 64 byte. Deres funktion er heller ikke dokumenteret. `SIZE -106` for de øvrige slots gælder kun den anvendte ES-læsevej og er ikke et universelt fraværsbevis.
 
-Næste diagnose skal identificere IOS 249's indholdsposter og cIOS-base, før nogen IOS- eller loaderindstilling ændres. Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene udføre den identifikation.
+Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene identificere cIOS-basversion og USB-moduler. Den nonstokastiske instans har valgt [TMDeksport](TMDEKSPORT.md) til rå SD-eksport af de fulde TMD-strukturer før nogen IOS- eller loaderindstilling ændres. Programmet er lokalt bygget og testet, men endnu ikke fysisk installeret eller aflæst.
 
 ## Samlet skærm og ES-læsevej i version 1.4
 

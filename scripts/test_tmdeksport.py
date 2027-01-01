@@ -8,11 +8,12 @@ from valider_tmdeksport import ROOT, validate_source
 
 def main():
     validate_source(ROOT)
-    subprocess.run([
-        sys.executable,
-        str(ROOT / "tests" / "test_tmdeksport_indsamling.py"),
-    ], cwd=ROOT, check=True)
-    print("TMDeksporttests: kildeafgrænsning og 11 indsamlingstilfælde OK")
+    for test in ("test_tmdeksport_indsamling.py", "test_tmdeksport_destination.py"):
+        subprocess.run([
+            sys.executable,
+            str(ROOT / "tests" / test),
+        ], cwd=ROOT, check=True)
+    print("TMDeksporttests: kildeafgrænsning, 11 indsamlings- og 11 destinationstilfælde OK")
 
 
 if __name__ == "__main__":

@@ -197,7 +197,29 @@ IOS 58 og 249 har henholdsvis 19 og 26 indholdsposter. Begge lå over den tidlig
 
 IOS 249 er installeret og læsbart med version `FFFF` (65.535), 26 indholdsposter, bootindex 18 og første indholdsstørrelse 64 byte. Det modbeviser en simpel hypotese om en manglende eller ulæselig IOS 249-TMD, men beviser ikke cIOS-basversion, USB-modulernes funktion eller loaderfejlens årsag. IOS 222, 223 og 250 er læsbare med version `FF00`, tre poster, bootindex 2 og første størrelse 64 byte. Deres funktion er heller ikke dokumenteret. `SIZE -106` for de øvrige slots gælder kun den anvendte ES-læsevej og er ikke et universelt fraværsbevis.
 
-**Næste trin:** Identificér IOS 249's indholdsposter og cIOS-base, før nogen IOS- eller loaderindstilling ændres. Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene udføre identifikationen. Artefaktcommit for den fysisk validerede opsummering er `519e602ba8b6fbe585a65076ffc40fe60741be9f`, DOL SHA256 `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f` og metadata-SHA256 `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
+**Næste trin:** Den nonstokastiske instans har valgt rå [TMDeksport](TMDEKSPORT.md) til SD for at bevare IOS 249's indholds-ID'er og SHA1-værdier til offline identifikation af cIOS-base og USB-moduler. Den nuværende opsummering kan ikke alene udføre identifikationen. Artefaktcommit for den fysisk validerede NANDkontrol-opsummering er `519e602ba8b6fbe585a65076ffc40fe60741be9f`, DOL SHA256 `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f` og metadata-SHA256 `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
+
+## Aktuel TMDeksportstatus: lokal artefakt kontrolleret, fysisk eksport afventer
+
+Den separate [TMDeksport](TMDEKSPORT.md) er implementeret efter det udtrykkelige valg om rå TMD-eksport til SD. Artefaktcommit er `b9b45ad3fbf123a7ecd9187148cfcde7e4d7aada`:
+
+```text
+38d0e49ce754b960119b2dd8449360331388300827954da63d2aa35419bffa4e  tmdeksport.dol
+8ec5d62a8a2380251fccdaea08e86f4a205e2278c0919b9b957095d8c1f4b028  meta.xml
+b833690428dc0082a5f8d823d26093f99438eecb80f004822f12f3b5c9454b9d  SHA256SUMS
+```
+
+DOL'en fylder 401.824 byte, har indgangspunkt `0x80003f00`, og metadata angiver version 1.0. To på hinanden følgende bygninger var byteidentiske for DOL, metadata og kontrolsummer. Den integrerede test bestod med:
+
+```text
+TMDeksporttests: kildeafgrænsning, 11 indsamlings- og 11 destinationstilfælde OK
+```
+
+Programmet opretter automatisk en ny `sd:/tmdeksport-NNNN`-mappe og skriver seks rå TMD-filer med `O_EXCL`. `RESULTAT.tsv` skrives til sidst. Der er én samlet side uden A-navigation; kun ét læsbart fotografi og **HOME** er nødvendigt efter en fysisk kørsel. Kildekontrollen forbyder NAND- og IOS-ændringer, titelskrivning, `O_TRUNC` og overskrivning.
+
+Destinationsscriptet er fastlåst til artefaktcommittet og begge hashes. Det installerer kun `apps/tmdeksport/boot.dol` og `meta.xml`, afviser afvigende destinationer og symlinks samt bevarer hele gamle mapper ved udtrykkelig opdatering. Indsamlingsscriptet validerer manifest og TMD-struktur og pakker de kontrollerede bytes uden at ændre originalerne.
+
+**Der er endnu ikke udført fysisk installation, rå eksport eller cIOS-identifikation.** De grønne lokale kontroller er ikke destinationsbevis. Først efter en komplet eksport kan indholds-ID'er og SHA1-værdier sammenlignes offline med fastlåste referencer. Standardartefakterne `GRFP03` og `GRFP04`, loaderen og cover-sporet er uændrede.
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 
