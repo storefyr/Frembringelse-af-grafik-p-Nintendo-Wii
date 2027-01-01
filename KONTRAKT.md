@@ -8,6 +8,8 @@ En overskridelse af et gældende budget skal registreres som et ikke bestået re
 
 **Revision af controllerbudgetterne:** Den nonstokastiske instans har besluttet, at de tidligere numeriske grænser på 2 s for indledende controllertildeling og genforbindelse bortfalder. Tiderne skal fortsat registreres som diagnostik, men der er ingen numerisk beståelsesgrænse for disse to områder. Om controllerfunktionen er tilfredsstillende skal vurderes og registreres separat af den nonstokastiske instans. Øvrige budgetter er uændrede.
 
+**Revision af bevisvurderingen:** Den nonstokastiske instans har besluttet, at alle målinger, der tidligere har passeret kravene, er gældende. Tidligere beståede resultater må genbruges på tværs af artefakter ved lukning af stopporten. Beslutningen ændrer ikke rå målinger eller budgetter og dokumenteres krav for krav i [VALIDERING.md](VALIDERING.md). Det tidligere bestilte generelle måleforløb er derfor trukket tilbage. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression efter strategien.
+
 ## 1. Systemopdeling
 
 | Område | Ansvar | Udtrykkelig grænse |

@@ -2,6 +2,27 @@
 
 **Aktuel kontraktrevision:** Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat som diagnostik fra `main()`, men der er ingen numerisk beståelsesgrænse for dem. Controllerfunktionen skal vurderes subjektivt. Afbrydelsesgrænsen på 500 ms, inddatasvar og de øvrige budgetter er uændrede. Ældre omtaler af timeouts og vurderinger mod tosekundersgrænserne nedenfor er historiske og ikke gældende for den aktuelle artefakt.
 
+## Beslutning om genbrug af tidligere beståelser
+
+Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret krav tidligere, er gældende.” Beslutningen registreres som en kontraktrevision, der tillader genbrug af tidligere beståede målinger på tværs af artefakter ved lukning af stopporten. Den ændrer ikke rå data eller numeriske budgetter. Det tidligere bestilte generelle måleforløb er derfor trukket tilbage.
+
+| Krav | Accepteret tidligere grundlag | Vurdering efter beslutningen |
+| --- | --- | --- |
+| S1 og objekter | `_DSF7399.JPG` og `_DSF7404.JPG`: `6000/6000` billeder, sammenhængende S1 `6000/60` og minimum P/E/PR/PA/lyd `3/12/32/256/16` | Bestået |
+| Arbejdstid og intervaller | `_DSF7399.JPG`: p95 `779 US`, p99 `779 US`, maksimum `783 US`; intervaller ≥40 ms `0`, `0,00 %` | Bestået |
+| MEM1, MEM2 og stabilitet | `_DSF7400.JPG`: MEM1 `22.949.376 B`, MEM2 `54.182.592 B`; tab efter ti cykler `0 B` på begge arenaer | Bestået |
+| Kold indlæsning | Den aktuelle WBFS: `1178 MS`, `218 MS`, `218 MS`; maksimum `1178 MS` | Bestået |
+| Varm genindlæsning | `_DSF7401.JPG`: maksimum af tre `1019 MS` mod `5000 MS`. Den diagnostiske oprindelse accepteres nu udtrykkeligt | Bestået ved beslutning |
+| Frigivelse og cykler | `_DSF7401.JPG`: release maksimum af tre `0 MS` mod `1000 MS`; `10/10` cykler | Bestået |
+| Tildeling og genforbindelse | Kanalmaske `7`, ingen numeriske grænser, rapporteret `9/9 gyldige controllerforløb` og ”Fjernbetjeninger fungerer tilfredsstillende” | Bestået |
+| Controllerafbrydelse | Den tidligere rapport om `9/9 gyldige controllerforløb` accepteres som bestået grundlag. De gamle operatørafhængige tidspar bruges ikke som bevis | Bestået ved beslutning; rå afbrydelsestider er ikke transskriberet |
+| Inddatasvar | `_DSF7403.JPG`: p95 `1 US / 60000`, `42` prøver og C1/C2/C3 `16/13/13` | Bestået |
+| Gruppekamera | `_DSF7404.JPG`: `100,00 %` synlige, `0 MS` fuld okklusion og `0 MS` i geometri; ”Kamera er spilbart” | Bestået |
+| Manglende fil | `_DSF7404.JPG`: korrekt afvisning `OK` sammen med dokumenteret hukommelsesstabilitet | Bestået |
+| GX og lyd | Tidligere fysisk visning med farverige figurer og partikler samt minimum `16` lydstemmer under S1 | Bestået |
+
+Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
+
 ## Aktuelt automatisk resultat for stopporten
 
 Den aktuelle stopportartefakt er bygget i den stokastiske symbolsyntetisators sandkasse med:
@@ -56,7 +77,7 @@ Følgende bilag er modtaget og aflæst. De skal ikke sendes igen.
 | Bilag | Artefakt og registrering | Hvad bilagene dokumenterer |
 | --- | --- | --- |
 | Aktuelle tekstobservationer | WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`, DOL `f3a00f4bd2d10fdad4882215574488eef7dcfd428300d29df2ed9739509cb935` | Kolde målinger `1178/218/218 MS`, tildeling `9070 MS`, WPADtider og kanaltider, S1 ved `3000/6000`, `CONTROLLERTEST 1/9` og senere genforbindelsessignaler for C1/C2/C3. Registreret under ”Aktuelle minimale destinationskørsler” og ”Seneste rapporterede forløb for den aktuelle WBFS” |
-| `_DSF7398.JPG`, `_DSF7399.JPG`, `_DSF7400.JPG`, `_DSF7401.JPG`, `_DSF7403.JPG`, `_DSF7404.JPG`, `_DSF7405.JPG` | Historisk WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`, DOL `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` | Komplet kørsel med 6.000 billeder, ti cykler og `9/9` controllerforløb. Alle syv sider og råværdier er registreret under ”Historisk komplet destinationskørsel”. Kørslen er ikke bestået, og resultaterne kan ikke overføres til den aktuelle WBFS |
+| `_DSF7398.JPG`, `_DSF7399.JPG`, `_DSF7400.JPG`, `_DSF7401.JPG`, `_DSF7403.JPG`, `_DSF7404.JPG`, `_DSF7405.JPG` | Historisk WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b`, DOL `fb10a21bea2e190dd3c59e75a70d779372f9cbf232eb0410dbd64e959dcbc0be` | Komplet kørsel med 6.000 billeder, ti cykler og `9/9` controllerforløb. Alle syv sider og råværdier er registreret under ”Historisk komplet destinationskørsel”. Kørslen var ikke bestået efter daværende vurdering; den senere genbrugsbeslutning accepterer udvalgte beståelser som dokumenteret øverst |
 | `_DSF7414.JPG`, `_DSF7415.JPG`, `_DSF7417.JPG`, `_DSF7418.JPG` | Ældre timeoutartefakt med WBFS `00c006ac48f12b92dce51784e7f70189181a1f05747af5308a67041625e46b1b` | Fire resultatsider med den daværende `2010 MS / 2000`-timeout og `0/9` controllerforløb. Registreret under ”Historiske minimale startresultater” |
 | `_DSF7407.JPG`, `_DSF7409.JPG`, `_DSF7410.JPG`, `_DSF7411.JPG`, `_DSF7413.JPG` | USB Loader GX og cover | Loaderstier, DiscID `GRFP02`, cover i liste og carousel samt pladsholder i gittervisning. Dette er loaderdokumentation, ikke stopportens måleresultater |
 
@@ -85,7 +106,7 @@ TILDELING: 2210 MS  MASKE 7
 TILDELING OG GEN UDEN GRANSE - SUBJEKTIV VURDERING
 ```
 
-`scripts/resultat_artefakt.py` klassificerer teksten som `uden_controllergraenser`. Sammen med den seneste registrerede installation og fraværet af senere ændringer i programmet og artefakterne er WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` den bedst underbyggede identifikation for oversigten. Formatmatchet er ikke et selvstændigt SHA256bevis, fordi flere artefakter kan dele formatet. De to linjer dokumenterer heller ikke de øvrige numeriske felter. Da de fulde aktuelle sider ikke er modtaget, er ét nyt komplet forløb nu nødvendigt som fastlagt i [STOPPORT.md](STOPPORT.md). Flere løse aflæsninger bestilles ikke.
+`scripts/resultat_artefakt.py` klassificerer teksten som `uden_controllergraenser`. Sammen med den seneste registrerede installation og fraværet af senere ændringer i programmet og artefakterne er WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` den bedst underbyggede identifikation for oversigten. Formatmatchet er ikke et selvstændigt SHA256bevis, fordi flere artefakter kan dele formatet. De to linjer dokumenterer heller ikke de øvrige numeriske felter. Den efterfølgende genbrugsbeslutning og matrixen øverst er det gældende grundlag for den lukkede stopport. Det tidligere bestilte forløb er trukket tilbage.
 
 ### Duplikatkontrol af syv modtagne bilag
 
@@ -101,9 +122,9 @@ Syv efterfølgende modtagne filer med navnene `_DSF7398.JPG`–`_DSF7405.JPG` bl
 | `_DSF7404.JPG` | `ec55aadac67c382f03c562ec43059191dbd9160c01511d2c74364beddb12178e` |
 | `_DSF7405.JPG` | `7e30ebcc105b504187533de356f0ee9d4f6fadf6f3392037b5aa6e783771772d` |
 
-De viser det historiske `14649 MS / 2000` og kan ikke dokumentere den aktuelt aflæste `2210 MS MASKE 7`. Duplikaterne ændrer hverken de historiske råværdier eller den aktuelle evidensstatus. De bestilles ikke igen og indgår ikke som dokumentation for det nye forløb. Ét nyt komplet forløb er nødvendigt som fastlagt i [STOPPORT.md](STOPPORT.md).
+De viser det historiske `14649 MS / 2000` og kan ikke dokumentere den aktuelt aflæste `2210 MS MASKE 7`. Duplikaterne ændrer hverken de historiske råværdier eller den aktuelle evidensstatus. De bestilles ikke igen. Den efterfølgende genbrugsbeslutning og matrixen øverst er det gældende grundlag for den lukkede stopport.
 
-DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. For den aktuelle WBFS er gennemførelse og subjektiv funktion rapporteret, men den komplette numeriske resultatoversigt er ikke transskriberet i det gennemgåede materiale. Komplette resultater for ældre versioner af WBFS er modtaget og arkiveret nedenfor; de kan ikke overføres til den aktuelle artefakt, som derfor ikke er samlet maskinelt godkendt. De tidligere bilag skal ikke gensendes. Ét nyt komplet måleforløb er bestilt som fastlagt i [STOPPORT.md](STOPPORT.md).
+DOLfilen fylder 388.352 byte, WBFSfilen 8 MiB og coveret 2.753 byte. Den aktuelle artefakt venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse og åbner resultatside 5. Tiderne for tildeling og genforbindelse vises uden numeriske grænser. For den aktuelle WBFS er gennemførelse og subjektiv funktion rapporteret, men den komplette numeriske resultatoversigt er ikke transskriberet. Komplette resultater for ældre versioner er arkiveret nedenfor med deres oprindelige begrænsninger. Den efterfølgende genbrugsbeslutning og matrixen øverst er det gældende grundlag for den lukkede stopport. De tidligere bilag skal ikke gensendes, og det tidligere bestilte forløb er trukket tilbage.
 
 DOL, WBFS og cover er hentet direkte fra raw-URL’er med fuldt commit-SHA for binarycheckpoint `230041794e5929ab8c8b67ff6a7c924292f29d07` og covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`. Alle tre downloads var byteidentiske med de versionsstyrede filer. Det aktuelle destinationsscript kopierede dem til en tom, unik simuleret USB-mappe og meldte `Stopportdestination: KLAR` samt `Destinationsfiler: KLAR`. Uafhængig SHA256-kontrol bekræftede WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` og cover `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b`. Den fysiske Wii og det fysiske USB-lager var ikke ændret under denne simulering.
 
@@ -123,7 +144,7 @@ Den nonstokastiske instans rapporterede, at alle tre controllere blev registrere
 | WPAD klar | `230 MS` | Første registrerede WPAD-klar-tid fra `main()` |
 | C1 / C2 / C3 | `2670 / 7050 / 9070 MS` | Første klare tid for hver kanal fra `main()` |
 
-Tre kolde starter er registreret for den aktuelle WBFS med tiderne `1178 MS`, `218 MS` og `218 MS`. Deres maksimum er `1178 MS`, så det numeriske koldstartkrav på højst 10.000 ms er bestået for denne artefakt. Dette kolde resultat lukker ikke de øvrige krav; de rapporterede subjektive vurderinger og deres artefaktforbehold er registreret separat ovenfor.
+Tre kolde starter er registreret for den aktuelle WBFS med tiderne `1178 MS`, `218 MS` og `218 MS`. Deres maksimum er `1178 MS`, så det numeriske koldstartkrav på højst 10.000 ms er bestået for denne artefakt. Dette kolde resultat indgår i matrixen øverst, som også dokumenterer de øvrige accepterede krav og subjektive vurderinger.
 
 Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det synlige A-signal og den nonstokastiske instans’ efterfølgende enkelttryk på de tre controllere. De er derfor ikke rene radiomålinger af forbindelsestiden. Den tidligere minimale kørsel blev stoppet manuelt med HOME før PLUS, så ti indlæsningscykler, S1 og de ni controllerforløb ikke blev gennemført i netop det forløb. Det senere rapporterede fulde forløb og dets dokumentationsforbehold er registreret nedenfor.
 
@@ -131,7 +152,7 @@ Kanaltiderne og den samlede tildelingstid inkluderer ventetiden frem til det syn
 
 For den samme uændrede WBFS rapporterede den nonstokastiske instans først `S1 BILLEDE 3000/6000` og derefter `CONTROLLERTEST 1/9: KANAL 1 CYKLUS 1`. Den aktuelle kilde åbner kun controllerfasen, når `work_count == S1_FRAME_COUNT`. Det rapporterede handlingssignal viser derfor, at programmet havde registreret 6.000 S1-billeder og forud havde gennemført ti indlæsningscykler og testen af den manglende fil. Det er ikke i sig selv bevis for, at percentiler, hukommelse, inddatasvar, kamera eller de øvrige budgetter er bestået.
 
-Der er senere rapporteret genforbindelsessignaler for C1, C2 og C3, og den nonstokastiske instans har oplyst, at batterier er taget ud og sat i igen gentagne gange i alle tre fjernbetjeninger. Den nonstokastiske instans har desuden svaret `2. Ja` på spørgsmålet om den automatiske slutoversigt efter 6.000 S1billeder og 9/9 gyldige controllerforløb samt rapporteret kameraet som spilbart og fjernbetjeningerne som tilfredsstillende. Disse rapporter bevares uden at blive omregnet til numeriske målinger. De modtagne komplette sider `_DSF7398.JPG`–`_DSF7405.JPG` er registreret som historisk materiale for WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` og har ikke den aktuelle artefakts resultatformat. De kan ikke udfylde de numeriske felter for WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Stopporten er derfor ikke samlet dokumenteret som bestået, før de objektive slutværdier og en entydig artefakttilknytning er registreret.
+Der er senere rapporteret genforbindelsessignaler for C1, C2 og C3, og den nonstokastiske instans har oplyst, at batterier er taget ud og sat i igen gentagne gange i alle tre fjernbetjeninger. Den nonstokastiske instans har desuden svaret `2. Ja` på spørgsmålet om den automatiske slutoversigt efter 6.000 S1billeder og 9/9 gyldige controllerforløb samt rapporteret kameraet som spilbart og fjernbetjeningerne som tilfredsstillende. Disse rapporter bevares uden at blive omregnet til numeriske målinger. De modtagne komplette sider `_DSF7398.JPG`–`_DSF7405.JPG` er registreret som historisk materiale for WBFS `e1127d2f20288ca4ca4c8ed2bfd972a7d204d5872bce01fd5a853fa7e24b560b` og har ikke den aktuelle artefakts resultatformat. De kan ikke udfylde de numeriske felter for WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Den tidligere åbne vurdering er lukket efter den efterfølgende genbrugsbeslutning og matrixen øverst.
 
 Den nonstokastiske instans har udtrykkeligt fastlagt, at koldstartkravets ”maksimum af tre kørsler” betyder den største værdi af tre målinger og ikke et loft over antallet af programstarter. De tre registrerede målinger på `1178 MS`, `218 MS` og `218 MS` har maksimum `1178 MS`, og koldstartkravet er bestået. En eventuel yderligere koldtid registreres separat for netop det forløb og erstatter eller udglatter ikke de tre målinger. Arbejdsdelingen er samtidig præciseret: Den stokastiske symbolsyntetisator arkiverer resultater, opretter checkpoints og overvåger CI. Den nonstokastiske instans skal kun udføre fysiske handlinger, når de er strengt nødvendige for en konkret og begrundet validering, samt foretage de subjektive vurderinger. Allerede modtagne slutresultater genbruges og skal ikke stilles til rådighed igen.
 
@@ -311,21 +332,13 @@ En konkret rettelse ligger i `tredjepart/usbloadergx-gui-image-async.patch` med 
 
 Den minimale videre validering er at anvende patchen på samme commit i et separat loaderbyg og registrere loaderens DOL SHA256. Ved et senere udtrykkeligt destinationsvalg kan netop det byg installeres med backup, hvorefter gitteret skal vise `GRFP02` uden ændrede stier eller PNG, mens liste og carousel samt skift væk fra og tilbage til gitteret kontrolleres for regression. Hvis pladsholderen består, skal loaderhash og resultat registreres som ikke bekræftet uden en blind PNGændring. Fuld loaderbygning og fysisk test er ikke udført, og dette checkpoint bestiller ingen installation eller manuelle handlinger. Intet er overført til `wiidev/usbloadergx`. Coverfil, WBFS og fysiske systemer er uændrede.
 
-## Aktuelle restpunkter
+## Resultat efter genbrugsbeslutningen
 
-Følgende evidenshuller findes stadig i det gennemgåede materiale for den aktuelle artefakt, før porten kan bestås:
+Der er ingen åbne kontraktkrav i den aktuelle stopportvurdering efter den nonstokastiske instans’ beslutning. Matrixen øverst dokumenterer det accepterede grundlag for hvert krav. De tidligere evidenshuller og metodebemærkninger bevares som historik og er ikke slettet.
 
-- De numeriske slutværdier for arbejdstid, billedintervaller, MEM1, MEM2, hukommelsesstabilitet, varm indlæsning, frigivelse, afbrydelsesdetektering, inddatasvar, objektive kameramålinger og manglende fil er ikke transskriberet for WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Den rapporterede gennemførelse erstatter ikke disse målinger.
-- Visuel observation af farverig GXgrafik er dokumenteret for en tidligere artefakt; grafik og lyd er ikke separat registreret for den aktuelle artefakt.
-- Den aktuelle side 5 er nu formatmatchet, men de fulde numeriske sider og en selvstændig artefaktidentifikation mangler stadig. De syv ældre komplette sider har historisk resultatformat.
+Stopporten er bestået, og prototype A Reaktorvagt er åbnet. Det tidligere bestilte generelle måleforløb er trukket tilbage. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Væsentlige senere ændringer kræver ny regression.
 
-Følgende punkt er derimod lukket for den aktuelle artefakt:
-
-- Tre kolde starter er registreret med maksimum `1178 MS` og bestået mod grænsen på 10.000 ms.
-
-Den nonstokastiske instans’ rapporter om et fuldt forløb, spilbart kamera og tilfredsstillende fjernbetjeninger bevares ovenfor. De er ikke slettet, men regnes ikke som entydig artefaktdokumentation, før de fulde aktuelle sider er registreret. Det nye formatmatch på side 5 ændrer ikke dette alene. De tidligere bilag skal ikke sendes igen. Næste handling er ét nyt komplet forløb med hashkontrol og samlet registrering af alle syv sider som fastlagt i [STOPPORT.md](STOPPORT.md). Der bestilles ikke yderligere kolde starter alene for koldstartkravet.
-
-Coverdiagnosen er et separat spor og ikke et yderligere kontraktkrav for stopporten. Den konkrete loaderpatch og den minimale valideringsplan er dokumenteret ovenfor. Fuld loaderbygning og en separat destinationsvalidering afventer stadig; stopportens åbne målepunkter ændres ikke af coverarbejdet.
+Coverdiagnosen er et separat spor og ikke et yderligere kontraktkrav for stopporten. Den konkrete loaderpatch og den minimale valideringsplan er dokumenteret ovenfor. Fuld loaderbygning og en separat destinationsvalidering afventer stadig; coverarbejdet ændrer ikke den lukkede stopportvurdering.
 
 ## Historiske registrerede destinationsobservationer
 

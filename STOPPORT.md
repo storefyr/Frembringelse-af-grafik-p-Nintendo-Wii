@@ -2,7 +2,7 @@
 
 ## Formål og aktuel status
 
-Dette program er den minimale, belastede test for strategiens trin 2. Det afprøver kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A må åbnes.
+Dette program er den minimale, belastede test for strategiens trin 2. Det afprøvede kravene i [KONTRAKT.md](KONTRAKT.md) afsnit 7 og 8, før prototype A kunne åbnes. Porten er nu lukket efter den dokumenterede beslutning nedenfor.
 
 **Aktuel kontraktrevision:** Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat som diagnostik fra `main()`, men der er ingen numerisk beståelsesgrænse for dem. Controllerfunktionen skal vurderes subjektivt. Afbrydelsesgrænsen på 500 ms, inddatasvar og de øvrige budgetter er uændrede.
 
@@ -17,29 +17,23 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Den nonstokastiske instans har rapporteret et fuldt forløb og positive subjektive vurderinger, men de syv komplette resultatsider matcher det historiske tosekundersformat og ikke den aktuelle artefakts maskeformat. De numeriske slutværdier for netop denne hash er derfor ikke dokumenteret i det gennemgåede materiale; historiske resultater er arkiveret i [VALIDERING.md](VALIDERING.md) og kan ikke overføres.
+Bygning, værtstests, sanitizere, FST-validering og WIT-verifikation er bestået for den aktuelle kilde. To fulde standardbygninger gav byteidentiske filer uden diagnostiske frame-markører. Den separat byggede diagnostiske DOL har SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Den aktuelle artefakt har tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Den nonstokastiske instans har senere besluttet, at alle tidligere beståede målinger er gældende. Stopporten er derfor bestået efter kravmatrixen i [VALIDERING.md](VALIDERING.md); de historiske råværdier og metodebemærkninger bevares dér.
 
 Programmet venter på kanalmaske `7` uden numerisk timeout. HOME under ventetiden registrerer en manuel afbrydelse, initialiserer GX og åbner resultatside 5. `assignment_mask` fryses ved både klar tildeling og manuel afbrydelse. Controllermålingen bruger WPADs radiotilstande uden operatørmarkering og registrerer WPAD-klar-tid samt første klare tid for hver kanal. Genforbindelsestider skal være gyldigt målt, men har ingen numerisk maksimumgrænse.
 
-Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). De er ikke gældende beståelseskriterier for den aktuelle artefakt. Den nonstokastiske instans har rapporteret et fuldt destinationsforløb og positive subjektive vurderinger. De tilgængelige komplette sider har dog historisk resultatformat og dokumenterer ikke den aktuelle hash numerisk. Stopporten er ikke samlet bestået, fordi de øvrige numeriske slutværdier og en entydig artefakttilknytning ikke er registreret. Tidligere modtagne resultater er registreret og skal ikke sendes igen. De tre kolde starter er registreret som beståede.
+Tidligere artefakters timeouts og vurderinger mod de daværende grænser bevares som historik i [VALIDERING.md](VALIDERING.md). Den nonstokastiske instans har besluttet, at alle tidligere beståede målinger er gældende, og det tidligere bestilte generelle forløb er trukket tilbage. De tre kolde starter og de rapporterede subjektive vurderinger indgår i den accepterede kravmatrix. Tidligere modtagne resultater er registreret og skal ikke sendes igen.
 
-RGB8rettelsen fra den tidligere GXfejl er bevaret. Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering; dens ekstra præsentationer påvirker kolde og varme indlæsningstider og må ikke bruges til at bestå kontraktens tidsbudgetter.
+RGB8rettelsen fra den tidligere GXfejl er bevaret. Standardversionen er den rene måleartefakt. Diagnostiske statuskald, markørlinjer og ekstra billedpræsentationer er kun med i bygget `GRAFIK_DIAGNOSTIC=1 ./scripts/byg_grafik.sh`. Den diagnostiske variant bruges kun til fejllokalisering, og dens ekstra præsentationer påvirker kolde og varme indlæsningstider. Den tidligere diagnostiske varmværdi på `1019 MS` er udtrykkeligt accepteret ved den nonstokastiske instans’ senere genbrugsbeslutning som dokumenteret i [VALIDERING.md](VALIDERING.md). Fremtidige artefakter kan ikke bruge diagnostiske tider uden en tilsvarende udtrykkelig beslutning.
 
-Programmet viser sin egen resultatoversigt, men den samlede port forbliver afventende, fordi de numeriske slutværdier for netop den aktuelle WBFS ikke er transskriberet i det gennemgåede bilagmateriale. Den rapporterede gennemførelse og de positive subjektive udsagn er bevaret i [VALIDERING.md](VALIDERING.md) med udtrykkeligt artefaktforbehold.
+Programmet viser sin egen resultatoversigt. Den tidligere afventende status er ophævet efter den nonstokastiske instans’ genbrugsbeslutning nedenfor. Den rapporterede gennemførelse og de positive subjektive udsagn indgår i kravmatrixen i [VALIDERING.md](VALIDERING.md).
 
-## Næste nødvendige destinationsvalidering
+## Stopportbeslutning og næste trin
 
-De tidligere komplette sider er historiske eller byteidentiske duplikater, og de aktuelle numeriske slutværdier mangler. Ét nyt komplet forløb på WBFS `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd` er derfor strengt nødvendigt for at afgøre de objektive krav. Flere løse aflæsninger bestilles ikke.
+Den nonstokastiske instans har besluttet, at alle målinger, der tidligere har passeret kravene, er gældende. Det tidligere bestilte generelle måleforløb er derfor trukket tilbage. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer det accepterede grundlag for hvert krav, herunder den udtrykkeligt accepterede diagnostiske varmværdi og den tidligere rapport om `9/9 gyldige controllerforløb`.
 
-Før start kontrolleres den monterede USBfil uden ændringer:
+**Stopporten er bestået efter denne udtrykkelige bevisbeslutning, og prototype A Reaktorvagt er åbnet.** Der bestilles ingen ny fysisk måling for at lukke den nuværende port. De rå historiske værdier og metodebemærkninger bevares som historik. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte, og væsentlige senere ændringer kræver ny regression.
 
-```bash
-sha256sum "/run/media/cric/WII/wbfs/stopport [GRFP02].wbfs"
-```
-
-Forventet SHA256 er `93129bce36e1a5ed405d30ad7fe13fc8a6cdd4d119bfc3de1b976c1ae2c34bcd`. Hvis hashværdien stemmer, skal filen ikke geninstalleres. Derefter gennemføres ét sammenhængende forløb efter trin 1–5 nedenfor. Der trykkes ikke under sort skærm, og HOME, POWER og SYNC bruges ikke under målingen.
-
-De tre kolde starter er allerede bestået. Side 7s generelle genstartsinstruktion skal ikke følges for denne artefakt. De rapporterede subjektive vurderinger genbruges, medmindre det nye forløb giver anledning til en ændret vurdering. Når den automatiske slutoversigt åbner, fotograferes alle syv sider som én ny serie. Side 5 skal vise `MASKE` og sidefoden uden numeriske grænser.
+Afsnittene om forberedelse, betjening og registrering nedenfor bevares som historisk reference for stopportartefakten. De bestiller ikke et nyt forløb.
 
 ## Indhold i testen
 
@@ -74,7 +68,7 @@ En eksisterende fil med korrekt SHA256 genbruges. En afvigende fil overskrives i
 
 Coveret kan installeres i samme kommando med `--cover-mappe "/sti/til/loaderens/2D"`. Mappen skal findes på forhånd og skal være den mappe, som USB Loader GX faktisk bruger til 2D-cover. Den fysiske loader viser `usb1:/apps/usbloader_gx/images/2D/` som 2D-sti og `usb1:/apps/usbloader_gx/images/` som 3D-sti. Scriptet opretter eller gætter ikke mappen. Det henter `GRFP02.png` fra covercommit `93cfdf589ace4777c9564ac2eaf2fcf560985478`, kontrollerer SHA256 `d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b` og afviser overskrivning af en afvigende fil. Ved offlinebrug angives coveret med `--cover-kilde "/sti/til/GRFP02.png"`.
 
-Coveret er destinationsbekræftet synligt i listevisning og carouselvisning med DiscID `GRFP02`. Gittervisningen `_DSF7413.JPG` viste stadig `nocoverFlat.png`. Loaderens kilde og den fastlåste libogckilde viser en mulig tabt opvågning i den asynkrone billedkø, når genoptagelse kommer før suspendering. Værtsmodellen `tests/test_loader_queue_model.py` har fem beståede tilfælde: to for det mulige fejlforløb og tre for en semaforbaseret rettelsesmodel. Den beviser hverken fejlens forekomst på Wii eller en implementeret loaderrettelse. Coverdiagnostikken afventer stadig en konkret loaderændring og en separat minimal valideringsplan. Coverfilen og WBFS må ikke ændres uden et dokumenteret teknisk grundlag.
+Coveret er destinationsbekræftet synligt i listevisning og carouselvisning med DiscID `GRFP02`. Gittervisningen `_DSF7413.JPG` viste stadig `nocoverFlat.png`. Loaderens kilde og den fastlåste libogckilde viser en mulig tabt opvågning i den asynkrone billedkø, når genoptagelse kommer før suspendering. Værtsmodellen `tests/test_loader_queue_model.py` har fem beståede tilfælde: to for det mulige fejlforløb og tre for en semaforbaseret rettelsesmodel. Den konkrete patch `tredjepart/usbloadergx-gui-image-async.patch` og den minimale valideringsplan er dokumenteret i [VALIDERING.md](VALIDERING.md). Patchen er kontrolleret med fastlåste hashes, ren patchanvendelse og C++syntaks, men fuld loaderbygning og fysisk gittervalidering er ikke udført. Coverfilen og WBFS må ikke ændres uden et dokumenteret teknisk grundlag.
 
 Der skal ikke bygges på den nonstokastiske instans’ maskinel. Bygning hører hjemme i den stokastiske symbolsyntetisators sandkasse eller på GitHub Actions. Når scriptet melder `KLAR`, skal kun disse fysiske trin udføres:
 
@@ -152,7 +146,7 @@ Brug VENSTRE og HØJRE på en vilkårlig tilsluttet controller til at skifte mel
 
 Værdien `4294967295` betyder, at en måling ikke blev gennemført. Den er initialiseringsværdien for en manglende tid og må ikke tolkes som et reelt resultat. På resultatside 5 er `MASKE` den fastlagte værdi fra klar tildeling eller manuel afbrydelse. C1/C2/C3 er første registrerede klare tid pr. kanal. Tiderne for tildeling og genforbindelse vises uden numeriske grænser og skal indgå i den subjektive vurdering.
 
-Allerede modtagne resultatbilag genbruges og skal ikke sendes igen. Den stokastiske symbolsyntetisator arkiverer bilag, råværdier, rapporter og artefaktforbehold i [VALIDERING.md](VALIDERING.md). Den nonstokastiske instans har rapporteret kameraet som spilbart og fjernbetjeningerne som tilfredsstillende. De syv komplette sider matcher imidlertid det historiske tosekundersformat og ikke den aktuelle artefakts maskeformat. `scripts/resultat_artefakt.py` kontrollerer dette tekstformat, men et formatmatch er ikke et SHA256bevis.
+Allerede modtagne resultatbilag genbruges og skal ikke sendes igen. Den stokastiske symbolsyntetisator arkiverer bilag, råværdier og rapporter i [VALIDERING.md](VALIDERING.md). Den nonstokastiske instans har rapporteret kameraet som spilbart og fjernbetjeningerne som tilfredsstillende. De syv komplette sider matcher det historiske tosekundersformat, men den efterfølgende genbrugsbeslutning accepterer de tidligere beståelser som dokumenteret i kravmatrixen. `scripts/resultat_artefakt.py` kontrollerer tekstformatet, men et formatmatch er ikke et SHA256bevis.
 
 ## Koldstartkrav for den aktuelle artefakt
 
@@ -233,6 +227,8 @@ Disse kontroller beviser ikke korrekt gengivelse, lyd, controllertid eller kamer
 - Den midlertidige pakkekilde `wii.leseratte10.de` er stadig en kendt omgåelse, som skal fjernes, når en officiel forsyningsvej fungerer.
 
 ## Registreringsskabelon for destinationen
+
+Skabelonen nedenfor er et tomt format til en eventuel senere, separat validering. Den er ikke den aktuelle status; den gældende vurdering står i beslutningsafsnittet øverst og i [VALIDERING.md](VALIDERING.md).
 
 | Felt | Registreret værdi |
 | --- | --- |

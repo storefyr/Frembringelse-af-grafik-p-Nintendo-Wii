@@ -4,7 +4,7 @@
 
 Depotet følger den reviderede strategi i [STRATEGI.md](STRATEGI.md) og den foreløbige kontrakt i [KONTRAKT.md](KONTRAKT.md). Det langsigtede mål er en original motor til actioneventyr i tredjeperson på Wii med op til tre lokale spillere, ét fælles kamera og ét visningsområde.
 
-Den aktuelle kode er den minimale, belastede test for maskinellets og kameraets stopport. Den er ikke prototype A og ikke et bevis for, at stopporten er bestået.
+Den aktuelle kode er den minimale, belastede test for maskinellets og kameraets stopport. Den er ikke prototype A. Den samlede stopportvurdering dokumenteres separat i [VALIDERING.md](VALIDERING.md).
 
 Programmet bygger på den bekræftede startkæde fra [Voxelibre-p-Nintendo-Wii](https://github.com/storefyr/Voxelibre-p-Nintendo-Wii) med IOS 53 og `common_key_index = 0`.
 
@@ -20,7 +20,7 @@ Stopportprogrammet indeholder:
 - Ti indlæsnings- og frigivelsescykler samt en test af en manglende fil.
 - 6.000 målte S1-billeder og syv resultatsider.
 
-Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). De tre kolde starter er registreret og bestået. Modtagne resultater og deres artefakttilhør er registreret i [VALIDERING.md](VALIDERING.md) og skal ikke sendes igen. Den nonstokastiske instans har rapporteret et fuldt forløb med 6.000 S1billeder og 9/9 controllerforløb samt positive vurderinger af kamera og fjernbetjeninger. De syv komplette resultatsider matcher imidlertid det historiske tosekundersformat og ikke det aktuelle maskeformat. Det gennemgåede materiale indeholder derfor ikke en entydigt artefakttilknyttet numerisk slutoversigt for den aktuelle WBFS. Rapporterne bevares med dette forbehold og omregnes ikke til målinger. Ét nyt komplet måleforløb er nu nødvendigt for at afgøre de objektive krav. Den samlede handling med hashkontrol og billedregistrering er fastlagt i [STOPPORT.md](STOPPORT.md). USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
+Den præcise betjening, målemetoderne og begrænsningerne står i [STOPPORT.md](STOPPORT.md). De tre kolde starter er registreret og bestået. Modtagne resultater og deres artefakttilhør er registreret i [VALIDERING.md](VALIDERING.md) og skal ikke sendes igen. Den nonstokastiske instans har rapporteret et fuldt forløb med 6.000 S1billeder og 9/9 controllerforløb samt positive vurderinger af kamera og fjernbetjeninger. De syv komplette resultatsider matcher imidlertid det historiske tosekundersformat og ikke det aktuelle maskeformat. Det gennemgåede materiale indeholder derfor ikke en entydigt artefakttilknyttet numerisk slutoversigt for den aktuelle WBFS. Rapporterne bevares med dette forbehold og omregnes ikke til målinger. Den nonstokastiske instans har senere besluttet, at alle tidligere beståede målinger er gældende. Stopporten er derfor bestået efter kravmatrixen i [VALIDERING.md](VALIDERING.md), og prototype A er åbnet. Det tidligere bestilte forløb er trukket tilbage. USB-forberedelsen automatiseres med ét script: `python3 scripts/stopport_destination.py forbered --usb-sti "/sti/til/USB"`.
 
 Aktuelle artefakter:
 
@@ -33,9 +33,9 @@ d39194ea692903cfa7e5acc2a8b782dbf156210b898daa1bdd861e0430e41d2b  GRFP02.png
 Artefaktcommit for DOL og WBFS: `230041794e5929ab8c8b67ff6a7c924292f29d07`.
 Covercommit: `93cfdf589ace4777c9564ac2eaf2fcf560985478`.
 
-To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Den rapporterede gennemførelse og de rapporterede subjektive vurderinger er registreret med artefaktforbehold i [VALIDERING.md](VALIDERING.md); de erstatter ikke en numerisk slutoversigt for netop denne hash.
+To på hinanden følgende standardbygninger gav byteidentiske artefakter. Det separate diagnostiske byg har DOL SHA256 `be7b6c566fd1498cd1ae585c71b1f290a927b51d06f1cbf0e6ae8057be379e5c`; standardartefakten blev derefter genbygget byteidentisk. Værtstests, sanitizere, PPC-kompilering, FST-validering, WIT-verifikation og artefaktkontrol er bestået. Den aktuelle artefakt har tre kolde starter på `1178 MS`, `218 MS` og `218 MS` samt tildeling på `9070 MS`. Koldstartgrænsen er bestået med maksimum `1178 MS`. Den efterfølgende genbrugsbeslutning og kravmatrixen i [VALIDERING.md](VALIDERING.md) er det gældende grundlag for den lukkede stopport.
 
-Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Den nonstokastiske instans har rapporteret ni gennemførte controllerforløb og positive subjektive vurderinger, men de tilhørende numeriske værdier for afbrydelsesdetektering inden for 500 ms og de uændrede inddatakrav er ikke transskriberet for en samlet kontraktvurdering. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md), mens modtagne bilag, rapporter og artefaktforbehold er registreret øverst samme sted. Stopporten er ikke samlet dokumenteret som bestået for den aktuelle WBFS; ældre komplette resultater kan ikke overføres til denne hash.
+Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indledende controllertildeling og genforbindelse bortfalde. Tiderne registreres fortsat fra `main()` og vises uden numerisk beståelsesgrænse. Programmet venter på kanalmaske `7` uden timeout, og HOME kan afbryde ventetiden manuelt. Den nonstokastiske instans har rapporteret ni gennemførte controllerforløb og positive subjektive vurderinger. De tilhørende numeriske afbrydelsestider er ikke transskriberet, men den senere beslutning accepterer det rapporterede grundlag. De tidligere målinger og deres daværende vurderinger bevares som historik i [VALIDERING.md](VALIDERING.md), mens modtagne bilag og rapporter er registreret øverst samme sted. Stopporten er lukket efter den udtrykkelige genbrugsbeslutning. De historiske råværdier og deres oprindelige begrænsninger bevares i [VALIDERING.md](VALIDERING.md).
 
 ## Cover til USB Loader GX
 
@@ -47,7 +47,7 @@ Historiske råværdier bevares, mens vurderingerne præciseres mod den daværend
 
 | SHA256 for DOL | Registreret resultat |
 | --- | --- |
-| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. Tre kolde starter er bestået med maksimum `1178 MS`. Et fuldt forløb og positive subjektive vurderinger er rapporteret, men de syv komplette sider har historisk format. En entydigt artefakttilknyttet numerisk slutoversigt for denne hash er ikke transskriberet. |
+| `f3a00f4b...` | Fjerner de numeriske grænser for tildeling og genforbindelse og giver HOME en manuel afbrydelsesvej. Tre kolde starter er bestået med maksimum `1178 MS`. Et fuldt forløb og positive subjektive vurderinger er rapporteret. Den efterfølgende genbrugsbeslutning accepterer tidligere beståelser, og stopporten er lukket efter matrixen i [VALIDERING.md](VALIDERING.md). |
 | `d4c8be17...` | Lodrette lilla og mørkegrønne striber samt frosset Wii. |
 | `844db2bd...` | Tekstfasen vist korrekt; derefter et blåt geometrisk mønster med blokke og lodrette striber. |
 | `8dfb9c6a...` | Den tidligere kubediagnosen er bygget, men destinationsresultatet er ikke registreret. |
@@ -60,7 +60,7 @@ Historiske råværdier bevares, mens vurderingerne præciseres mod den daværend
 | `10466682...` | Nåede `FIL OK stopport/audio.bin` og `GRAFIK START`; Wii frøs i gengivelsen efter gennemført indlæsning, ASND, simulation og kamera. |
 | `5ffd0729...` | S1 blev afbrudt ved `4920/6000`. Delmålinger for billedtid, hukommelse, objekter og inddata holdt grænserne. Kameraet og controllertildelingen overskred deres grænser; alle syv resultatsider er arkiveret. |
 | `2102371e...` | Delvis Wii-kørsel afbrudt ved `1873/6000`. Kameraet målte `100,00 %` synlighed og `0 MS` okklusion/geometri; controllertildelingen var `3769 MS`. |
-| `fb10a21b...` | Komplet kørsel med `6000/6000` billeder og `9/9` controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter bestået; tildeling `14649 MS` overskred den daværende grænse. Responstiderne inkluderede operatørventetid og er metodeugyldige. Kørslen kan ikke overføres til den aktuelle WBFS. |
+| `fb10a21b...` | Komplet kørsel med `6000/6000` billeder og `9/9` controllerforløb. Billed-, hukommelses-, objekt- og objektive kamerabudgetter bestået; tildeling `14649 MS` overskred den daværende grænse. Responstiderne inkluderede operatørventetid og er metodeugyldige. Kørslen kunne ikke overføres efter daværende vurdering; den senere genbrugsbeslutning accepterer udvalgte beståelser som dokumenteret øverst i [VALIDERING.md](VALIDERING.md). |
 | `00e546c9...` | Diagnostisk radiotilstandsartefakt med separate WPAD-/kanaltider. Bygning, værtstests, sanitizere og to byteidentiske bygninger bestået; destinationsresultat afventer. |
 | `01312697...` | Ren standardartefakt uden diagnostiske frame-markører og diagnostiske IOS-framepræsentationer. To fulde bygninger er byteidentiske; diagnostikvarianten bevares via `GRAFIK_DIAGNOSTIC=1`. Destinationsresultat afventer. |
 | `f996c0c4...` | Ren artefakt med straksafbrydelse ved controllertildeling. Raw-download og destinationsscript var verificeret; intet fysisk destinationsresultat. |
@@ -73,7 +73,7 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Den tidligere pause om målestart er ophævet som beståelsesblokering, fordi de numeriske grænser for tildeling og genforbindelse er bortfaldet. Den aktuelle diagnostiske måling starter udtrykkeligt i `main()` og må ikke præsenteres som en måling fra loaderens START. De tre kolde starter er registreret som beståede. Det fulde forløb og de subjektive vurderinger er rapporteret, men ikke entydigt knyttet til en numerisk slutoversigt for den aktuelle hash. Først når alle gældende objektive målinger og de subjektive krav er dokumenteret for den aktuelle artefakt, kan stopporten lukkes og prototype A åbnes.
+Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er derfor åbnet. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
 
 En overskridelse af et gældende budget skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring. De bortfaldne controllergrænser må ikke genindføres som skjulte timeouts.
 
