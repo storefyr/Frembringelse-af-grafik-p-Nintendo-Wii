@@ -23,15 +23,13 @@ Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret kra
 
 Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
 
-## Aktuel Reaktorvagtstatus: kontrolpunkt og lyd
+## Aktuel Reaktorvagtstatus: hændelseslyd uden baggrundssum
 
-Den nonstokastiske instans har efter fysisk afprøvning meldt, at forløbet er OK bortset fra to funktioner: Det var ikke muligt at finde ud af at få helbred fra kontrolpunktet, og der var ingen hørbar lyd i spillet. PLUS genstarter fint, og de blå flader er identificeret som spillebanen. Den tidligere rapport om frysning efter sejr er derfor ikke en åben fejl, og de blå flader er ikke dokumentation for en grafikfejl. Sejr er en tilsigtet pause med udtrykkelig genstart.
+Den nonstokastiske instans har efter fysisk afprøvning meldt alt OK bortset fra en konstant lydsum. Kontrolpunktsheling virkede og er dermed destinationsbekræftet. HUD’en viste `LYD: KLAR  AKTIVE 4/12  BAGGRUND MIN 4`. De fire aktive stemmer svarede præcist til kildens fire `ASND_SetInfiniteVoice`-kald, som loopede korte baggrundstoner kontinuerligt. PLUS genstarter fortsat fint, og de blå flader er identificeret som spillebanen.
 
-Den tidligere `update_checkpoint()` genopfyldte kun helbred ved kontrolpunktets første aktivering. En første aktivering ved fuldt helbred kunne derfor forhindre senere heling på samme sted. Artefaktcommit `892a6e105c0693a3b91d7648b0a578491ba3045d` ændrer logikken til kantudløsning: Første aktivering udløser stadig sin hændelse, en skadet spiller genopfyldes ved hver ny indgang, og fortsat ophold udløser ikke gentagne hændelser. HUD’en instruerer om at forlade og gå ind i kontrolpunktet igen efter skade. Portable regressionstests dækker første aktivering, skade under fortsat ophold, ny indgang efter at have forladt radius, hændelsestælling, siglinje og genstart på aktivt kontrolpunkt. Dette er en automatisk verificeret rettelse, ikke en fysisk beståelse.
+Artefaktcommit `1c053da9f2819b105550ce1f7b53a0e869a1fa9f` fjerner den kontinuerlige baggrundsafspilning. Stemme 0–3 startes ikke. Otte effektstemmer på stemme 4–11 afspilles kun gennem `ASND_SetVoice` ved angreb, træf, kontrolpunkt, sejr, tab, genstart og fjendeangreb. `AKTIVE 0/12` er normal hviletilstand. HUD’en viser `EFFEKTER 8`, og flere end otte aktive stemmer markeres som fejl. En statisk regression afviser `ASND_SetInfiniteVoice` i Reaktorvagt, mens stopportens separate 16-stemmersbelastning er uændret. Den nye pakkes stilhed og effekters hørbarhed er endnu ikke fysisk bekræftet.
 
-Lyddataene er kontrolleret som `SPA1` version 1 med 48.000 Hz, 16 stemmer, 4.800 bigendian prøver på 16 bit pr. stemme og 153.632 byte i filen. Alle stemmer indeholder ikke-nulprøver, så generatoren er ikke stille. Testscriptet kontrollerer nu header, størrelse og ikke-nulprøver for hver stemme automatisk. De tidligere baggrundsstyrker på 12 og effektstyrker på 45–95 var meget lave. Den nye pakke bruger 255 for baggrund og effekter uden at ændre lyddataene. HUD’en viser nu `LYD` som ikke startet, pauset, fejl eller klar samt aktive stemmer ud af 12 gennem `ASND_Is_Paused()` og `ASND_StatusVoice()`. Mindst fire baggrundsstemmer forventes. Disse flag kan ikke alene bevise hørbar lyd, og lydstyrke er ikke bevist som den eneste rodårsag. Den nye pakke skal derfor bedømmes med både statusaflæsning og fysisk lytning.
-
-Følgende kontroller er bestået for kilden og den nye pakke:
+Lyddataene er uændrede og kontrolleret som `SPA1` version 1 med 48.000 Hz, 16 stemmer, 4.800 bigendian prøver på 16 bit pr. stemme og 153.632 byte i filen. Testscriptet kontrollerer header, størrelse og ikke-nulprøver for hver stemme. Følgende kontroller er bestået for kilden og den nye pakke:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_reaktorvagt.py
@@ -43,13 +41,15 @@ GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_reaktorvagt.sh
 DevkitPPC-kompilering og to fulde pakkebygninger var bestået og byteidentiske for DOL, WBFS, kernearkiv og `SHA256SUMS`. Begge artefaktmapper bestod `sha256sum -c SHA256SUMS`. De seks destinationstests bestod efter pinkopdateringen. Et reelt raw-download fra artefaktcommittet til en midlertidig USB-mappe sluttede med `Reaktorvagtdestination: KLAR`, `Destinationsfil: KLAR` og den forventede WBFS-hash. Sandkassen har ikke ændret den fysiske USB eller Wii.
 
 ```text
-Artefaktcommit: 892a6e105c0693a3b91d7648b0a578491ba3045d
-558653434d6616a1de76a59297213f74cd1ebbc3cc300194f819ce9ca32ee632  reaktorvagt.dol
-0b3a5c74e644ce55e6ae4e26a62fdb7692bd2fe47017e7df5a5d0ea80f56796b  reaktorvagt [GRFP03].wbfs
+Artefaktcommit: 1c053da9f2819b105550ce1f7b53a0e869a1fa9f
+3860ff6e42211b57abe4ce5804a5b6148aa9df9082944145929e8c75f6191c5f  reaktorvagt.dol
+4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef  reaktorvagt [GRFP03].wbfs
 bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
 ```
 
-DOL fylder 385.312 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den eneste nødvendige fysiske gentest er nu at installere den nye pakke gennem destinationsscriptet, aflæse `LYD`-linjen og lytte efter baggrund og effekt, samt tage skade, forlade kontrolpunktets radius, gå ind igen og kontrollere `HELBRED 5`. Fulde måleserier, controllerafbrydelser og en ny vurdering af sejr eller blå spillebaneflader er ikke bestilt. Prototype A er ikke bestået, før funktionerne og de senere kontraktmålinger er fysisk dokumenteret. Ekstern eksport af rå arbejdstids- og intervalprøver skal etableres før de fulde serier.
+DOL fylder 384.384 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den foregående pakke fra commit `892a6e105c0693a3b91d7648b0a578491ba3045d` bevares som historik med DOL SHA256 `558653434d6616a1de76a59297213f74cd1ebbc3cc300194f819ce9ca32ee632`, WBFS SHA256 `0b3a5c74e644ce55e6ae4e26a62fdb7692bd2fe47017e7df5a5d0ea80f56796b` og samme kernearkivhash. Dens fysiske afprøvning bekræftede kontrolpunktsheling og registrerede den konstante summen.
+
+Den eneste nødvendige fysiske gentest er nu at installere den nye pakke gennem destinationsscriptet, kontrollere stilhed i hvile og normalt `AKTIVE 0/12`, trykke A og lytte efter en kort angrebseffekt samt afprøve en anden spilhændelse. Kontrolpunktsheling, sejr, PLUS-genstart og blå spillebaneflader skal ikke genundersøges. Fulde måleserier og controllerafbrydelser er ikke bestilt. Prototype A er ikke bestået, før lyden og de senere kontraktmålinger er fysisk dokumenteret. Ekstern eksport af rå arbejdstids- og intervalprøver skal etableres før de fulde serier.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
