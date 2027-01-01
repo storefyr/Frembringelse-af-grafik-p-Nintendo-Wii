@@ -97,7 +97,7 @@ python3 scripts/reaktorvagt_destination.py forbered --usb-sti "/sti/til/USB"
 
 Scriptet henter WBFS fra raw.githubusercontent.com med det fulde artefaktcommit, kontrollerer SHA256 før og efter kopiering og skriver atomart til `wbfs/reaktorvagt [GRFP03].wbfs`. En afvigende eksisterende fil afvises. `--opdater` flytter den først til en unik `kontrol-backup-`-mappe og forsøger gendannelse hvis erstatningen fejler. Scriptet starter ikke Wii og bestiller ingen manuelle tests.
 
-Destinationsscriptet er opdateret til artefaktcommit `f83b2628550e6eead4a7c0be6742c3ae69f9e1c7` og WBFS SHA256 `c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0`. Den nye fastlåste URL skal downloadkontrolleres efter publicering. Tidligere rawdownloadkontroller tilhører tidligere artefakter. Den fysiske USB og Wii er ikke ændret.
+Destinationsscriptet er opdateret til artefaktcommit `f83b2628550e6eead4a7c0be6742c3ae69f9e1c7` og WBFS SHA256 `c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0`. Den nye fastlåste URL er downloadkontrolleret efter publicering til en midlertidig mappe med bekræftet WBFS SHA256 `c55c8832f5ed54080b3f409988ef8332189afb0b84b86b275db836a4db9495f0`. Tidligere rawdownloadkontroller tilhører tidligere artefakter. Den fysiske USB og Wii er ikke ændret.
 
 ## Verifikation
 
@@ -119,7 +119,7 @@ PYTHONDONTWRITEBYTECODE=1 CC='cc -fsanitize=address,undefined -fno-omit-frame-po
 GRAFIK_PACKAGE_ARCHIVE=1 ./scripts/byg_reaktorvagt.sh
 ```
 
-DevkitPPC-kompilering og to fulde pakkebygninger er også bestået. Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. CI-resultatet for dette checkpoint registreres efter publicering. Kompilering, hashkontrol og portable tests er ikke en fysisk prototypebeståelse. Der er ikke registreret nogen Wii-kørsel eller subjektiv spilbarhedsvurdering for `GRFP03`.
+DevkitPPC-kompilering og to fulde pakkebygninger er også bestået. Workflowen kører scriptet som et separat trin efter stopporttestene og bygger derefter begge Wiiartefaktpakker i det digestfastlåste devkitPPC-image. [CI-kørsel 53130557850](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53130557850) bestod alle trin for commit `3fbdef569bb95840f79ddd7ac87e131d4be8e53a`. Kompilering, hashkontrol og portable tests er ikke en fysisk prototypebeståelse. Der er ikke registreret nogen Wii-kørsel eller subjektiv spilbarhedsvurdering for `GRFP03`.
 
 ## Næste afgrænsede trin
 
