@@ -2,6 +2,7 @@
 import os
 import shlex
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -21,7 +22,11 @@ def main():
             "-o", str(executable),
         ], cwd=ROOT, check=True)
         subprocess.run([str(executable)], cwd=ROOT, check=True)
-    print("NANDkontroltests: skrivebeskyttet kilde og 7 TMD-tilfælde OK")
+        subprocess.run([
+            sys.executable,
+            str(ROOT / "tests" / "test_nandkontrol_destination.py"),
+        ], cwd=ROOT, check=True)
+    print("NANDkontroltests: skrivebeskyttet kilde, 7 TMD- og 7 destinationstilfælde OK")
 
 
 if __name__ == "__main__":

@@ -58,6 +58,18 @@ DOL'en fylder 319.456 byte og har indgangspunkt `0x80003f00`. To fulde bygninger
 
 Artefakten er ikke installeret og ikke fysisk afprøvet. En senere installation kræver et udtrykkeligt destinationsvalg, backup og et separat serviceforløb. Standardartefakterne `GRFP03`, `GRFP04` og stopporten er uændrede.
 
+## Destinationsforberedelse
+
+`scripts/nandkontrol_destination.py` er fastlåst til artefaktcommit `c9f62bbb9f99e951e1deffb17626d83481104932` og begge artefakthashes. Det henter DOL og metadata gennem rawURL’er med fuldt commit-SHA og installerer dem som `apps/nandkontrol/boot.dol` og `apps/nandkontrol/meta.xml`.
+
+```bash
+python3 scripts/nandkontrol_destination.py forbered --sd-sti "/sti/til/SD"
+```
+
+En afvigende destination afvises som standard. `--opdater` kræver et separat udtrykkeligt valg og flytter hele den gamle `nandkontrol`-mappe til en unik `kontrol-backup-*`-mappe, før erstatningen udføres. Apps- og destinationssymlinks afvises. Scriptet starter ikke Wii og ændrer ingen andre filer.
+
+Syv destinationstests dækker ny installation, gentagelse, afvisning, backup af hele mappen, forkerte DOL- og metadatahashes, manglende SD-sti og commit-pins. Et reelt raw-download til en tom falsk SD-mappe og en efterfølgende gentagelse bestod med uændret uafhængig fil og ingen backupmappe. Den fysiske SD er ikke ændret.
+
 ## Bygning og verifikation
 
 Bygningen bruger den eksisterende fastlåste værktøjskæde:
