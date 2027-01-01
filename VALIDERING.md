@@ -124,7 +124,34 @@ Den anvendte ISFS-fejlkonvention skelner normalt mellem `-102` som rettighedsafv
 
 Version 1.0 brugte `ISFS_Open` direkte på `title.tmd`. Libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at funktionen returnerer det rå resultat fra `IOS_Open`. Resultatet dokumenterer derfor en afvisning i den direkte læsevej, ikke en defekt IOS 249 og ikke loaderfejlens endelige årsag.
 
-**Næste trin:** Version 1.2 fra artefaktcommit `e2c7cb1dadc194fbcc67bd0944128dade8ae4c32` bruger de skrivebeskyttede ES-funktioner `ES_GetStoredTMDSize` og `ES_GetStoredTMD` i stedet for direkte ISFS-filåbning. Den samler aktiv title-ID, `UNEO` med op til tre indholdsposter og alle elleve IOS-resultater på én side med fejltrinnet `SIZE`, `LAES` eller `PARSE`. A-navigation og de separate detaljesider er fjernet, så kun ét læsbart fotografi og **HOME** er nødvendigt. DOL SHA256 er `6804032402851708f29e803d94739f7b213addc1b9750799d417fb4f86255d4f`, og metadata-SHA256 er `764a70ce1e6443a1cbd638833c2b330b687d4a65dec5e842c40a5389287e8304`. To bygninger var byteidentiske, og portable tests samt sanitizere bestod. Den nye version er endnu ikke fysisk afprøvet. Erstatning af den installerede version 1.0 kræver et nyt udtrykkeligt opdateringsvalg og backup af hele mappen. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
+### Fysisk samlet NANDkontrol med version 1.2
+
+Version 1.2 blev installeret og aflæst som én samlet side. `_DSF7438.JPG` har SHA256 `8039eb77579768f8b2b28bee39d21fe273d0c70eb4a6996c837a7090a6b88a25`. De rå resultater var:
+
+```text
+AKTIV TITLE FEJL: -1017
+UNEO TITLE 00010001554E454F
+V0200 N3 B1
+0 ID00000000 I0 T0001 S1980208
+1 ID00000001 I1 T0001 S138752
+2 ID00000002 I2 T0001 S882816
+
+IOS 58  PARSE -1000
+IOS 222 VFF00 N03 B02 S64
+IOS 223 VFF00 N03 B02 S64
+IOS 224 SIZE -106
+IOS 245 SIZE -106
+IOS 246 SIZE -106
+IOS 247 SIZE -106
+IOS 248 SIZE -106
+IOS 249 PARSE -1000
+IOS 250 VFF00 N03 B02 S64
+IOS 258 SIZE -106
+```
+
+`UNEO`-resultatet dokumenterer title-ID, version `0x0200`, tre indholdsposter og størrelser. Indholdspost 2 på 882.816 byte matcher referencens `ForwarderV5.1.dol`, men den installerede kanals indholds-SHA1 blev ikke vist, så fuld identitet er ikke bevist. IOS-værdierne fra version 1.2 accepteres ikke som gyldige metadata. Kildegennemgangen fandt en konkret ECDSA-offsetfejl: signaturblokken er 128 byte, mens parseren og testdata brugte 124 byte. Den gamle parser fejler på de nye testvektorer. Det beviser en programfejl, men ikke signaturtypen for hvert fysisk resultat. Aktiv title-ID returnerede `-1017`, så aktiv IOS var stadig ukendt.
+
+**Næste trin:** Version 1.3 fra artefaktcommit `b79a5779b81a741c231546f58f7ab75b7c6c0241` retter ECDSA-offset til 128 byte og viser signaturtype og headerstørrelse ved parserfejl. Aktiv IOS og revision aflæses skrivebeskyttet med `IOS_GetVersion()` og `IOS_GetRevision()` i stedet for den mislykkede ES-title-ID-forespørgsel. Den samlede side og ét billede bevares. DOL SHA256 er `772804c69b1ce9b441150ddc6ea2a26773a5a03ff8c34434b2d3e628c86a353d`, og metadata-SHA256 er `2185ab882cccca9a761d4ae769f87c3555d8bb873b90b408419fbe02109a951f`. Otte TMD-tests og otte destinationstests, sanitizere og to byteidentiske bygninger bestod. Den gamle parser fejler korrekt på de nye tests. Version 1.3 er endnu ikke fysisk afprøvet. Erstatning af den installerede version 1.2 kræver et nyt udtrykkeligt opdateringsvalg og backup af hele mappen. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 
