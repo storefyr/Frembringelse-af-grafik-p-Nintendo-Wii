@@ -72,6 +72,7 @@ typedef struct {
     MotorVector enemy_navigation_waypoint;
     uint32_t enemy_navigation_valid;
     uint32_t checkpoint_active;
+    uint32_t checkpoint_inside;
     uint32_t events;
     uint32_t step_events;
     uint32_t pending_pressed;

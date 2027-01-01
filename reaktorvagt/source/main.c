@@ -31,6 +31,8 @@
 #define MAX_DISC_FILE_SIZE (16u * 1024u * 1024u)
 #define PROTOTYPE_BACKGROUND_VOICE_COUNT 4u
 #define PROTOTYPE_VOICE_COUNT 12u
+#define PROTOTYPE_BACKGROUND_VOLUME 255u
+#define PROTOTYPE_EFFECT_VOLUME 255u
 #define CONTROLLER_CHANNELS MOTOR_CONTROLLER_CHANNEL_COUNT
 #define EFFECT_ATTACK_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 0u)
 #define EFFECT_ENEMY_HIT_VOICE (PROTOTYPE_BACKGROUND_VOICE_COUNT + 1u)
@@ -443,7 +445,8 @@ static int start_sound(void)
     for (index = 0; index < PROTOTYPE_BACKGROUND_VOICE_COUNT; index++) {
         void *voice_data = (u8 *)sound.samples + index * sound.voice_stride;
         s32 status = ASND_SetInfiniteVoice((s32)index, VOICE_MONO_16BIT_BE,
-            (s32)sound.sample_rate, 0, voice_data, (s32)sound.voice_stride, 12, 12);
+            (s32)sound.sample_rate, 0, voice_data, (s32)sound.voice_stride,
+            PROTOTYPE_BACKGROUND_VOLUME, PROTOTYPE_BACKGROUND_VOLUME);
 
         if (status == SND_INVALID) {
             stop_sound();
@@ -455,7 +458,7 @@ static int start_sound(void)
     return 1;
 }
 
-static void play_effect(u32 voice, u32 volume)
+static void play_effect(u32 voice)
 {
     void *voice_data;
     s32 status;
@@ -465,7 +468,8 @@ static void play_effect(u32 voice, u32 volume)
     }
     voice_data = (u8 *)sound.samples + voice * sound.voice_stride;
     status = ASND_SetVoice((s32)voice, VOICE_MONO_16BIT_BE, (s32)sound.sample_rate,
-        0, voice_data, (s32)sound.voice_stride, (s32)volume, (s32)volume, NULL);
+        0, voice_data, (s32)sound.voice_stride,
+        PROTOTYPE_EFFECT_VOLUME, PROTOTYPE_EFFECT_VOLUME, NULL);
     if (status == SND_INVALID) {
         set_error("ASND EFFEKT %u FEJLEDE", voice);
     }
@@ -473,14 +477,30 @@ static void play_effect(u32 voice, u32 volume)
 
 static void handle_game_events(u32 events)
 {
-    if (events & REAKTORVAGT_EVENT_ATTACK) play_effect(EFFECT_ATTACK_VOICE, 45u);
-    if (events & REAKTORVAGT_EVENT_ENEMY_HIT) play_effect(EFFECT_ENEMY_HIT_VOICE, 75u);
-    if (events & REAKTORVAGT_EVENT_PLAYER_HIT) play_effect(EFFECT_PLAYER_HIT_VOICE, 95u);
-    if (events & REAKTORVAGT_EVENT_CHECKPOINT) play_effect(EFFECT_CHECKPOINT_VOICE, 65u);
-    if (events & REAKTORVAGT_EVENT_WON) play_effect(EFFECT_WON_VOICE, 85u);
-    if (events & REAKTORVAGT_EVENT_LOST) play_effect(EFFECT_LOST_VOICE, 85u);
-    if (events & REAKTORVAGT_EVENT_RESTART) play_effect(EFFECT_RESTART_VOICE, 55u);
-    if (events & REAKTORVAGT_EVENT_ENEMY_ATTACK) play_effect(EFFECT_ENEMY_ATTACK_VOICE, 60u);
+    if (events & REAKTORVAGT_EVENT_ATTACK) play_effect(EFFECT_ATTACK_VOICE);
+    if (events & REAKTORVAGT_EVENT_ENEMY_HIT) play_effect(EFFECT_ENEMY_HIT_VOICE);
+    if (events & REAKTORVAGT_EVENT_PLAYER_HIT) play_effect(EFFECT_PLAYER_HIT_VOICE);
+    if (events & REAKTORVAGT_EVENT_CHECKPOINT) play_effect(EFFECT_CHECKPOINT_VOICE);
+    if (events & REAKTORVAGT_EVENT_WON) play_effect(EFFECT_WON_VOICE);
+    if (events & REAKTORVAGT_EVENT_LOST) play_effect(EFFECT_LOST_VOICE);
+    if (events & REAKTORVAGT_EVENT_RESTART) play_effect(EFFECT_RESTART_VOICE);
+    if (events & REAKTORVAGT_EVENT_ENEMY_ATTACK) play_effect(EFFECT_ENEMY_ATTACK_VOICE);
+}
+
+static u32 active_sound_voices(void)
+{
+    u32 index;
+    u32 count = 0u;
+
+    if (!asnd_ready) {
+        return 0u;
+    }
+    for (index = 0; index < PROTOTYPE_VOICE_COUNT; index++) {
+        if (ASND_StatusVoice((s32)index) == SND_WORKING) {
+            count++;
+        }
+    }
+    return count;
 }
 
 static void build_camera_level(void)
@@ -714,6 +734,7 @@ static void draw_hud(void)
     hud_row(13, "");
     hud_row(15, "");
     hud_row(17, "");
+    hud_row(18, "");
     hud_row(19, "");
     hud_row(20, "");
     hud_row(21, "");
@@ -750,7 +771,18 @@ static void draw_hud(void)
         hud_row(19, disc_io_pending ? "IOS KALD AKTIV" : "HOME: AFSLUT");
     } else if (scene_loaded) {
         ReaktorvagtView view;
+        u32 active_voices = active_sound_voices();
+        const char *sound_status;
 
+        if (!asnd_ready) {
+            sound_status = "IKKE STARTET";
+        } else if (ASND_Is_Paused()) {
+            sound_status = "PAUSET";
+        } else if (active_voices < PROTOTYPE_BACKGROUND_VOICE_COUNT) {
+            sound_status = "FEJL";
+        } else {
+            sound_status = "KLAR";
+        }
         reaktorvagt_game_view(&game, &view);
         hud_format(3, "HELBRED %u  FJENDE %u  TICK %u",
             view.player_health, view.enemy_health, (unsigned)game.clock.tick);
@@ -767,9 +799,16 @@ static void draw_hud(void)
             hud_row(15, "REAKTOREN ER SIKRET - PLUS: GENSTART");
         } else if (view.phase == REAKTORVAGT_PHASE_LOST) {
             hud_row(15, "SPILLEREN ER NEDTAGET - PLUS: GENSTART");
+        } else if (view.checkpoint_active) {
+            hud_row(15, "FORLAD OG GA IND I KONTROLPUNKTET IGEN FOR AT FYLD HELBRED");
+        } else {
+            hud_row(15, "GA TIL KONTROLPUNKTET FOR AT AKTIVERE DET");
         }
         hud_format(17, "MEM1 MIN %u B  MEM2 MIN %u B",
             memory_min.mem1_free, memory_min.mem2_free);
+        hud_format(18, "LYD: %s  AKTIVE %u/%u  BAGGRUND MIN %u",
+            sound_status, active_voices, PROTOTYPE_VOICE_COUNT,
+            PROTOTYPE_BACKGROUND_VOICE_COUNT);
         hud_format(19, "MEM1 START %u B  MEM2 START %u B",
             memory_initial.mem1_free, memory_initial.mem2_free);
         hud_format(20, "FNV W %08X  I %08X",

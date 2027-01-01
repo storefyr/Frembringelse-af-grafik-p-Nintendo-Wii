@@ -55,6 +55,7 @@ static void reset_actors(ReaktorvagtGame *game, int checkpoint)
     game->enemy_mode = REAKTORVAGT_ENEMY_PATROL;
     game->patrol_step = 0;
     game->enemy_navigation_valid = 0;
+    game->checkpoint_inside = 0;
     game->phase = REAKTORVAGT_PHASE_PLAYING;
 }
 
@@ -252,14 +253,21 @@ static void update_enemy(ReaktorvagtGame *game)
 static void update_checkpoint(ReaktorvagtGame *game)
 {
     float radius_squared = game->rules.checkpoint_radius * game->rules.checkpoint_radius;
+    int inside = motor_distance_squared_xz(game->player.position, game->checkpoint_spawn) <= radius_squared &&
+        !motor_segment_blocked(&game->level, game->player.position, game->checkpoint_spawn);
 
-    if (!game->checkpoint_active &&
-        motor_distance_squared_xz(game->player.position, game->checkpoint_spawn) <= radius_squared &&
-        !motor_segment_blocked(&game->level, game->player.position, game->checkpoint_spawn)) {
+    if (inside && !game->checkpoint_inside) {
+        int first_activation = !game->checkpoint_active;
+
         game->checkpoint_active = 1;
-        game->player_health = game->rules.player_health;
-        emit_event(game, REAKTORVAGT_EVENT_CHECKPOINT);
+        if (game->player_health < game->rules.player_health) {
+            game->player_health = game->rules.player_health;
+            emit_event(game, REAKTORVAGT_EVENT_CHECKPOINT);
+        } else if (first_activation) {
+            emit_event(game, REAKTORVAGT_EVENT_CHECKPOINT);
+        }
     }
+    game->checkpoint_inside = inside;
 }
 
 static void fixed_step(ReaktorvagtGame *game, uint32_t held, uint32_t pressed)

@@ -341,6 +341,23 @@ static int test_combat_and_checkpoint(void)
     CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
     CHECK(game.checkpoint_active == 1u);
     CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_CHECKPOINT) != 0u);
+    game.player_health = 2u;
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.player_health == 2u);
+    CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_CHECKPOINT) == 0u);
+    game.player.position.x = content.checkpoint_spawn.x + 2.0f * content.rules.checkpoint_radius;
+    game.player.previous = game.player.position;
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.checkpoint_inside == 0u);
+    game.player.position.x = content.checkpoint_spawn.x;
+    game.player.position.z = content.checkpoint_spawn.z;
+    game.player.previous = game.player.position;
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.player_health == content.rules.player_health);
+    CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_CHECKPOINT) != 0u);
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_CHECKPOINT) == 0u);
     game.phase = REAKTORVAGT_PHASE_LOST;
     game.player_health = 0u;
     CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_RESTART, 20u) == 0u);
@@ -348,6 +365,9 @@ static int test_combat_and_checkpoint(void)
     CHECK(game.player_health == content.rules.player_health);
     CHECK(game.checkpoint_active == 1u);
     CHECK(game.player.position.x == content.checkpoint_spawn.x);
+    CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_RESTART) != 0u);
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK((reaktorvagt_game_take_events(&game) & REAKTORVAGT_EVENT_CHECKPOINT) == 0u);
 
     content.player_spawn.x = -0.5f;
     content.player_spawn.z = 0.0f;
