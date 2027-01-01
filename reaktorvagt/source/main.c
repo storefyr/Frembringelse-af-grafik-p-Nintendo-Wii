@@ -97,9 +97,14 @@ static u64 previous_frame;
 static u32 last_work_us;
 static u32 max_work_us;
 static u32 frame_count;
-static u32 load_ms;
+static u32 cold_load_ms;
+static u32 warm_reload_ms;
 static u32 release_ms;
 static u32 reload_count;
+static MotorMeasurementSeries warm_reload_series;
+static MotorMeasurementSeries release_series;
+static u64 load_signal_started;
+static int load_is_warm;
 static MotorMeasurement measurement;
 static MemorySnapshot memory_initial;
 static MemorySnapshot memory_min;
@@ -706,7 +711,10 @@ static void draw_hud(void)
     hud_row(15, "");
     hud_row(17, "");
     hud_row(19, "");
+    hud_row(20, "");
     hud_row(21, "");
+    hud_row(22, "");
+    hud_row(23, "");
     if (phase == PHASE_ASSIGN) {
         hud_row(3, "TRYK A PA EN CONTROLLER");
         if (controller_selection.pending_channel >= 0) {
@@ -746,8 +754,8 @@ static void draw_hud(void)
             enemy_mode_text(view.enemy_mode), view.checkpoint_active ? "AKTIV" : "IKKE AKTIV");
         hud_format(7, "ARBEJDE %u US  MAX %u US  BILLEDER %u",
             last_work_us, max_work_us, frame_count);
-        hud_format(9, "KOLD/LOAD %u MS  RELEASE %u MS  GENINDLAES %u",
-            load_ms, release_ms, reload_count);
+        hud_format(9, "KOLD %u MS  VARM %u MS  REL %u MS  GEN %u",
+            cold_load_ms, warm_reload_ms, release_ms, reload_count);
         hud_row(11, "RETNING: BEVAEG  A: ANGREB");
         hud_row(13, "PLUS: GENSTART  MINUS: GENINDLAES  HOME: AFSLUT");
         if (view.phase == REAKTORVAGT_PHASE_WON) {
@@ -759,14 +767,26 @@ static void draw_hud(void)
             memory_min.mem1_free, memory_min.mem2_free);
         hud_format(19, "MEM1 START %u B  MEM2 START %u B",
             memory_initial.mem1_free, memory_initial.mem2_free);
+        hud_format(20, "FNV W %08X  I %08X",
+            (unsigned)measurement.work_fnv1a, (unsigned)measurement.interval_fnv1a);
         if (measurement.complete) {
-            hud_format(21, "P95 %u US  P99 %u US  INTERVAL >=40MS %u.%02u%%",
+            u32 interval_whole = measurement.interval_long_ppm / 10000u;
+            u32 interval_fraction = measurement.interval_long_ppm % 10000u;
+
+            hud_format(21, "P95 %u US  P99 %u US  >=40MS %u/%u %u.%04u%%",
                 measurement.work_p95_us, measurement.work_p99_us,
-                measurement.interval_long_bp / 100u, measurement.interval_long_bp % 100u);
+                measurement.interval_long_count, measurement.interval_count,
+                interval_whole, interval_fraction);
         } else {
             hud_format(21, "MAALING %u/%u BILLEDER",
                 measurement.work_count, (unsigned)MOTOR_MEASUREMENT_CAPACITY);
         }
+        hud_format(22, "VARM %u/%u/%u MS  MAX %u  %u/3",
+            warm_reload_series.values[0], warm_reload_series.values[1],
+            warm_reload_series.values[2], warm_reload_series.maximum, warm_reload_series.count);
+        hud_format(23, "REL %u/%u/%u MS  MAX %u  %u/3",
+            release_series.values[0], release_series.values[1],
+            release_series.values[2], release_series.maximum, release_series.count);
     }
 }
 
@@ -893,6 +913,8 @@ int main(void)
     }
     motor_controller_selection_init(&controller_selection);
     motor_measurement_init(&measurement);
+    motor_measurement_series_init(&warm_reload_series);
+    motor_measurement_series_init(&release_series);
     previous_frame = gettime();
     while (running && SYS_MainLoop()) {
         WPAD_ScanPads();
@@ -904,6 +926,8 @@ int main(void)
             case PHASE_ASSIGN:
                 if (poll_controller_selection()) {
                     controller_channel = controller_selection.selected_channel;
+                    load_signal_started = gettime();
+                    load_is_warm = 0;
                     phase = PHASE_LOAD;
                 }
                 present_empty();
@@ -911,6 +935,7 @@ int main(void)
             case PHASE_RECONNECT:
                 if (poll_controller_selection()) {
                     controller_channel = controller_selection.selected_channel;
+                    reaktorvagt_game_cancel_pending_input(&game);
                     measurement_have_previous = 0;
                     previous_frame = gettime();
                     phase = PHASE_PLAY;
@@ -918,13 +943,19 @@ int main(void)
                 present_empty();
                 break;
             case PHASE_LOAD: {
-                u64 started = gettime();
+                u32 completed_load_ms;
 
                 if (load_scene()) {
                     measurement_have_previous = 0;
                     sample_memory();
                     run_frame(gettime());
-                    load_ms = diff_msec(started, last_present_time);
+                    completed_load_ms = diff_msec(load_signal_started, last_present_time);
+                    if (load_is_warm) {
+                        warm_reload_ms = completed_load_ms;
+                        motor_measurement_series_add(&warm_reload_series, completed_load_ms);
+                    } else {
+                        cold_load_ms = completed_load_ms;
+                    }
                     previous_frame = gettime();
                     phase = PHASE_PLAY;
                 } else if (phase != PHASE_ERROR) {
@@ -945,6 +976,7 @@ int main(void)
                 if (controller_channel < 0 ||
                     WPAD_Probe(controller_channel, &type) != WPAD_ERR_NONE) {
                     controller_channel = -1;
+                    reaktorvagt_game_cancel_pending_input(&game);
                     motor_controller_selection_init(&controller_selection);
                     measurement_have_previous = 0;
                     phase = PHASE_RECONNECT;
@@ -955,8 +987,11 @@ int main(void)
                 if ((down & WPAD_BUTTON_MINUS) && !disc_io_pending) {
                     u64 started = gettime();
 
+                    load_signal_started = started;
+                    load_is_warm = 1;
                     unload_scene();
                     release_ms = diff_msec(started, gettime());
+                    motor_measurement_series_add(&release_series, release_ms);
                     reload_count++;
                     phase = PHASE_LOAD;
                     present_empty();

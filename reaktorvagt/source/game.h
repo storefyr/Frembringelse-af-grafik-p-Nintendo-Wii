@@ -68,6 +68,9 @@ typedef struct {
     uint32_t enemy_attack_windup;
     uint32_t enemy_mode;
     uint32_t patrol_step;
+    MotorVector enemy_navigation_target;
+    MotorVector enemy_navigation_waypoint;
+    uint32_t enemy_navigation_valid;
     uint32_t checkpoint_active;
     uint32_t events;
     uint32_t step_events;
@@ -90,6 +93,7 @@ typedef struct {
 
 void reaktorvagt_game_init(ReaktorvagtGame *game, const ReaktorvagtContent *content);
 void reaktorvagt_game_restart(ReaktorvagtGame *game);
+void reaktorvagt_game_cancel_pending_input(ReaktorvagtGame *game);
 uint32_t reaktorvagt_game_advance(ReaktorvagtGame *game, uint32_t held, uint32_t pressed,
     uint32_t elapsed_ms);
 uint32_t reaktorvagt_game_take_events(ReaktorvagtGame *game);

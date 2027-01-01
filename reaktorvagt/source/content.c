@@ -35,10 +35,22 @@ static int finite_float(float value)
     return isfinite(value);
 }
 
+static int bounded_float(float value, float limit)
+{
+    return finite_float(value) && fabsf(value) <= limit;
+}
+
+static int positive_bounded(float value, float limit)
+{
+    return finite_float(value) && value > 0.0f && value <= limit;
+}
+
 static int valid_spawn(const MotorLevel *level, MotorVector spawn, float radius)
 {
-    if (!motor_vector_finite(spawn) || spawn.y < 0.0f ||
-        !finite_float(radius) || radius <= 0.0f) {
+    if (!bounded_float(spawn.x, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+        !bounded_float(spawn.y, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+        !bounded_float(spawn.z, REAKTORVAGT_MAX_ABS_COORDINATE) || spawn.y < 0.0f ||
+        !positive_bounded(radius, REAKTORVAGT_MAX_RADIUS)) {
         return 0;
     }
     return !motor_position_blocked(level, spawn.x, spawn.z, radius);
@@ -46,19 +58,32 @@ static int valid_spawn(const MotorLevel *level, MotorVector spawn, float radius)
 
 static int valid_rules(const ReaktorvagtRules *rules)
 {
-    return finite_float(rules->player_speed) && rules->player_speed > 0.0f &&
-        finite_float(rules->enemy_speed) && rules->enemy_speed > 0.0f &&
-        finite_float(rules->player_radius) && rules->player_radius > 0.0f &&
-        finite_float(rules->enemy_radius) && rules->enemy_radius > 0.0f &&
-        finite_float(rules->melee_range) && rules->melee_range > 0.0f &&
-        finite_float(rules->enemy_range) && rules->enemy_range > 0.0f &&
-        finite_float(rules->aggro_range) && rules->aggro_range > 0.0f &&
-        finite_float(rules->checkpoint_radius) && rules->checkpoint_radius > 0.0f &&
+    return positive_bounded(rules->player_speed, REAKTORVAGT_MAX_SPEED) &&
+        positive_bounded(rules->enemy_speed, REAKTORVAGT_MAX_SPEED) &&
+        positive_bounded(rules->player_radius, REAKTORVAGT_MAX_RADIUS) &&
+        positive_bounded(rules->enemy_radius, REAKTORVAGT_MAX_RADIUS) &&
+        positive_bounded(rules->melee_range, REAKTORVAGT_MAX_RANGE) &&
+        positive_bounded(rules->enemy_range, REAKTORVAGT_MAX_RANGE) &&
+        positive_bounded(rules->aggro_range, REAKTORVAGT_MAX_RANGE) &&
+        positive_bounded(rules->checkpoint_radius, REAKTORVAGT_MAX_RANGE) &&
         rules->player_health > 0u && rules->player_health <= 100u &&
         rules->enemy_health > 0u && rules->enemy_health <= 100u &&
         rules->player_attack_cooldown > 0u && rules->player_attack_cooldown <= 1000u &&
         rules->enemy_attack_cooldown > 0u && rules->enemy_attack_cooldown <= 1000u &&
         rules->enemy_attack_windup > 0u && rules->enemy_attack_windup <= 1000u;
+}
+
+static int valid_level_values(const MotorLevel *level)
+{
+    return bounded_float(level->min_x, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        bounded_float(level->max_x, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        bounded_float(level->min_z, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        bounded_float(level->max_z, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        level->min_x < level->max_x && level->min_z < level->max_z &&
+        bounded_float(level->camera_offset_x, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        positive_bounded(level->camera_offset_y, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        positive_bounded(level->camera_offset_z, REAKTORVAGT_MAX_ABS_COORDINATE) &&
+        positive_bounded(level->camera_fit_radius, REAKTORVAGT_MAX_ABS_COORDINATE);
 }
 
 int reaktorvagt_content_parse(ReaktorvagtContent *content, const uint8_t *data, size_t size)
@@ -106,13 +131,7 @@ int reaktorvagt_content_parse(ReaktorvagtContent *content, const uint8_t *data, 
     parsed.rules.player_attack_cooldown = read_u32(data + 124u);
     parsed.rules.enemy_attack_cooldown = read_u32(data + 128u);
     parsed.rules.enemy_attack_windup = read_u32(data + 132u);
-    if (!finite_float(parsed.level.min_x) || !finite_float(parsed.level.max_x) ||
-        !finite_float(parsed.level.min_z) || !finite_float(parsed.level.max_z) ||
-        parsed.level.min_x >= parsed.level.max_x || parsed.level.min_z >= parsed.level.max_z ||
-        !finite_float(parsed.level.camera_offset_x) ||
-        !finite_float(parsed.level.camera_offset_y) || parsed.level.camera_offset_y <= 0.0f ||
-        !finite_float(parsed.level.camera_offset_z) || parsed.level.camera_offset_z <= 0.0f ||
-        !finite_float(parsed.level.camera_fit_radius) || parsed.level.camera_fit_radius <= 0.0f ||
+    if (!valid_level_values(&parsed.level) ||
         !motor_vector_finite(parsed.player_spawn) || !motor_vector_finite(parsed.enemy_spawn) ||
         !motor_vector_finite(parsed.checkpoint_spawn) || !valid_rules(&parsed.rules)) {
         return 0;
@@ -128,11 +147,16 @@ int reaktorvagt_content_parse(ReaktorvagtContent *content, const uint8_t *data, 
         obstacle->max_y = read_f32(data + offset + 16u);
         obstacle->max_z = read_f32(data + offset + 20u);
         obstacle->kind = read_u32(data + offset + 24u);
-        if (!finite_float(obstacle->min_x) || !finite_float(obstacle->min_y) ||
-            !finite_float(obstacle->min_z) || !finite_float(obstacle->max_x) ||
-            !finite_float(obstacle->max_y) || !finite_float(obstacle->max_z) ||
+        if (!bounded_float(obstacle->min_x, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+            !bounded_float(obstacle->min_y, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+            !bounded_float(obstacle->min_z, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+            !bounded_float(obstacle->max_x, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+            !bounded_float(obstacle->max_y, REAKTORVAGT_MAX_ABS_COORDINATE) ||
+            !bounded_float(obstacle->max_z, REAKTORVAGT_MAX_ABS_COORDINATE) ||
             obstacle->min_x >= obstacle->max_x || obstacle->min_y >= obstacle->max_y ||
-            obstacle->min_z >= obstacle->max_z || obstacle->kind > MOTOR_OBSTACLE_PLATFORM) {
+            obstacle->min_z >= obstacle->max_z || obstacle->kind > MOTOR_OBSTACLE_PLATFORM ||
+            obstacle->min_x < parsed.level.min_x || obstacle->max_x > parsed.level.max_x ||
+            obstacle->min_z < parsed.level.min_z || obstacle->max_z > parsed.level.max_z) {
             return 0;
         }
         offset += REAKTORVAGT_CONTENT_OBSTACLE_SIZE;

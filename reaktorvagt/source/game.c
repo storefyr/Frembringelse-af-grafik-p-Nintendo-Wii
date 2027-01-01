@@ -1,4 +1,5 @@
 #include "game.h"
+#include "navigation.h"
 
 #include <math.h>
 #include <string.h>
@@ -53,6 +54,7 @@ static void reset_actors(ReaktorvagtGame *game, int checkpoint)
     game->enemy_attack_windup = 0;
     game->enemy_mode = REAKTORVAGT_ENEMY_PATROL;
     game->patrol_step = 0;
+    game->enemy_navigation_valid = 0;
     game->phase = REAKTORVAGT_PHASE_PLAYING;
 }
 
@@ -75,6 +77,11 @@ void reaktorvagt_game_restart(ReaktorvagtGame *game)
     motor_clock_init(&game->clock);
     reset_actors(game, checkpoint);
     emit_event(game, REAKTORVAGT_EVENT_RESTART);
+}
+
+void reaktorvagt_game_cancel_pending_input(ReaktorvagtGame *game)
+{
+    game->pending_pressed = 0;
 }
 
 static void move_player(ReaktorvagtGame *game, uint32_t held)
@@ -147,6 +154,36 @@ static void move_enemy_toward(ReaktorvagtGame *game, float target_x, float targe
     }
 }
 
+static void move_enemy_navigated(ReaktorvagtGame *game, MotorVector target)
+{
+    MotorVector next;
+    float target_change = motor_distance_squared_xz(target, game->enemy_navigation_target);
+    float waypoint_change = motor_distance_squared_xz(game->enemy.position,
+        game->enemy_navigation_waypoint);
+    int refresh = !game->enemy_navigation_valid || target_change > 0.04f ||
+        waypoint_change < 0.0025f;
+
+    if (!motor_segment_blocked_radius(&game->level, game->enemy.position,
+        target, game->rules.enemy_radius)) {
+        game->enemy_navigation_valid = 0;
+        move_enemy_toward(game, target.x, target.z);
+        return;
+    }
+    if (refresh) {
+        if (!motor_navigation_next(&game->level, game->enemy.position, target,
+            game->rules.enemy_radius, &next)) {
+            game->enemy_navigation_valid = 0;
+            return;
+        }
+        game->enemy_navigation_target = target;
+        game->enemy_navigation_waypoint = next;
+        game->enemy_navigation_valid = 1;
+    } else {
+        next = game->enemy_navigation_waypoint;
+    }
+    move_enemy_toward(game, next.x, next.z);
+}
+
 static void update_enemy(ReaktorvagtGame *game)
 {
     float distance_squared = motor_distance_squared_xz(game->enemy.position, game->player.position);
@@ -182,20 +219,34 @@ static void update_enemy(ReaktorvagtGame *game)
     if (distance_squared <= attack_range_squared && game->enemy_attack_cooldown == 0u &&
         attack_allowed(game, game->enemy_facing, game->enemy.position, game->player.position)) {
         game->enemy_mode = REAKTORVAGT_ENEMY_ATTACK;
+        game->enemy_navigation_valid = 0;
         game->enemy_attack_windup = game->rules.enemy_attack_windup;
         emit_event(game, REAKTORVAGT_EVENT_ENEMY_ATTACK);
         return;
     }
     if (distance_squared <= aggro_range_squared) {
+        if (game->enemy_mode != REAKTORVAGT_ENEMY_CHASE) {
+            game->enemy_navigation_valid = 0;
+        }
         game->enemy_mode = REAKTORVAGT_ENEMY_CHASE;
-        move_enemy_toward(game, game->player.position.x, game->player.position.z);
+        move_enemy_navigated(game, game->player.position);
         return;
     }
-    game->enemy_mode = REAKTORVAGT_ENEMY_PATROL;
-    game->patrol_step++;
-    move_enemy_toward(game,
-        game->enemy_spawn.x + cosf((float)game->patrol_step * 0.025f) * REAKTORVAGT_PATROL_RADIUS,
-        game->enemy_spawn.z + sinf((float)game->patrol_step * 0.025f) * REAKTORVAGT_PATROL_RADIUS);
+    {
+        MotorVector target;
+
+        if (game->enemy_mode != REAKTORVAGT_ENEMY_PATROL) {
+            game->enemy_navigation_valid = 0;
+        }
+        game->enemy_mode = REAKTORVAGT_ENEMY_PATROL;
+        game->patrol_step++;
+        target.x = game->enemy_spawn.x +
+            cosf((float)game->patrol_step * 0.025f) * REAKTORVAGT_PATROL_RADIUS;
+        target.y = game->enemy.position.y;
+        target.z = game->enemy_spawn.z +
+            sinf((float)game->patrol_step * 0.025f) * REAKTORVAGT_PATROL_RADIUS;
+        move_enemy_navigated(game, target);
+    }
 }
 
 static void update_checkpoint(ReaktorvagtGame *game)
@@ -203,7 +254,8 @@ static void update_checkpoint(ReaktorvagtGame *game)
     float radius_squared = game->rules.checkpoint_radius * game->rules.checkpoint_radius;
 
     if (!game->checkpoint_active &&
-        motor_distance_squared_xz(game->player.position, game->checkpoint_spawn) <= radius_squared) {
+        motor_distance_squared_xz(game->player.position, game->checkpoint_spawn) <= radius_squared &&
+        !motor_segment_blocked(&game->level, game->player.position, game->checkpoint_spawn)) {
         game->checkpoint_active = 1;
         game->player_health = game->rules.player_health;
         emit_event(game, REAKTORVAGT_EVENT_CHECKPOINT);

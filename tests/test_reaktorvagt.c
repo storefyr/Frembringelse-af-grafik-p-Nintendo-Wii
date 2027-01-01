@@ -3,6 +3,7 @@
 #include "game.h"
 #include "measurement.h"
 #include "motor.h"
+#include "navigation.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -95,26 +96,70 @@ static ReaktorvagtContent make_content(void)
 static int test_measurement(void)
 {
     static MotorMeasurement measurement;
+    static MotorMeasurementSeries series;
     uint32_t index;
+    uint32_t first_work;
+    uint32_t last_work;
+    uint32_t work_hash;
+    uint32_t interval_hash;
 
     motor_measurement_init(&measurement);
     for (index = 0; index < MOTOR_MEASUREMENT_CAPACITY; index++) {
-        motor_measurement_add(&measurement, index + 1u, 1,
+        uint32_t work = (index * 7919u) % MOTOR_MEASUREMENT_CAPACITY + 1u;
+
+        if (index == 0u) {
+            first_work = work;
+        }
+        if (index + 1u == MOTOR_MEASUREMENT_CAPACITY) {
+            last_work = work;
+        }
+        motor_measurement_add(&measurement, work, 1,
             index % 2u == 0u ? 10000u : 50000u);
     }
+    work_hash = measurement.work_fnv1a;
+    interval_hash = measurement.interval_fnv1a;
     motor_measurement_summarize(&measurement);
+    CHECK(measurement.work_fnv1a == work_hash && measurement.interval_fnv1a == interval_hash);
+    CHECK(work_hash != 2166136261u && interval_hash != 2166136261u);
     CHECK(measurement.work_count == MOTOR_MEASUREMENT_CAPACITY);
     CHECK(measurement.interval_count == MOTOR_MEASUREMENT_CAPACITY);
     CHECK(measurement.work_p95_us == 5700u);
     CHECK(measurement.work_p99_us == 5940u);
     CHECK(measurement.work_max_us == 6000u);
     CHECK(measurement.interval_long_count == 3000u);
-    CHECK(measurement.interval_long_bp == 5000u);
+    CHECK(measurement.interval_long_ppm == 500000u);
+    CHECK(measurement.work_samples[0] == first_work);
+    CHECK(measurement.work_samples[MOTOR_MEASUREMENT_CAPACITY - 1u] == last_work);
+    CHECK(measurement.interval_samples[0] == 10000u);
+    CHECK(measurement.interval_samples[1] == 50000u);
+
+    motor_measurement_init(&measurement);
+    for (index = 0; index < 5999u; index++) {
+        motor_measurement_add(&measurement, 1000u, 1, index < 60u ? 50000u : 10000u);
+    }
+    motor_measurement_summarize(&measurement);
+    CHECK(measurement.interval_long_count == 60u);
+    CHECK(measurement.interval_long_ppm == 10002u);
+    CHECK(measurement.interval_samples[59] == 50000u);
+    CHECK(measurement.interval_samples[60] == 10000u);
 
     motor_measurement_init(&measurement);
     motor_measurement_add(&measurement, 1000u, 0, 0u);
     motor_measurement_summarize(&measurement);
-    CHECK(measurement.interval_long_bp == 10000u);
+    CHECK(measurement.interval_long_ppm == 1000000u);
+
+    motor_measurement_series_init(&series);
+    motor_measurement_series_add(&series, 100u);
+    motor_measurement_series_add(&series, 250u);
+    motor_measurement_series_add(&series, 175u);
+    motor_measurement_series_add(&series, 999u);
+    CHECK(series.count == 3u && series.maximum == 250u);
+    CHECK(series.values[0] == 100u && series.values[1] == 250u && series.values[2] == 175u);
+
+    motor_measurement_init(&measurement);
+    motor_measurement_add(&measurement, 0x11223344u, 0, 0u);
+    CHECK(measurement.work_fnv1a == 0x9CABA13Du);
+    CHECK(measurement.interval_fnv1a == 2166136261u);
     return 0;
 }
 
@@ -246,6 +291,12 @@ static int test_content(const char *path)
     write_f32(malformed + 48u, -9.5f);
     write_f32(malformed + 56u, 0.0f);
     CHECK(!reaktorvagt_content_parse(&content, malformed, size));
+    memcpy(malformed, data, size);
+    write_f32(malformed + 100u, 1e38f);
+    CHECK(!reaktorvagt_content_parse(&content, malformed, size));
+    memcpy(malformed, data, size);
+    write_f32(malformed + 84u, 1000.0f);
+    CHECK(!reaktorvagt_content_parse(&content, malformed, size));
     free(malformed);
     free(data);
     return 0;
@@ -289,6 +340,27 @@ static int test_combat_and_checkpoint(void)
     CHECK(game.checkpoint_active == 1u);
     CHECK(game.player.position.x == content.checkpoint_spawn.x);
 
+    content.player_spawn.x = -0.5f;
+    content.player_spawn.z = 0.0f;
+    content.checkpoint_spawn.x = 0.5f;
+    content.checkpoint_spawn.z = 0.0f;
+    content.level.obstacles[0].min_x = -0.1f;
+    content.level.obstacles[0].max_x = 0.1f;
+    content.level.obstacles[0].min_y = 0.0f;
+    content.level.obstacles[0].max_y = 2.0f;
+    content.level.obstacles[0].min_z = -1.0f;
+    content.level.obstacles[0].max_z = 1.0f;
+    content.level.obstacles[0].kind = MOTOR_OBSTACLE_SOLID;
+    reaktorvagt_game_init(&game, &content);
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.checkpoint_active == 0u);
+    game.player.position.x = content.checkpoint_spawn.x;
+    game.player.position.z = content.checkpoint_spawn.z;
+    game.player.previous = game.player.position;
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.checkpoint_active == 1u);
+
+    content = make_content();
     reaktorvagt_game_init(&game, &content);
     CHECK(reaktorvagt_game_advance(&game, MOTOR_INPUT_RIGHT, 0u, 20u) == 1u);
     game.clock.accumulator_ms = 10u;
@@ -314,6 +386,12 @@ static int test_input_edges_and_attack_geometry(void)
     CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
     CHECK(game.enemy_health == 2u);
 
+    reaktorvagt_game_init(&game, &content);
+    CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 0u) == 0u);
+    reaktorvagt_game_cancel_pending_input(&game);
+    CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    CHECK(game.enemy_health == 3u);
+
     content = make_content();
     reaktorvagt_game_init(&game, &content);
     game.player_facing = 0.0f;
@@ -333,6 +411,69 @@ static int test_input_edges_and_attack_geometry(void)
     CHECK(reaktorvagt_game_advance(&game, 0u, MOTOR_INPUT_ATTACK, 20u) == 1u);
     CHECK(game.enemy_health == 3u);
     CHECK(game.enemy_attack_windup == 0u);
+    return 0;
+}
+
+static int test_navigation(const char *path)
+{
+    ReaktorvagtContent content = make_content();
+    ReaktorvagtGame game;
+    MotorVector next;
+    uint32_t index;
+
+    content.level.min_x = -5.0f;
+    content.level.max_x = 5.0f;
+    content.level.min_z = -5.0f;
+    content.level.max_z = 5.0f;
+    content.player_spawn.x = 2.0f;
+    content.player_spawn.z = 0.0f;
+    content.enemy_spawn.x = -2.0f;
+    content.enemy_spawn.z = 0.0f;
+    content.checkpoint_spawn.x = 0.0f;
+    content.checkpoint_spawn.z = 4.0f;
+    content.level.obstacles[0].min_x = -0.5f;
+    content.level.obstacles[0].max_x = 0.5f;
+    content.level.obstacles[0].min_y = 0.0f;
+    content.level.obstacles[0].max_y = 2.0f;
+    content.level.obstacles[0].min_z = -2.0f;
+    content.level.obstacles[0].max_z = 2.0f;
+    content.level.obstacles[0].kind = MOTOR_OBSTACLE_SOLID;
+    content.rules.aggro_range = 10.0f;
+    content.rules.enemy_range = 0.5f;
+    content.rules.enemy_attack_cooldown = 1000u;
+    content.rules.enemy_attack_windup = 1000u;
+    content.rules.player_health = 100u;
+    reaktorvagt_game_init(&game, &content);
+    CHECK(motor_navigation_next(&game.level, game.enemy.position, game.player.position,
+        game.rules.enemy_radius, &next) == 1);
+    CHECK(fabsf(next.z) > 0.5f);
+    for (index = 0; index < 300u && game.phase == REAKTORVAGT_PHASE_PLAYING; index++) {
+        game.player_health = 100u;
+        CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+    }
+    CHECK(game.enemy.position.x > 0.5f);
+    CHECK(motor_distance_squared_xz(game.enemy.position, game.player.position) < 4.0f);
+    {
+        uint8_t *data;
+        size_t size;
+        ReaktorvagtContent current;
+
+        data = read_file(path, &size);
+        CHECK(data != NULL);
+        CHECK(reaktorvagt_content_parse(&current, data, size));
+        free(data);
+        current.rules.aggro_range = 1000.0f;
+        current.rules.enemy_range = 0.5f;
+        current.rules.enemy_attack_cooldown = 1000u;
+        current.rules.enemy_attack_windup = 1000u;
+        current.rules.player_health = 100u;
+        reaktorvagt_game_init(&game, &current);
+        for (index = 0; index < 1000u && game.phase == REAKTORVAGT_PHASE_PLAYING; index++) {
+            game.player_health = 100u;
+            CHECK(reaktorvagt_game_advance(&game, 0u, 0u, 20u) == 1u);
+        }
+        CHECK(motor_distance_squared_xz(game.enemy.position, game.player.position) < 4.0f);
+    }
     return 0;
 }
 
@@ -382,9 +523,9 @@ int main(int argc, char **argv)
     if (test_measurement() != 0 || test_controller_selection() != 0 || test_clock() != 0 ||
         test_collision_and_interpolation() != 0 || test_content(argv[1]) != 0 ||
         test_combat_and_checkpoint() != 0 || test_input_edges_and_attack_geometry() != 0 ||
-        test_enemy_and_determinism() != 0) {
+        test_navigation(argv[1]) != 0 || test_enemy_and_determinism() != 0) {
         return 1;
     }
-    puts("Reaktorvagttests: maaling, controllervalg, klokke, kollision, data, kamp, siglinje, inddatakanter, kontrolpunkt, fjende og determinisme OK");
+    puts("Reaktorvagttests: maaling og raa serier, controllervalg, klokke, kollision, data, kamp, siglinje, inddatakanter, kontrolpunkt, navigation, fjende og determinisme OK");
     return 0;
 }

@@ -86,7 +86,8 @@ int motor_position_blocked(const MotorLevel *level, float x, float z, float radi
     return 0;
 }
 
-int motor_segment_blocked(const MotorLevel *level, MotorVector start, MotorVector end)
+static int segment_blocked_radius(const MotorLevel *level, MotorVector start, MotorVector end,
+    float radius)
 {
     uint32_t index;
     float directions[2] = {end.x - start.x, end.z - start.z};
@@ -94,8 +95,8 @@ int motor_segment_blocked(const MotorLevel *level, MotorVector start, MotorVecto
 
     for (index = 0; index < level->obstacle_count; index++) {
         const MotorObstacle *obstacle = &level->obstacles[index];
-        float minima[2] = {obstacle->min_x, obstacle->min_z};
-        float maxima[2] = {obstacle->max_x, obstacle->max_z};
+        float minima[2] = {obstacle->min_x - radius, obstacle->min_z - radius};
+        float maxima[2] = {obstacle->max_x + radius, obstacle->max_z + radius};
         float minimum = 0.0f;
         float maximum = 1.0f;
         uint32_t axis;
@@ -138,6 +139,20 @@ int motor_segment_blocked(const MotorLevel *level, MotorVector start, MotorVecto
         }
     }
     return 0;
+}
+
+int motor_segment_blocked(const MotorLevel *level, MotorVector start, MotorVector end)
+{
+    return segment_blocked_radius(level, start, end, 0.0f);
+}
+
+int motor_segment_blocked_radius(const MotorLevel *level, MotorVector start, MotorVector end,
+    float radius)
+{
+    if (radius < 0.0f) {
+        return 1;
+    }
+    return segment_blocked_radius(level, start, end, radius);
 }
 
 void motor_move_body(const MotorLevel *level, MotorBody *body, float delta_x, float delta_z)

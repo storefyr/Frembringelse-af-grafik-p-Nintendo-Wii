@@ -67,6 +67,8 @@ void motor_body_begin_step(MotorBody *body);
 float motor_ground_height(const MotorLevel *level, float x, float z);
 int motor_position_blocked(const MotorLevel *level, float x, float z, float radius);
 int motor_segment_blocked(const MotorLevel *level, MotorVector start, MotorVector end);
+int motor_segment_blocked_radius(const MotorLevel *level, MotorVector start, MotorVector end,
+    float radius);
 void motor_move_body(const MotorLevel *level, MotorBody *body, float delta_x, float delta_z);
 float motor_distance_squared_xz(MotorVector first, MotorVector second);
 MotorVector motor_interpolate(MotorVector previous, MotorVector current, float alpha);

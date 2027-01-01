@@ -35,6 +35,13 @@ def validate_wii_wiring():
         "handle_game_events(reaktorvagt_game_take_events(&game))",
         "ASND_SetVoice",
         "motor_measurement_add",
+        "motor_measurement_series_add",
+        "reaktorvagt_game_cancel_pending_input",
+        "load_signal_started = gettime();",
+        "load_signal_started = started;",
+        "completed_load_ms = diff_msec(load_signal_started, last_present_time);",
+        "interval_long_ppm",
+        "work_fnv1a",
         "capture_memory",
         "run_frame(frame_start)",
         "FIL MANGLER: %s",
@@ -42,15 +49,23 @@ def validate_wii_wiring():
     for text in required:
         if text not in source:
             raise RuntimeError(f"Reaktorvagt Wii-koblingen mangler: {text}")
+    assignment = source[source.index("case PHASE_ASSIGN:"):source.index("case PHASE_RECONNECT:")]
+    if assignment.index("load_signal_started = gettime();") > assignment.index("present_empty();"):
+        raise RuntimeError("Kold indlæsning skal starte før indlæsningsskærmen")
+    play = source[source.index("case PHASE_PLAY:"):source.index("case PHASE_ERROR:")]
+    if play.index("load_signal_started = started;") > play.index("unload_scene();"):
+        raise RuntimeError("Varm genindlæsning skal starte før frigivelsen")
     if "motor_segment_blocked" not in game_source or "pending_pressed" not in game_source:
         raise RuntimeError("Kamp og inddatakanter skal bruge de portable kontroller")
+    if "motor_navigation_next" not in game_source:
+        raise RuntimeError("Fjendens forfølgelse skal bruge rutefinding")
     if "DI_Init(" in source or "GX_RGBA8" in source:
         raise RuntimeError("Reaktorvagt må ikke genindføre de afviste disc- eller GX-formater")
     if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
         raise RuntimeError("Indhentningsloftet skal være to faste skridt")
     if "powerpc-eabi-ar\" rcsD" not in build or "powerpc-eabi-strip\" --strip-debug" not in build:
         raise RuntimeError("Kernearkivet skal være deterministisk og uden debugstier")
-    if "controller_selection.o" not in build or "measurement.o" not in build:
+    if "controller_selection.o" not in build or "measurement.o" not in build or "navigation.o" not in build:
         raise RuntimeError("De nye portable moduler skal indgå i kernearkivet")
 
 
@@ -80,6 +95,7 @@ def main():
             "-I", str(ROOT / "reaktorvagt" / "source"),
             str(ROOT / "tests" / "test_reaktorvagt.c"),
             str(ROOT / "motor" / "motor.c"),
+            str(ROOT / "motor" / "navigation.c"),
             str(ROOT / "motor" / "controller_selection.c"),
             str(ROOT / "motor" / "measurement.c"),
             str(ROOT / "reaktorvagt" / "source" / "game.c"),
@@ -104,10 +120,19 @@ def main():
             cwd=ROOT, capture_output=True, text=True)
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede en startposition uden for banen")
+        invalid_extreme = base / "invalid-extreme"
+        shutil.copytree(source, invalid_extreme)
+        rules = invalid_extreme / "rules.txt"
+        rules.write_text(rules.read_text(encoding="utf-8").replace(
+            "melee_range 1.8", "melee_range 1e38"), encoding="utf-8")
+        rejected = subprocess.run(generator + [str(invalid_extreme), str(base / "invalid-extreme-output")],
+            cwd=ROOT, capture_output=True, text=True)
+        if rejected.returncode == 0:
+            raise RuntimeError("Generatoren accepterede en ekstrem angrebsafstand")
         run([sys.executable, str(ROOT / "tests" / "test_reaktorvagt_destination.py")])
         print(result.stdout.strip())
         print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
-        print("Reaktorvagttests: deterministiske data samt ugyldige regler og startpositioner afvist")
+        print("Reaktorvagttests: deterministiske data samt ugyldige regler, startpositioner og ekstreme vaerdier afvist")
         print("Reaktorvagttests: 6 destinationstilfælde OK")
 
 
