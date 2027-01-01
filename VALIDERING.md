@@ -51,7 +51,7 @@ DOL fylder 384.384 byte, WBFS 8 MiB og kernearkivet 28.180 byte. Den foregående
 
 Kontrolpunktsheling og lyd skal ikke gentestes. Standardartefakten `GRFP03` forbliver byteidentisk med den fysisk accepterede pakke. Prototype A er ikke fuldt bestået, før de gældende kontraktmålinger er fysisk dokumenteret.
 
-## Aktuel Reaktorvagtstatus: USB-fejl og asynkron liste-retry
+## Aktuel Reaktorvagtstatus: USB-fejl og direkte portdiagnose
 
 Den første fysiske pilot brugte artefaktcommit `05043d8475cd63627841280960311eeda843ddfb`, build-ID `2A4D45535FE645B6` og IOS 53. Efter 6.000 billeder gav ét tryk på 2 `EKSPORT FEJL: USB MONTERING`. DOL SHA256 var `9418d46fa12a636c6e852272b0e6080c04f3fe3234f9702b2240d54190a6b068`, og WBFS SHA256 var `317bb96a17bfccfd0f87dc98d5b2a7daf4128fbd26af990642733acbb91fe9a5`.
 
@@ -59,21 +59,23 @@ Den anden fysiske pilot brugte artefaktcommit `5300d1e36ff4447f52edc6f420a03d1ba
 
 Den efterfølgende tidlige diagnose med artefaktcommit `61e5299358e201de4a22176efc2f558b5bc40db3` og build-ID `C2260058D7D31BF7` returnerede `USB DIAG INGEN 0`. Dens DOL SHA256 var `bef120125985ed5a87c3287e0acff396bc4557c208422c189972a51cd2e6c1f3`, og WBFS SHA256 var `a5ec48ab2aa22bddbdad6625b68398fdd2fd125154cdf22bce6b6c2281354489`. Listekaldet lykkedes med en tom liste, og der blev ikke indsamlet måledata.
 
-### Nuværende retry af den asynkrone enhedsliste
+Retry-pakken fra artefaktcommit `42878b1c86efb1256c818d825a29987387a39964` og build-ID `43DF2E36AB8BBF97` gav samme `USB DIAG INGEN 0` efter højest 5 sekunders ventetid. Dens DOL SHA256 var `afac4a4bdd72b194202a0ff29ae7b6484e4ad3ebfd0de5cb60d6028d7caa3801`, og WBFS SHA256 var `0daff07958e6233da03eb63e4d189a77c8412c02cbe2c1b0e960221452276c06`. Den enkle initialiseringsrace er derfor ikke en tilstrækkelig forklaring.
 
-Artefaktcommit `42878b1c86efb1256c818d825a29987387a39964` har build-ID `43DF2E36AB8BBF97` og beholder IOS 58. Standardartefakten `GRFP03` beholder IOS 53 og er genbygget byteidentisk.
+### Nuværende direkte portdiagnose
+
+Artefaktcommit `d78d418cb00527f78a5ae4c1a75addc61786abe1` har build-ID `84641605E826EC2F` og beholder IOS 58. Standardartefakten `GRFP03` beholder IOS 53 og er genbygget byteidentisk.
 
 ```text
-afac4a4bdd72b194202a0ff29ae7b6484e4ad3ebfd0de5cb60d6028d7caa3801  reaktorvagt-maaling.dol
-0daff07958e6233da03eb63e4d189a77c8412c02cbe2c1b0e960221452276c06  reaktorvagt-maaling [GRFP04].wbfs
+94fcaa66ccea99ceee0c68e989efbfc52ce91b8afcb7cc896f8a295c10eba4bd  reaktorvagt-maaling.dol
+1bea08a41a0728841bb4b8afbee2252e9848faec15168c9184fd2256a0a3f69a  reaktorvagt-maaling [GRFP04].wbfs
 bc88c45d0a4cebecd8e089f3b9372a378a20afebb2eb6e22507bc0b0774c3e1f  libreaktorvagt_core.a
 ```
 
-DOL fylder 480.928 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To diagnostiske bygninger var byteidentiske. Portable tests, sanitizers, stopporttests, otte destinationstests og artefakthashkontroller bestod. [CI-kørsel 53166530757](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53166530757) bestod, og et reelt raw-download bekræftede WBFS-hashen.
+DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To diagnostiske bygninger var byteidentiske. Portable tests, sanitizers, stopporttests, otte destinationstests og artefakthashkontroller bestod. [CI-kørsel 53167937897](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53167937897) bestod, og et reelt raw-download bekræftede WBFS-hashen.
 
-Libogcs kilde viser, at `USB_Initialize` opdaterer enhedslisten asynkront, mens et øjeblikkeligt `USB_GetDeviceList` kan returnere succes med den nulstillede tomme liste. Da initialiseringen først sker ved trykket på 2, hjælper ventetid før trykket ikke. Den nye version prøver listen højest 50 gange med 100 ms mellemrum før `USBStorage_Open`, `USBStorage_MountLUN` og filsystemmontering. HUD’en viser stadig `USB DIAG LIST`, `OPEN`, `LUN`, `INGEN` eller `OK`. Diagnosen påvirker hukommelsen og spærrer eksport i samme opstart og skal efterfølges af HOME og en ren genstart før enhver måling. `RVM1`-formatet og validatoren er uændrede.
+Retry ændrede ikke den tomme liste. Den nye diagnose kalder derfor synkront `GETDEVLIST` direkte på OH0 og OH1 med klasse `0` og `8`, kontrollerer VEN og MSC med separat åbningstilstand og aflæser den offentlige liste uden klassefilter. To HUD-linjer viser resultaterne, hvor `A` betyder alle klasser og `M` masselager. Diagnosen bruger statiske 32-bytejusterede IOS-buffere og ingen heap. Den påvirker hukommelsen og spærrer eksport i samme opstart og skal efterfølges af HOME og en ren genstart før enhver måling. `RVM1`-formatet og validatoren er uændrede.
 
-**Retry-rettelsen er endnu ikke fysisk afprøvet.** Næste afgrænsede valg er opdatering af den eksisterende diagnostikfil med backup og kun denne tidlige kontrol. Der indsamles ingen måledata. Standard-`GRFP03` skal ikke ændres, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
+**Den direkte portdiagnose er endnu ikke fysisk afprøvet.** Næste afgrænsede valg er opdatering af den eksisterende diagnostikfil med backup og kun denne tidlige kontrol. Der indsamles ingen måledata. Standard-`GRFP03` skal ikke ændres, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 
 ## Historisk: Reaktorvagt sejrsobservation og terminalrettelse
 
