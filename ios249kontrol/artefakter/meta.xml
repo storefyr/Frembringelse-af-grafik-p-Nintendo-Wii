@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>IOS249Kontrol</name>
+	<coder>Den stokastiske symbolsyntetisator</coder>
+	<version>1.0</version>
+	<release_date>20260312000000</release_date>
+	<short_description>Direkte USB-laesning under midlertidigt IOS 249</short_description>
+	<long_description>Laeser OH0, OH1, VEN og MSC uden montering eller filskrivning. Gendanner udgangs-IOS automatisk og stopper ved genoprettelsesfejl.</long_description>
+</app>
