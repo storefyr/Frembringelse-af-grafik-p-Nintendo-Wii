@@ -168,7 +168,36 @@ IOS 250 VFF00 N03 B02 S64
 
 Kildekontrollen fandt desuden, at NANDkontrol kun accepterede 16 indholdsposter, mens libogc definerer `MAX_NUM_TMD_CONTENTS` som 512. Det beviser en for snæver grænse, men ikke at indholdstallet var årsagen til de fysiske fejl.
 
-**Næste trin:** Version 1.4 fra artefaktcommit `519e602ba8b6fbe585a65076ffc40fe60741be9f` validerer op til 512 indholdsposter, gemmer kun de første 16 til visning og viser præcise parserfejlkoder samt indholdstallet. Fejlkoderne `-2001`–`-2005` skelner argumenter, signatur, header, antal og trunkering. Den samlede side, aktiv IOS/revision og ét billede bevares. DOL SHA256 er `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f`, og metadata-SHA256 er `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Ti TMD-tests og otte destinationstests, sanitizere og to byteidentiske bygninger bestod. Version 1.4 er endnu ikke fysisk afprøvet. Erstatning af den installerede version 1.3 kræver et nyt udtrykkeligt opdateringsvalg og backup af hele mappen. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
+### Fysisk samlet NANDkontrol med version 1.4
+
+Version 1.4 blev installeret og aflæst som én samlet side. `_DSF7440.JPG` har SHA256 `8def349a0af97d7ae6500f71af310340ce271d5b5b1ca4af86dbc95b2d6ced1e`. Resultatet var:
+
+```text
+AKTIV IOS 58 REV 6176
+UNEO TITLE 00010001554E454F
+V0200 N3 B1
+0 ID00000000 I0 T0001 S1980208
+1 ID00000001 I1 T0001 S138752
+2 ID00000002 I2 T0001 S882816
+
+IOS 58  V1820 N19 B18 S64
+IOS 222 VFF00 N03 B02 S64
+IOS 223 VFF00 N03 B02 S64
+IOS 224 SIZE -106
+IOS 245 SIZE -106
+IOS 246 SIZE -106
+IOS 247 SIZE -106
+IOS 248 SIZE -106
+IOS 249 VFFFF N26 B18 S64
+IOS 250 VFF00 N03 B02 S64
+IOS 258 SIZE -106
+```
+
+IOS 58 og 249 har henholdsvis 19 og 26 indholdsposter. Begge lå over den tidligere grænse på 16, som dermed er bekræftet som årsagen til deres tidligere parserfejl. IOS 58's TMD-version `1820` er 6176 decimalt og matcher den aktivt aflæste revision. Parseren og versionsaflæsningen er indbyrdes konsistente.
+
+IOS 249 er installeret og læsbart med version `FFFF` (65.535), 26 indholdsposter, bootindex 18 og første indholdsstørrelse 64 byte. Det modbeviser en simpel hypotese om en manglende eller ulæselig IOS 249-TMD, men beviser ikke cIOS-basversion, USB-modulernes funktion eller loaderfejlens årsag. IOS 222, 223 og 250 er læsbare med version `FF00`, tre poster, bootindex 2 og første størrelse 64 byte. Deres funktion er heller ikke dokumenteret. `SIZE -106` for de øvrige slots gælder kun den anvendte ES-læsevej og er ikke et universelt fraværsbevis.
+
+**Næste trin:** Identificér IOS 249's indholdsposter og cIOS-base, før nogen IOS- eller loaderindstilling ændres. Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene udføre identifikationen. Artefaktcommit for den fysisk validerede opsummering er `519e602ba8b6fbe585a65076ffc40fe60741be9f`, DOL SHA256 `5884c3a22ba600a65709b8cb719de781a710d00991ba0d2b3ca1ec215716058f` og metadata-SHA256 `8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5`. Der bestilles ingen IOS-ændring, formatering, systemopdatering eller måleserie.
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 

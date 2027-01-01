@@ -113,6 +113,37 @@ Den aktive IOS ved Homebrew Channel-opstart er dermed dokumenteret som IOS 58 me
 
 Kildekontrollen fandt en anden konkret begrænsning: NANDkontrol accepterede kun 16 indholdsposter, mens den fastlåste libogc definerer `MAX_NUM_TMD_CONTENTS` som 512. Det beviser en for snæver parsergrænse, men ikke at netop indholdstallet var årsagen til de fysiske fejl. Version 1.4 validerer op til 512 poster, gemmer kun de første 16 til visning og viser præcise fejlkoder samt indholdstallet.
 
+## Fysisk samlet aflæsning med version 1.4
+
+Version 1.4 blev installeret og aflæst som én samlet side. `_DSF7440.JPG` har SHA256 `8def349a0af97d7ae6500f71af310340ce271d5b5b1ca4af86dbc95b2d6ced1e`. Resultatet var:
+
+```text
+AKTIV IOS 58 REV 6176
+UNEO TITLE 00010001554E454F
+V0200 N3 B1
+0 ID00000000 I0 T0001 S1980208
+1 ID00000001 I1 T0001 S138752
+2 ID00000002 I2 T0001 S882816
+
+IOS 58  V1820 N19 B18 S64
+IOS 222 VFF00 N03 B02 S64
+IOS 223 VFF00 N03 B02 S64
+IOS 224 SIZE -106
+IOS 245 SIZE -106
+IOS 246 SIZE -106
+IOS 247 SIZE -106
+IOS 248 SIZE -106
+IOS 249 VFFFF N26 B18 S64
+IOS 250 VFF00 N03 B02 S64
+IOS 258 SIZE -106
+```
+
+IOS 58 og 249 har henholdsvis 19 og 26 indholdsposter. Begge lå over den tidligere grænse på 16, som dermed er bekræftet som årsagen til deres tidligere parserfejl. IOS 58's TMD-version `1820` er 6176 decimalt og matcher den aktivt aflæste revision. Parseren og versionsaflæsningen er derfor indbyrdes konsistente.
+
+IOS 249 er installeret og læsbart med version `FFFF` (65.535), 26 indholdsposter, bootindex 18 og første indholdsstørrelse 64 byte. Det modbeviser en simpel hypotese om en manglende eller ulæselig IOS 249-TMD, men beviser ikke cIOS-basversion, USB-modulernes funktion eller loaderfejlens årsag. IOS 222, 223 og 250 er læsbare med version `FF00`, tre poster, bootindex 2 og første størrelse 64 byte. Deres funktion er heller ikke dokumenteret. `SIZE -106` for de øvrige slots gælder kun den anvendte ES-læsevej og er ikke et universelt fraværsbevis.
+
+Næste diagnose skal identificere IOS 249's indholdsposter og cIOS-base, før nogen IOS- eller loaderindstilling ændres. Den nuværende opsummering viser ikke indholds-ID'er eller SHA1 for IOS 249 og kan derfor ikke alene udføre den identifikation.
+
 ## Samlet skærm og ES-læsevej i version 1.4
 
 Programmet har én samlet side uden A-navigation:
@@ -145,7 +176,7 @@ Aktuelt artefaktcommit er `519e602ba8b6fbe585a65076ffc40fe60741be9f`:
 8630d6b09485e7864fd520c4c7cd2697fd2e7c99a6b75fc588cee01aea5315f5  meta.xml
 ```
 
-DOL'en fylder 318.944 byte, har indgangspunkt `0x80003f00`, og metadata angiver version 1.4. To bygninger var byteidentiske for DOL, metadata og `SHA256SUMS`. Portable tests og sanitizere bestod. Versionen er endnu ikke installeret eller fysisk afprøvet. Standardartefakterne `GRFP03`, `GRFP04` og stopporten er uændrede.
+DOL'en fylder 318.944 byte, har indgangspunkt `0x80003f00`, og metadata angiver version 1.4. To bygninger var byteidentiske for DOL, metadata og `SHA256SUMS`. Portable tests og sanitizere bestod. Versionen er installeret og fysisk aflæst med den dokumenterede opsummering ovenfor. cIOS-base og USB-funktion er stadig ikke valideret. Standardartefakterne `GRFP03`, `GRFP04` og stopporten er uændrede.
 
 ## Destinationsforberedelse
 
@@ -155,7 +186,7 @@ DOL'en fylder 318.944 byte, har indgangspunkt `0x80003f00`, og metadata angiver 
 python3 scripts/nandkontrol_destination.py forbered --sd-sti "/sti/til/SD"
 ```
 
-Den fysiske version 1.3 har andre hashes og afvises derfor som standard. `--opdater` kræver et nyt udtrykkeligt valg og flytter hele den gamle `nandkontrol`-mappe til en unik `kontrol-backup-*`-mappe, før erstatningen udføres. Apps- og destinationssymlinks afvises. Scriptet starter ikke Wii og ændrer ingen andre filer.
+Den fysiske version 1.4 matcher de fastlåste hashes, så en gentagelse kontrolleres uden ændring. En afvigende destination afvises som standard. `--opdater` kræver et udtrykkeligt valg og flytter hele den gamle `nandkontrol`-mappe til en unik `kontrol-backup-*`-mappe, før erstatningen udføres. Apps- og destinationssymlinks afvises. Scriptet starter ikke Wii og ændrer ingen andre filer.
 
 Otte destinationstests dækker ny installation, gentagelse, afvisning, backup af hele mappen, forkerte DOL- og metadatahashes, manglende SD-sti, commit-pins og kørsel af én isoleret scriptfil uden depotets øvrige moduler.
 
