@@ -4,11 +4,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN = (
-    "WPAD_", "CONF_", "ISFS_", "ES_Get", "ES_Set", "ES_Add", "ES_Delete",
-    "ES_Import", "ES_Launch", "ES_Reimport", "USBStorage_", "USB_GetDeviceList",
+    "WPAD_", "CONF_", "ISFS_", "ES_", "USBStorage_", "USB_GetDeviceList",
     "fatMount", "fatUnmount", "fopen(", "open(path", "O_WRONLY", "O_CREAT",
     "O_TRUNC", "mkdir(", "unlink(", "remove(", "rename(", "SYS_MainLoop",
-    "IOS_Open(", "IOS_Ioctlv(", "IOS_Close(",
+    "IOS_Open(", "IOS_Ioctlv(", "IOS_Close(", "IOS_Ioctl(", "IOS_IoctlAsync(",
+    "IOS_Write", "IPC_OPEN_WRITE", "IPC_OPEN_RW",
 )
 REQUIRED = (
     "#define USB_DIAG_DEVICES 8u",
@@ -67,9 +67,18 @@ def validate_source(root=ROOT):
         raise RuntimeError("IOS-genindlæsning skal samles i én kontrolleret funktion")
     if "while (SYS_MainLoop())" in source:
         raise RuntimeError("Genoprettelsesfejl må ikke kunne returnere under forkert IOS")
-    fatal = source.index("draw_fatal();", source.index("int main(void)"))
-    if "for (;;)" not in source[fatal:]:
+    main_source = source[source.index("int main(void)"):]
+    fatal = main_source.index("draw_fatal();")
+    if "for (;;)" not in main_source[fatal:]:
         raise RuntimeError("Genoprettelsesfejl skal have en vedvarende løkke")
+    io_fatal = main_source.index("draw_io_fatal();")
+    io_block = main_source[io_fatal:main_source.index("draw_result();")]
+    if "for (;;)" not in io_block:
+        raise RuntimeError("IOS-kaldtimeout skal have en vedvarende løkke")
+    if source.count("run_usb_diagnostic()") != 1:
+        raise RuntimeError("USB-diagnosen skal have præcist ét kontrolleret kald")
+    if source.count("reload_to(249)") != 1 or source.count("reload_to(original_version)") != 1:
+        raise RuntimeError("IOS-skift og genoprettelse skal have hver ét eksplicit kald")
 
 
 def validate_artifact(root=ROOT):

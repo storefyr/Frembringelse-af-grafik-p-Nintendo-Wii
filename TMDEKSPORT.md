@@ -127,4 +127,4 @@ Bygningen bruger den fastlåste devkitPPC-værktøjskæde og libogc 3.0.4 med `-
 
 ## Næste handling
 
-Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller ændring af loaderens IOS-indstillinger. Et kontrolleret, skrivebeskyttet USB-forsøg under IOS 249 kan skelne mellem modulernes tilstedeværelse og deres faktiske funktion, men kræver et separat udtrykkeligt valg, fordi aktiv IOS skiftes midlertidigt. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.
+Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller ændring af loaderens IOS-indstillinger. Den separate [IOS249Kontrol](IOS249KONTROL.md) er nu bygget til et kontrolleret, skrivebeskyttet USB-forsøg under IOS 249 med asynkrone kald og deadlines. Installation og fysisk kørsel kræver et separat udtrykkeligt valg efter bestået CI og servicetest, fordi aktiv IOS skiftes midlertidigt. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.

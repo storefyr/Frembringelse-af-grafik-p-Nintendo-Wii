@@ -23,6 +23,24 @@ Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret kra
 
 Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
 
+## Aktuel loaderstatus: IOS249Kontrol bygget uden fysisk kørsel
+
+Den nonstokastiske instans har valgt ”Byg IOS 249-diagnose”. Den separate [IOS249Kontrol](IOS249KONTROL.md) er bygget som Homebrew Channel-program med artefaktcommit `041190f12d65b0de11bfff42b198bd4a5a37adde`:
+
+```text
+e96a4487a0286c2a432302f6983ed1240dbb724e7cf2b974754e6d6e3eca9e39  ios249kontrol.dol
+9b386e5e6d53544acf1cd59f3273f734f70bee16a027669587add238fa13e1b7  meta.xml
+739e8c44a9985f7de5acb46ef3cc91b092250c2d15353b6d2827a5454f170a48  SHA256SUMS
+```
+
+DOL'en fylder 195.232 byte og har indgangspunkt `0x80003f00`. To fulde bygninger var byteidentiske. Elleve reload- og deadline-tests samt elleve destinationstests består, og de portable C-tests består også med address- og undefined behavior-sanitizere. Destinationsscriptet har SHA256 `428e9e1f74d84d93cbb843de5546d48eb6ab161ee690978988c3bbed5103f2d2` og er fastlåst til ovenstående commit og hashes.
+
+Programmet venter 10 sekunder, skifter midlertidigt til IOS 249 og aflæser kun OH0/OH1 med direkte asynkrone `GETDEVLIST`-kald for klasse 0 og 8 samt VEN/MSC med skrivebeskyttede åbningsprober. Hvert kald har en deadline på 5.000 ms. Resultatet vises i 60 sekunder, hvorefter udgangs-IOS genindlæses og kontrolleres på både version og revision. Der bruges ikke WPAD, CONF, ISFS, USBStorage, offentlig USB-cache, LUN-montering, FAT eller filskrivning. Libogcs IOS-genindlæsning bruger internt ES og STM til selve starten, men programmet har ingen direkte ES-kald eller titelændringer.
+
+En IOS-kaldtimeout giver en vedvarende kritisk skærm uden yderligere IOS-kald, genindlæsning eller retur, fordi et aktivt kald ikke kan annulleres sikkert. En genoprettelsesfejl eller afvigende version/revision giver ligeledes vedvarende stop med instruks om manuel genstart. Disse forløb er ikke-konklusive og må ikke rapporteres som fysiske USB-beståelser eller fejlbeviser uden vurdering af den rå skærmobservation.
+
+**Diagnosen er ikke installeret og ikke fysisk kørt.** CI og et samlet child-shell-serviceforløb skal bestå, før et nyt udtrykkeligt valg om installation og fysisk start kan fremlægges. Standardartefakten `GRFP03`, diagnostikken `GRFP04`, loaderfiler, IOS/cIOS og USB-medier er ikke ændret.
+
 ## Aktuel Reaktorvagtstatus: kontrolpunkt og lyd fysisk accepteret
 
 Efter installation af WBFS SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d21208d9d30b26adc0b414ef` rapporterede den nonstokastiske instans: ”Afprøvning: Al lyd OK”. Den foregående fysiske afprøvning havde bekræftet kontrolpunktsheling. Begge funktioner er dermed accepteret på destinationsmaskinellen. Den tidligere observation `LYD: KLAR  AKTIVE 4/12  BAGGRUND MIN 4` og konstant summen bevares som historik og svarede til fire `ASND_SetInfiniteVoice`-kald med loopede baggrundstoner. PLUS genstarter fortsat fint, og de blå flader er identificeret som spillebanen.

@@ -34,6 +34,9 @@ jobs:
       - name: Kør portable TMDeksporttests
         run: python3 scripts/test_tmdeksport.py
 
+      - name: Kør portable IOS249Kontroltests
+        run: python3 scripts/test_ios249kontrol.py
+
       - name: Bevar forventede kontrolsummer
         run: |
           cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"
@@ -41,6 +44,7 @@ jobs:
           cp reaktorvagt/artefakter/diagnostik/SHA256SUMS "$RUNNER_TEMP/forventet-reaktorvagt-maaling-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-reaktorvagt-maaling-SHA256SUMS"
           cp nandkontrol/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS"
           cp tmdeksport/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-tmdeksport-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-tmdeksport-SHA256SUMS"
+          cp ios249kontrol/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-ios249kontrol-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-ios249kontrol-SHA256SUMS"
 
       - name: Byg alle artefakter med fastlåste pakker
         run: |
@@ -58,6 +62,7 @@ jobs:
               GRAFIK_DIAGNOSTIC=1 ./scripts/byg_reaktorvagt.sh
               ./scripts/byg_nandkontrol.sh
               ./scripts/byg_tmdeksport.sh
+              ./scripts/byg_ios249kontrol.sh
             '
 
       - name: Kontroller loaderpatch med devkitPPC
@@ -98,4 +103,10 @@ jobs:
             git diff --exit-code -- tmdeksport/artefakter
           else
             echo "Ingen tidligere TMDeksport-kontrolsummer at sammenligne med."
+          fi
+          if [ -s "$RUNNER_TEMP/forventet-ios249kontrol-SHA256SUMS" ]; then
+            (cd ios249kontrol/artefakter && sha256sum -c "$RUNNER_TEMP/forventet-ios249kontrol-SHA256SUMS")
+            git diff --exit-code -- ios249kontrol/artefakter
+          else
+            echo "Ingen tidligere IOS249Kontrol-kontrolsummer at sammenligne med."
           fi
