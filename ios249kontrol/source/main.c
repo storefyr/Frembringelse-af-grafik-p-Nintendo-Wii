@@ -18,6 +18,7 @@
 #define RESULT_SECONDS 60u
 #define RESTORE_SECONDS 10u
 #define FATAL_DELAY_SECONDS 30u
+#define USB_IO_TIMEOUT_MS 5000u
 
 typedef struct {
     s32 result;
@@ -47,6 +48,12 @@ static UsbDirectResult oh1_all;
 static UsbDirectResult oh1_mass;
 static s32 ven_status;
 static s32 msc_status;
+static volatile s32 io_result;
+static volatile int io_done;
+static volatile int io_pending;
+static int io_timed_out;
+static u32 io_timeout_ms;
+static const char *io_label;
 
 static void hud_row(unsigned row, const char *text)
 {
@@ -114,7 +121,73 @@ static void wait_seconds(unsigned seconds, unsigned row, const char *label)
     }
 }
 
-static void direct_usb_list(const char *path, u8 interface_class, UsbDirectResult *result)
+static s32 io_callback(s32 result, void *usrdata)
+{
+    (void)usrdata;
+    io_result = result;
+    io_pending = 0;
+    io_done = 1;
+    return 0;
+}
+
+static void begin_io(const char *label)
+{
+    io_result = 0;
+    io_done = 0;
+    io_pending = 1;
+    io_timed_out = 0;
+    io_timeout_ms = 0u;
+    io_label = label;
+}
+
+static int wait_io(void)
+{
+    u64 started = gettime();
+
+    while (!io_done) {
+        u32 elapsed = diff_msec(started, gettime());
+
+        if (ios249kontrol_deadline_exceeded(elapsed, USB_IO_TIMEOUT_MS)) {
+            io_timed_out = 1;
+            io_timeout_ms = elapsed;
+            return 0;
+        }
+        VIDEO_WaitVSync();
+    }
+    return 1;
+}
+
+static int complete_io_start(s32 immediate_result)
+{
+    if (immediate_result != 0) {
+        io_result = immediate_result;
+        io_pending = 0;
+        io_done = 1;
+    }
+    return wait_io();
+}
+
+static int open_usb_async(const char *path, u32 mode, const char *label)
+{
+    begin_io(label);
+    return complete_io_start(IOS_OpenAsync(path, mode, io_callback, NULL));
+}
+
+static int ioctlv_usb_async(s32 fd, ioctlv *vectors, const char *label)
+{
+    begin_io(label);
+    return complete_io_start(IOS_IoctlvAsync(fd, USBV0_GETDEVLIST, 2, 2,
+        vectors, io_callback, NULL));
+}
+
+static int close_usb_async(s32 fd, const char *label)
+{
+    begin_io(label);
+    return complete_io_start(IOS_CloseAsync(fd, io_callback, NULL));
+}
+
+static int direct_usb_list(const char *path, u8 interface_class, UsbDirectResult *result,
+    const char *label)
 {
     static u8 number __attribute__((aligned(32)));
     static u8 class __attribute__((aligned(32)));
@@ -127,10 +200,13 @@ static void direct_usb_list(const char *path, u8 interface_class, UsbDirectResul
     result->count = 0u;
     result->vid = 0u;
     result->pid = 0u;
-    fd = IOS_Open(path, IPC_OPEN_NONE);
+    if (!open_usb_async(path, IPC_OPEN_NONE, label)) {
+        return 0;
+    }
+    fd = io_result;
     if (fd < 0) {
         result->result = fd;
-        return;
+        return 1;
     }
     number = USB_DIAG_DEVICES;
     class = interface_class;
@@ -144,35 +220,65 @@ static void direct_usb_list(const char *path, u8 interface_class, UsbDirectResul
     vectors[2].len = sizeof(count);
     vectors[3].data = raw;
     vectors[3].len = sizeof(raw);
-    result->result = IOS_Ioctlv(fd, USBV0_GETDEVLIST, 2, 2, vectors);
+    if (!ioctlv_usb_async(fd, vectors, label)) {
+        return 0;
+    }
+    result->result = io_result;
     result->count = count;
-    IOS_Close(fd);
     if (result->result >= 0 && result->count > 0u) {
         result->vid = (u16)(raw[1] >> 16);
         result->pid = (u16)raw[1];
     }
-}
-
-static s32 probe_usb_path(const char *path)
-{
-    s32 fd = IOS_Open(path, IPC_OPEN_READ);
-
-    if (fd < 0) {
-        return fd;
+    if (!close_usb_async(fd, label)) {
+        return 0;
     }
-    IOS_Close(fd);
+    if (result->result >= 0 && io_result < 0) {
+        result->result = io_result;
+    }
     return 1;
 }
 
-static void run_usb_diagnostic(void)
+static int probe_usb_path(const char *path, s32 *status, const char *label)
 {
-    direct_usb_list(usb_oh0_path, USB_CLASS_ALL, &oh0_all);
-    direct_usb_list(usb_oh0_path, USB_CLASS_MASS_STORAGE, &oh0_mass);
-    direct_usb_list(usb_oh1_path, USB_CLASS_ALL, &oh1_all);
-    direct_usb_list(usb_oh1_path, USB_CLASS_MASS_STORAGE, &oh1_mass);
-    ven_status = probe_usb_path(usb_ven_path);
-    msc_status = probe_usb_path(usb_msc_path);
+    s32 fd;
+
+    if (!open_usb_async(path, IPC_OPEN_READ, label)) {
+        return 0;
+    }
+    fd = io_result;
+    if (fd < 0) {
+        *status = fd;
+        return 1;
+    }
+    if (!close_usb_async(fd, label)) {
+        return 0;
+    }
+    *status = io_result < 0 ? io_result : 1;
+    return 1;
+}
+
+static int run_usb_diagnostic(void)
+{
+    if (!direct_usb_list(usb_oh0_path, USB_CLASS_ALL, &oh0_all, "OH0 ALL")) {
+        return 0;
+    }
+    if (!direct_usb_list(usb_oh0_path, USB_CLASS_MASS_STORAGE, &oh0_mass, "OH0 MSC")) {
+        return 0;
+    }
+    if (!direct_usb_list(usb_oh1_path, USB_CLASS_ALL, &oh1_all, "OH1 ALL")) {
+        return 0;
+    }
+    if (!direct_usb_list(usb_oh1_path, USB_CLASS_MASS_STORAGE, &oh1_mass, "OH1 MSC")) {
+        return 0;
+    }
+    if (!probe_usb_path(usb_ven_path, &ven_status, "VEN")) {
+        return 0;
+    }
+    if (!probe_usb_path(usb_msc_path, &msc_status, "MSC")) {
+        return 0;
+    }
     diagnostic_run = 1;
+    return 1;
 }
 
 static int reload_to(int version)
@@ -194,12 +300,13 @@ static void draw_start(void)
     hud_row(1, "IOS249KONTROL - KUN USB-LAESNING");
     hud_format(2, "START IOS %d REV %d", original_version, original_revision);
     hud_row(3, "INGEN WPAD ELLER CONF");
-    hud_row(4, "INGEN NAND- ELLER C IOS-INSTALLATION");
+    hud_row(4, "INGEN NAND- ELLER CIOS-INSTALLATION");
     hud_row(5, "MIDLERTIDIGT IOS-SKIFT STARTER AUTOMATISK");
     hud_row(7, "START OM 10 S");
     hud_row(9, "RESULTAT VISES 60 S");
     hud_row(10, "OPRINDELIG IOS GENDANNES DEREFTER");
     hud_row(12, "INGEN KNAPPER OG INGEN LUN-MONTERING");
+    hud_row(13, "TIMEOUT KRAEVER MANUELL GENSTART");
 }
 
 static void draw_test(void)
@@ -236,7 +343,7 @@ static void draw_result(void)
     hud_row(9, "KUN DIREKTE IOS-LAESNING");
     hud_row(10, "INGEN LUN-MONTERING ELLER FILSKRIVNING");
     hud_row(12, "RESULTAT VISES 60 S");
-    hud_row(13, "DETTE ER IKKE ET FUNKTIONSBEVIS");
+    hud_row(13, "IKKE BEVIS FOR LOADER ELLER MONTERING");
     hud_row(15, "OPRINDELIG IOS GENDANNES AUTOMATISK");
 }
 
@@ -262,6 +369,19 @@ static void draw_fatal(void)
     hud_row(7, "RETURNER IKKE UNDER FORKERT IOS");
 }
 
+static void draw_io_fatal(void)
+{
+    printf("\x1b[2J");
+    hud_row(1, "KRITISK IOS-KALD TIMEOUT");
+    hud_format(2, "KALD %s", io_label);
+    hud_format(3, "TIMEOUT %u MS", (unsigned)io_timeout_ms);
+    hud_format(4, "AKTIV IOS %d REV %d", test_version, test_revision);
+    hud_format(5, "KALD AKTIV %d TIMEOUT %d", io_pending, io_timed_out);
+    hud_row(7, "KALDET KAN IKKE AFBRYDES SIKKERT");
+    hud_row(8, "GENSTART WII MANUELT");
+    hud_row(9, "RETURNER IKKE UNDER IOS 249");
+}
+
 int main(void)
 {
     if (!initialize_video()) {
@@ -280,8 +400,11 @@ int main(void)
     reload_result = reload_to(249);
     test_version = IOS_GetVersion();
     test_revision = IOS_GetRevision();
-    if (reload_result == 0) {
-        run_usb_diagnostic();
+    if (reload_result == 0 && !run_usb_diagnostic()) {
+        draw_io_fatal();
+        for (;;) {
+            VIDEO_WaitVSync();
+        }
     }
     draw_result();
     wait_seconds(RESULT_SECONDS, 12, "RESULTAT VISES");
@@ -293,7 +416,8 @@ int main(void)
     }
     restored_version = IOS_GetVersion();
     restored_revision = IOS_GetRevision();
-    if (restore_result != 0 || restored_version != original_version) {
+    if (restore_result != 0 || restored_version != original_version ||
+        restored_revision != original_revision) {
         draw_fatal();
         for (;;) {
             VIDEO_WaitVSync();

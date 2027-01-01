@@ -19,6 +19,9 @@ int main(void)
     CHECK(ios249kontrol_restore_needed(58, 58) == 0);
     CHECK(ios249kontrol_restore_needed(58, 249) == 1);
     CHECK(ios249kontrol_restore_needed(58, -1) == 1);
-    puts("IOS249Kontrol reloadtests: 8 tilfaelde OK");
+    CHECK(ios249kontrol_deadline_exceeded(4999u, 5000u) == 0);
+    CHECK(ios249kontrol_deadline_exceeded(5000u, 5000u) == 1);
+    CHECK(ios249kontrol_deadline_exceeded(5001u, 5000u) == 1);
+    puts("IOS249Kontrol reloadtests: 11 tilfaelde OK");
     return 0;
 }

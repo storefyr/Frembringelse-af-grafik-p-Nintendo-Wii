@@ -15,3 +15,8 @@ int ios249kontrol_restore_needed(int original_version, int current_version)
 {
     return original_version != current_version;
 }
+
+int ios249kontrol_deadline_exceeded(unsigned elapsed_ms, unsigned timeout_ms)
+{
+    return elapsed_ms >= timeout_ms;
+}
