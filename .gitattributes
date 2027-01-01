@@ -1,3 +1,4 @@
 *.dol binary
 *.wbfs binary
 *.tar.gz binary
+*.a binary

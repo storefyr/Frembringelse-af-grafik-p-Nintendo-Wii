@@ -23,19 +23,29 @@ Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret kra
 
 Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
 
-## Reaktorvagt kernecheckpoint
+## Reaktorvagt kernecheckpoint og Wiiartefaktpakke
 
-Den stokastiske symbolsyntetisator har oprettet et separat prototypespor uden ændringer under `program/` eller i stopportartefakterne. `motor/` indeholder generelle faste skridt, højest to indhentningsskridt, interpolation og kollision. `reaktorvagt/source/` indeholder spilmodulets bevægelse, nærkamp, helbred, fjendeadfærd, kontrolpunkt, genstart samt vinder- og tabtilstande. `scripts/pak_reaktorvagt_data.py` frembringer deterministiske bane-, grafik- og lyddata.
+Den stokastiske symbolsyntetisator har oprettet et separat prototypespor uden ændringer under `program/` eller i stopportartefakterne. `motor/` indeholder generelle faste skridt, højest to indhentningsskridt, interpolation og kollision. `reaktorvagt/source/` indeholder spilmodulets bevægelse, nærkamp, helbred, fjendeadfærd, kontrolpunkt, genstart samt sejr- og tabtilstande. Den separate `main.c` kobler Wii programmet til direkte asynkron discadgang, FST, GX, ASND, kamera og synlig controllertildeling. `scripts/pak_reaktorvagt_data.py` frembringer deterministiske bane-, grafik- og lyddata.
 
-Følgende kommando er kørt med bestået resultat:
+Følgende kommandoer er kørt med bestået resultat:
 
 ```bash
 python3 scripts/test_reaktorvagt.py
+CC='cc -fsanitize=address,undefined -fno-omit-frame-pointer' python3 scripts/test_reaktorvagt.py
+./scripts/byg_reaktorvagt.sh
 ```
 
-Resultatet dækker klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, kamp og angrebscooldown, kontrolpunkt og genstart, fjendeadfærd samt determinisme. To datagenereringer var byteidentiske, og ugyldige regler blev afvist. Workflowen kører nu samme script som et separat trin.
+Testresultatet dækker klokke og indhentningsloft, kollision og platformhøjde, interpolation, gyldige og korrupte data, kamp og angrebscooldown, kontrolpunkt og genstart, fjendeadfærd samt determinisme. To datagenereringer var byteidentiske, og ugyldige regler blev afvist. Workflowen kører samme script som et separat trin og bygger derefter Reaktorvagt-pakken.
 
-Dette er et portabelt delresultat. Wii-frontend, GX-gengivelse, lydåbning, fysisk indlæsning, deterministisk PPCkernearkiv, ReaktorvagtDOL, ReaktorvagtWBFS og destinationsvalidering er ikke gennemført. Prototype A er derfor ikke registreret som bestået.
+Den automatiske pakkevalidering bekræftede DiscID `GRFP03`, titlen `reaktorvagt`, region `EUROPE`, IOS 53, `common_key_index = 0`, DOL-startpunkt `0x80003f00` og præcist tre FST-datafiler. To fulde bygninger var byteidentiske for DOL, WBFS og kernearkiv. Hele pakken var også byteidentisk på tværs af to forskellige absolutte byggestier efter debugstripning.
+
+```text
+d0e8d263a2bb4a201efdc1139aa4ea782f4e4c00954868ebe5eec8b29f1cfb50  reaktorvagt.dol
+c40baa64c544894c84535a278982a794d01a59a03334fd09af7acc7fc29742f9  reaktorvagt [GRFP03].wbfs
+fb53814a384ebecca4e88a743954f1782b34cdd86b3bc5b2076e987686cdf1fc  libreaktorvagt_core.a
+```
+
+Dette er et kompilerings- og pakkeresultat, ikke en fysisk beståelse. Ingen Wii-kørsel, subjektiv spilbarhedsvurdering eller destinationsmåling er registreret for `GRFP03`. Prototype A er derfor ikke registreret som bestået.
 
 ## Aktuelt automatisk resultat for stopporten
 

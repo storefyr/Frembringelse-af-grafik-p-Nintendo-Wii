@@ -39,7 +39,7 @@ Den nonstokastiske instans har ladet de tidligere tosekundersgrænser for indled
 
 ## Reaktorvagt under opbygning
 
-Det første prototypecheckpoint indeholder faste simuleringsskridt med højest to indhentningsskridt, interpolation, kollision, spillerbevægelse, nærkamp, helbred, fjendens patrulje-, forfølgelses- og angrebsfaser, kontrolpunkt, genstart samt vinder- og tabtilstande. Banens geometri og regler ligger i deterministiske datafiler. `python3 scripts/test_reaktorvagt.py` passerer de portable tests, og workflowen kører dem som et selvstændigt trin. Wii-frontend, GX, lyd, fysisk indlæsning, PPCkernearkiv og destinationsvalidering er endnu ikke færdige. Den præcise afgrænsning står i [REAKTORVAGT.md](REAKTORVAGT.md).
+Prototypecheckpoint’et indeholder faste simuleringsskridt med højest to indhentningsskridt, interpolation, kollision, spillerbevægelse, nærkamp, helbred, fjendens patrulje-, forfølgelses- og angrebsfaser, kontrolpunkt, genstart samt sejr- og tabtilstande. Banens geometri og regler ligger i deterministiske datafiler. Den separate Wii programdel kompilerer med GX, ASND, direkte discadgang og synlig controllertildeling. `python3 scripts/test_reaktorvagt.py` passerer de portable tests, og `./scripts/byg_reaktorvagt.sh` har fremstillet byteidentiske DOL-, WBFS- og PPCkernearkivbygninger. Den fysiske Wii og destinationsvalideringen er endnu ikke gennemført. Den præcise afgrænsning og artefakthashes står i [REAKTORVAGT.md](REAKTORVAGT.md).
 
 ## Cover til USB Loader GX
 
@@ -77,7 +77,7 @@ Det oprindelige delmål med to procedurelt teksturerede kuber er ikke dokumenter
 
 Trin 1 er fastlagt i [KONTRAKT.md](KONTRAKT.md) med systemopdeling, prototyperne Reaktorvagt og Trykkammer, genbrugstest, Belastning S1 og numeriske budgetter.
 
-Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er åbnet og har nu et portabelt kernecheckpoint. Næste trin er den separate Wii-frontend og derefter fysisk enkeltspillervalidering. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
+Stopporten er lukket efter den nonstokastiske instans’ beslutning om at genbruge alle tidligere beståede målinger. Kravmatrixen i [VALIDERING.md](VALIDERING.md) dokumenterer grundlaget, herunder de udtrykkeligt accepterede diagnostiske og rapporterede resultater. Prototype A Reaktorvagt er åbnet og har nu et portabelt kernecheckpoint samt en automatisk valideret Wiiartefaktpakke. Næste trin er destinationsforberedelse og derefter fysisk enkeltspillervalidering efter et separat valg. Samarbejdsudvidelsen, prototype B og indholdsudvidelsen åbnes først gennem deres egne porte. Væsentlige senere kerneændringer kræver ny regression.
 
 En overskridelse af et gældende budget skal registreres som ikke bestået. Budgetter må ikke hæves uden en separat, begrundet kontraktændring. De bortfaldne controllergrænser må ikke genindføres som skjulte timeouts.
 
@@ -93,6 +93,10 @@ Resultater:
 - `artefakter/stopport [GRFP02].wbfs`
 - `artefakter/GRFP02.png`
 - `artefakter/SHA256SUMS`
+- `reaktorvagt/artefakter/reaktorvagt.dol`
+- `reaktorvagt/artefakter/reaktorvagt [GRFP03].wbfs`
+- `reaktorvagt/artefakter/libreaktorvagt_core.a`
+- `reaktorvagt/artefakter/SHA256SUMS`
 
 De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagnostisk historik.
 
@@ -108,5 +112,6 @@ De tidligere `grafik`-artefakter bevares og medtages i kontrolsummerne som diagn
 8. TMDsystemversion ændres fra IOS 21 til IOS 53, og `common_key_index` ændres fra 151 til 0.
 9. `scripts/valider_stopport_fst.py` kontrollerer bootmetadata, den faktisk udpakkede FST og byteidentiteten for alle tre datafiler.
 10. `scripts/valider_artefakter.py` kontrollerer DOLafsnit, startpunkt, discmetadata, IOS, nøgleindeks og de tilladte metadataændringer.
+11. `scripts/byg_reaktorvagt.sh` bygger den separate `GRFP03`-pakke med samme startkæde, tre Reaktorvagtdatafiler og et debugstrippet deterministisk PPCkernearkiv. `scripts/valider_reaktorvagt_fst.py` kontrollerer pakkens egne stier og data.
 
 Kilder og licenser for den medfølgende apploader og HackMii ISO er beskrevet i [tredjepart/KILDE.md](tredjepart/KILDE.md). De faktiske valideringsresultater findes i [VALIDERING.md](VALIDERING.md).

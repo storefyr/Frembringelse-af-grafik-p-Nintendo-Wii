@@ -1,4 +1,4 @@
-name: Byg og valider stopport-WBFS
+name: Byg og valider Wii artefakter
 
 on:
   pull_request:
@@ -29,7 +29,9 @@ jobs:
         run: python3 scripts/test_reaktorvagt.py
 
       - name: Bevar forventede kontrolsummer
-        run: cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"
+        run: |
+          cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"
+          cp reaktorvagt/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-reaktorvagt-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-reaktorvagt-SHA256SUMS"
 
       - name: Byg alle artefakter med fastlåste pakker
         run: |
@@ -43,6 +45,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends zstd
               ./scripts/byg_grafik.sh
+              ./scripts/byg_reaktorvagt.sh
             '
 
       - name: Kontroller loaderpatch med devkitPPC
@@ -59,4 +62,10 @@ jobs:
             git diff --exit-code -- artefakter
           else
             echo "Ingen tidligere kontrolsummer at sammenligne med. Dette er første bygning."
+          fi
+          if [ -s "$RUNNER_TEMP/forventet-reaktorvagt-SHA256SUMS" ]; then
+            (cd reaktorvagt/artefakter && sha256sum -c "$RUNNER_TEMP/forventet-reaktorvagt-SHA256SUMS")
+            git diff --exit-code -- reaktorvagt/artefakter
+          else
+            echo "Ingen tidligere Reaktorvagt kontrolsummer at sammenligne med."
           fi

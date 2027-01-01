@@ -14,7 +14,36 @@ def run(command, **kwargs):
     return subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True, **kwargs)
 
 
+def validate_wii_wiring():
+    source = (ROOT / "reaktorvagt" / "source" / "main.c").read_text(encoding="utf-8")
+    motor = (ROOT / "motor" / "motor.h").read_text(encoding="utf-8")
+    build = (ROOT / "scripts" / "byg_reaktorvagt.sh").read_text(encoding="utf-8")
+    required = [
+        "GX_SetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGB, GX_RGB8, 0);",
+        "IOS_OpenAsync(disc_path, 2, disc_io_callback, NULL)",
+        "memcmp(boot_header, \"GRFP03\", 6)",
+        "reaktorvagt/level.bin",
+        "reaktorvagt/graphics.bin",
+        "reaktorvagt/audio.bin",
+        "reaktorvagt_game_advance(&game, held, pressed, elapsed);",
+        "stop_camera_update(&camera, &camera_level, positions, 1u);",
+        "WPAD_BUTTON_MINUS",
+        "WPAD_BUTTON_PLUS",
+        "FIL MANGLER: %s",
+    ]
+    for text in required:
+        if text not in source:
+            raise RuntimeError(f"Reaktorvagt Wii-koblingen mangler: {text}")
+    if "DI_Init(" in source or "GX_RGBA8" in source:
+        raise RuntimeError("Reaktorvagt må ikke genindføre de afviste disc- eller GX-formater")
+    if "MOTOR_MAX_CATCH_UP_STEPS 2u" not in motor:
+        raise RuntimeError("Indhentningsloftet skal være to faste skridt")
+    if "powerpc-eabi-ar\" rcsD" not in build or "powerpc-eabi-strip\" --strip-debug" not in build:
+        raise RuntimeError("Kernearkivet skal være deterministisk og uden debugstier")
+
+
 def main():
+    validate_wii_wiring()
     with tempfile.TemporaryDirectory(prefix="reaktorvagt-tests-") as temporary:
         base = Path(temporary)
         first = base / "first"
@@ -53,6 +82,7 @@ def main():
         if rejected.returncode == 0:
             raise RuntimeError("Generatoren accepterede ugyldigt helbred")
         print(result.stdout.strip())
+        print("Reaktorvagttests: Wii-kobling, RGB8 og deterministisk kernearkiv OK")
         print("Reaktorvagttests: deterministiske data og ugyldige regler afvist")
 
 
