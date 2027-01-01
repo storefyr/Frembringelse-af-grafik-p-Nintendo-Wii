@@ -8,7 +8,9 @@ TMDeksport er et separat program til Homebrew Channel. Det ændrer ikke NAND, NA
 
 ## Aktuel status
 
-Programmel, destinationsautomation, offlineindsamling og integration med CI er implementeret. To lokale bygninger var byteidentiske, og 22 portable tests er bestået. Der er endnu ikke udført fysisk installation, rå TMD-eksport eller offline cIOS-identifikation. Kompilerings- og CI-succes må ikke rapporteres som fysisk beståelse.
+Programmel, destinationsautomation, offlineindsamling og integration med CI er implementeret. To lokale bygninger var byteidentiske, og 22 portable tests er bestået. [CI-kørsel 53207150067](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53207150067) bestod for kontrolcommit `06ccdf4792bff8984685a119d27143e64a3b3d23` med TMDeksporttests, Wii-bygning og artefaktsammenligning.
+
+De præcise raw-serviceblokke er testet mod isolerede falske medier. Frisk installation, gentagelse, opdatering med helmappebackup, uændrede sentinelfiler og en åben forældreterminal er kontrolleret. Et bevidst korrupt raw-script blev afvist før installation. Indsamlingen fremstillede en ZIP med ni poster, og et eksisterende output blev afvist uden overskrivning. Der er endnu ikke udført fysisk installation, rå TMD-eksport eller offline cIOS-identifikation. Kompilerings- og CI-succes må ikke rapporteres som fysisk beståelse.
 
 Artefaktcommit er `b9b45ad3fbf123a7ecd9187148cfcde7e4d7aada`:
 
@@ -82,4 +84,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_tmdeksport.py
 
 Bygningen bruger den eksisterende fastlåste devkitPPC-værktøjskæde og libogc 3.0.4 med `-Wall -Wextra -Werror`. To på hinanden følgende bygninger gav byteidentiske DOL-, metadata- og `SHA256SUMS`-filer. Workflowen [.github/workflows/byg.yml](.github/workflows/byg.yml) kører testene, bygger artefakten og sammenligner den med de versionsstyrede kontrolsummer.
 
-Næste fysiske handling kræver et separat udtrykkeligt installationsvalg og en testet serviceblok. Først efter en komplet rå eksport kan IOS 249s cIOS-base og USB-moduler vurderes offline. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.
+Næste fysiske handling kræver et separat udtrykkeligt installationsvalg. Den testede serviceblok ændrer kun den valgte SD-destination. Først efter en komplet rå eksport kan IOS 249s cIOS-base og USB-moduler vurderes offline. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.

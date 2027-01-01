@@ -215,11 +215,15 @@ DOL'en fylder 401.824 byte, har indgangspunkt `0x80003f00`, og metadata angiver 
 TMDeksporttests: kildeafgrænsning, 11 indsamlings- og 11 destinationstilfælde OK
 ```
 
+[CI-kørsel 53207150067](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53207150067) bestod for kontrolcommit `06ccdf4792bff8984685a119d27143e64a3b3d23`. Loggen viser begge testserier på 11 tilfælde, DOL-størrelse 401.824 byte, indgangspunkt `0x80003f00` og godkendt artefaktsammenligning.
+
+Raw-serviceblokkene blev derefter eksekveret mod unikke midlertidige medier med fastlåst kontrolcommit og scripthashes. Frisk installation, gentagelse og opdatering med helmappebackup bestod. Uafhængige sentinelfiler og standard-`GRFP03`-sentinellen forblev uændrede, og forældreterminalen forblev åben. Et bevidst korrupt raw-script blev afvist med SHA256-fejl før destinationsændring. Indsamlingsblokken validerede en syntetisk komplet eksport til én ZIP med ni poster; et eksisterende output blev afvist, og dets sentinelindhold forblev uændret. Dette er service- og programmelkontrol, ikke fysisk Wii-validering.
+
 Programmet opretter automatisk en ny `sd:/tmdeksport-NNNN`-mappe og skriver seks rå TMD-filer med `O_EXCL`. `RESULTAT.tsv` skrives til sidst. Der er én samlet side uden A-navigation; kun ét læsbart fotografi og **HOME** er nødvendigt efter en fysisk kørsel. Kildekontrollen forbyder NAND- og IOS-ændringer, titelskrivning, `O_TRUNC` og overskrivning.
 
 Destinationsscriptet er fastlåst til artefaktcommittet og begge hashes. Det installerer kun `apps/tmdeksport/boot.dol` og `meta.xml`, afviser afvigende destinationer og symlinks samt bevarer hele gamle mapper ved udtrykkelig opdatering. Indsamlingsscriptet validerer manifest og TMD-struktur og pakker de kontrollerede bytes uden at ændre originalerne.
 
-**Der er endnu ikke udført fysisk installation, rå eksport eller cIOS-identifikation.** De grønne lokale kontroller er ikke destinationsbevis. Først efter en komplet eksport kan indholds-ID'er og SHA1-værdier sammenlignes offline med fastlåste referencer. Standardartefakterne `GRFP03` og `GRFP04`, loaderen og cover-sporet er uændrede.
+**Der er endnu ikke udført fysisk installation, rå eksport eller cIOS-identifikation.** De grønne lokale kontroller og CI-kørslen er ikke destinationsbevis. Først efter en komplet eksport kan indholds-ID'er og SHA1-værdier sammenlignes offline med fastlåste referencer. Standardartefakterne `GRFP03` og `GRFP04`, loaderen og cover-sporet er uændrede.
 
 ## Historisk: Computerkontrol efter loaderfejl på begge porte
 
