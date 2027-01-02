@@ -23,6 +23,16 @@ Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret kra
 
 Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
 
+## Aktuel menu- og USB-status: GX-menu1 og GX-menu2
+
+[GXMENUER.md](GXMENUER.md) er den gældende menuidentifikation. Den nonstokastiske instans har rettet den stokastiske symbolsyntetisators fejlidentifikation: `_DSF7454.JPG` er original Wii-menu, `_DSF7453.JPG` er GX-menu1, og `_DSF7456.JPG` er GX-menu1s Hard Drive Settings. GX-menu1 ligner visuelt original Wii-menu, så navigationskonteksten er afgørende.
+
+Hard Drive Settings viser direkte `FAT32 (28.9…)`, `USB Port: 0` og `Mount USB at launch: ON`. GX-menu1 kan derfor aflæse partitionen i port 0. Den nonstokastiske instans rapporterer samtidig, at normal start mod GX-menu2 timer ud efter cirka 20 sekunder og returnerer til GX-menu1. GX-menu2 er ikke fotodokumenteret, og timeoutvarigheden er ikke en stopursmåling.
+
+**Menuidentitetsrevision:** Tidligere formuleringer om retur til ”original Wii-menu”, et afsluttet B-spor og et entydigt port 1-forsøg er ikke længere gældende uden fornyet vurdering. De rå billeder og hashes bevares, men de gamle menulabels og fortolkninger længere nede i dette dokument er historiske, medmindre de udtrykkeligt er bekræftet på ny. Port 1-forsøget var ikke entydigt med `USBPort = 0` og beviser ikke skade på port 0.
+
+Det aktuelle spor er statisk analyse af den fundne `r1272`-loaderkandidat, den viste `r1272 mod`-identitet og konfigurationen. Kandidatens tilhør til den aktive startkæde er ikke bevist. Der bestilles ikke portskift, B-forsøg, indstillingsændringer eller IOS-genindlæsning.
+
 ## Aktuel systemstatus: Priiloader og versionsproveniens registreret
 
 ### Priiloader
@@ -34,7 +44,7 @@ Den nonstokastiske instans har bekræftet, at **RESET blev holdt inde under opst
 | `_DSF7444.JPG` | `0f517b9f356b4a995de5b39602268b2f0c7253ce326cd5a69d878071d5f0b534` | Priiloader v0.9 `r0x03225439`, `IOS v80`, `Systemmenu v514` og hovedmenuen |
 | `_DSF7447.JPG` | `1cb98365e74ab0ac97bf75e0ffea442758f7136dcd7e2c6c27ec64b9d3aea8ca` | `Autoboot: Installed File`, `Return to: System Menu`, `Use System Menu IOS: on` og øvrige viste værdier |
 
-Priiloader kan starte System Menu, Homebrew Channel og BootMii IOS og kan dermed give adgang til skrivebeskyttede diagnoser og en ekstra genoprettelsesvej. `BootMii IOS` beviser ikke en NAND-backup. `Installed File` er ikke identificeret med sti eller filnavn, og `Return to: System Menu` beviser ikke loaderens faktiske startvej. Resultatet af den senest anbefalede retur med B og System Menu er ikke modtaget.
+Priiloader kan starte System Menu, Homebrew Channel og BootMii IOS og kan dermed give adgang til skrivebeskyttede diagnoser og en ekstra genoprettelsesvej. `BootMii IOS` beviser ikke en NAND-backup. `Installed File` er ikke identificeret med sti eller filnavn, og `Return to: System Menu` beviser ikke loaderens faktiske startvej. En tidligere retur med B er rapporteret, men menuidentiteten var dengang ikke afklaret. Den kan ikke bruges som entydigt bevis for et gennemført System Menu-forløb eller for Priiloaders placering i GX-menuopdelingen.
 
 ### d2x-datering og arkivkilde
 
@@ -108,22 +118,22 @@ DOL fylder 482.144 byte, WBFS 8 MiB og kernearkivet 28.180 byte. To fulde diagno
 
 Den nonstokastiske instans har udtrykkeligt valgt ”Opdater med backup”. Det samlede serviceforløb er testet på en falsk USB-mappe med bevarelse af den gamle diagnostikfil, uændret standardfil og uændret uafhængig fil. Parentskallen forblev åben, og der blev ikke oprettet nogen måleindsamling. Serviceblokkens SHA256 er `82ac9a5a7789d4cf279cba61dc17e6b0f6136c88839facac11235fe7086f871c`. Serviceforløbet er efterfølgende eksekveret, men den nye diagnostik er stadig ikke fysisk afprøvet og har ikke skrevet en RVM1-fil. Fulde måleserier og controllerafbrydelser forbliver lukkede.
 
-## Aktuel Reaktorvagtstatus: loaderens harddiskventen afbryder opstarten
+## Historisk: loaderens harddiskventen og senere menuidentitetsrevision
 
-De nyeste billeder præciserer fejlen: USB Loader GX når ikke hovedmenuen, fordi opstarten standser ved harddiskventen og derefter returnerer til Wiiens originale menu. Det er ikke længere korrekt at bestille strømnulstilling eller yderligere aflæsning af de samme menuer som næste trin.
+Dette afsnit bevarer de tidligere aflæsninger som historik. Menuidentiteten og B-fortolkningen er senere revideret i [GXMENUER.md](GXMENUER.md). De gamle menulabels nedenfor er derfor ikke gældende uden ny kontrol.
 
 | Bilag | SHA256 | Registreret indhold |
 | --- | --- | --- |
 | `_DSF7427.JPG` | `66d61cb62497f07b6748f5913c432245e39cb8da766eb811c8fac17ae3cf1610` | `Hard Drive Settings`: `Game/Install Partition: FAT32 (28.9…)`, `Multiple Partitions: ON`, `USB Port: 0`, `Mount USB at launch: ON`, `Game Split Size: Split each 4GB`, `Install Partitions: Remove update`, `GC Install Compressed: OFF` og `GC Install 32K Aligned: OFF` |
 | `_DSF7428.JPG` | `47977aa41873258953f8c4f2724ce24e07ac3825a6ff7618a01f16a2c4945f3c` | `Loader Settings`: `Loader's IOS: IOS 249`, `Game's IOS: IOS 249`, `Quick Boot: OFF`, `Block IOS Reload: Auto`, `Return To: USB Loader GX`, `Nand Saves Emulation: OFF` og `Nand Chan. Emulation: Full` |
 | `_DSF7430.JPG` | `1b048ba3718f2582818da9665258f2688e1a25d0381d01aa132d183750f89d33` | `Loading…`, `Waiting for HDD: 6 sec left` og `Press B to cancel`. Nederst ses `Rev. 1272 mod`; den delvist afskårne versionslinje og parentesens tegn bruges ikke som entydig versionsidentitet |
-| `_DSF7433.JPG` | `45fdef2c9a591d5e02d006fd2d4993a81e6b4dab2526f0163455373af8282644` | Wiiens originale menu med USB Loader GX-kanalen, Homebrew Channel og `Games: 13`, efter at loaderopstarten er returneret hertil |
+| `_DSF7433.JPG` | `45fdef2c9a591d5e02d006fd2d4993a81e6b4dab2526f0163455373af8282644` | Kanalmenu med USB Loader GX-kanalen, Homebrew Channel og `Games: 13`; den tidligere menuidentitet er under revurdering efter [GXMENUER.md](GXMENUER.md) |
 
-Trods den senere mundtlige forveksling viser de loaderspecifikke felter på `_DSF7427.JPG` og `_DSF7428.JPG`, at disse to billeder kommer fra USB Loader GX. `_DSF7433.JPG` er derimod den originale Wii-menu. De aflæste værdier dokumenterer tidligere viste indstillinger, men beviser ikke, at harddisken er monteret under den mislykkede opstart. `Loader's IOS` og `Game's IOS` ændres ikke, og `Mount USB at launch` forbliver `ON`.
+De loaderspecifikke felter på `_DSF7427.JPG` og `_DSF7428.JPG` viser USB Loader GX. `_DSF7433.JPG` blev tidligere registreret som original Wii-menu, men den identifikation er ikke længere tilstrækkelig efter [GXMENUER.md](GXMENUER.md). De aflæste værdier dokumenterer tidligere viste indstillinger, men beviser ikke, at harddisken er monteret under den mislykkede opstart. `Loader's IOS` og `Game's IOS` ændres ikke, og `Mount USB at launch` forbliver `ON`.
 
 Kildekontrollen mod USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2` viser i `StartUpProcess::USBSpinUp()`, at et klik på B bryder venteløkken. `Run()` fortsætter derefter med SD-montering, konfigurationsindlæsning og `FinalizeExecute()`. Hvis ingen USB-enhed er startet før annulleringen, returnerer `USBSpinUp()` falsk, så den efterfølgende `MountAllUSB(false)` springes over. B er derfor hverken en USB-montering eller en indstillingsændring. Den installerede `Rev. 1272 mod` er ikke bevist byteidentisk med denne kilde, så kilden er et begrundet grundlag for testen, ikke et fysisk bevis for den installerede bygning.
 
-Den nonstokastiske instans har efterfølgende rapporteret, at ét tryk på **B** igen returnerer til den originale Wii-menu. Den fysiske observation er dermed entydig: Hverken timeout eller B åbner loaderens hovedmenu. Det forventede kildeforløb er ikke bekræftet for den installerede `mod`-bygning. B-sporet er afsluttet, og der bestilles ikke flere B-forsøg eller fotografier af samme forløb.
+Den tidligere rapport om **B** og retur til ”original Wii-menu” er ikke længere entydig efter den nonstokastiske instans’ nye menuopdeling. Den seneste rapportering er timeout efter cirka 20 sekunder og retur til GX-menu1. B-sporet er derfor ikke længere registreret som afsluttet på det gamle grundlag. Der bestilles ikke nye B-forsøg før den offline kildeanalyse i [GXMENUER.md](GXMENUER.md).
 
 Den første aflæsning blev eksekveret fra commit `d3113c43d451243f2b29adb1dace53ac30b71f04` med bekræftet script-SHA256 `1491dceb9b55e73592a6fd0277c67f6128c25f2951fd3b26432fffbdb5df284f`. Den rapporterede `Loaderfiler: INGEN FUNDET` for både `/run/media/cric/3130-3833` og `/run/media/cric/WII` og sluttede uden ændrede filer. Resultatet er ikke bevis for, at loaderen mangler: Den daværende søgning omfattede kun fire snævre filnavne og viste ikke mappestrukturen. Den tidligere bekræftede coversti under `WII/apps/usbloader_gx` gør netop denne begrænsning relevant.
 
@@ -139,7 +149,7 @@ Den fjerde aflæsning brugte samme bekræftede script fra commit `5d108363aa11ae
 
 Den femte aflæsning tilføjede `/run/media/cric/WII1` med samme script og hash. `WII1` viser `apps/usbloader_gx` med `cache_bnr/` samt `GameList.txt`, `GameTimestamps.txt` og `TitlesCache.bin`, men ingen `boot.dol` eller `GXGlobal.cfg`. Alle fem fælles startkandidater har samme størrelse og SHA256 som på `WII`: `kidspaint`, `konceptbevis`, `snes9xgx`, `YAWMM_EN` og UNEO-WAD'en. Det dokumenterer byteidentiske fælles filer, ikke identiske medier, fordi mappeindholdet er forskelligt. Backupfundet findes kun på `WII`. `CHRISTIAN` var ikke monteret i denne kørsel, men er allerede scannet tidligere. Der er herefter ingen bekræftet uskannet USB-pind.
 
-Den sjette aflæsning fandt den fulde loader på `/run/media/cric/disk`. `apps/usbloader_gx/boot.dol` fylder 4.887.840 byte, har SHA256 `9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783`, indgangspunkt `0x80b00000`, og `meta.xml` angiver `3.0 r1272` med SHA256 `0d6820a8997bcb828b0d001e1c3cd67095279d00a57c03155c3e52d11421f528`. Mappen indeholder også `boot_non480pfix.dol` og `480p fix info.txt`; ingen af dem skal omdøbes eller tages i brug uden separat vurdering.
+Den sjette aflæsning fandt den fulde loaderkandidat på `/run/media/cric/disk`. `apps/usbloader_gx/boot.dol` fylder 4.887.840 byte, har SHA256 `9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783`, indgangspunkt `0x80b00000`, og `meta.xml` angiver `3.0 r1272` med SHA256 `0d6820a8997bcb828b0d001e1c3cd67095279d00a57c03155c3e52d11421f528`. Mappen indeholder også `boot_non480pfix.dol` og `480p fix info.txt`; ingen af dem skal omdøbes eller tages i brug uden separat vurdering.
 
 `GXGlobal.cfg` fylder 3.869 byte og har SHA256 `daf7a1d8ed25b5f1aaaa750ef8f3369478a54728914e7094ff7ab5ff09a3c639`. Den viser `LoaderIOS = 249`, `cios = 249`, `quickboot = 0`, `partition = 0`, `returnTo = 554e454f`, `HomeMenu = 1`, `MultiplePartitions = 1`, `USBPort = 0`, `USBAutoMount = 1` og `BlockIOSReload = 2`. Det matcher de tidligere menuaflæsninger, men beviser ikke hvilken kopi der er aktiv, eller at IOS 249 er defekt. WAD-kandidaten i `.Trash-1000` skal ikke installeres.
 
@@ -280,9 +290,9 @@ Standardfilen havde fortsat SHA256 `4036de9a5710f20e714e6609ecb803efbcdb8f58d212
 
 Der er ikke dokumenteret grundlag for at formatere pinden, oprette den fra bunden eller opdatere Wiiens systemmenu, IOS eller USB Loader GX. Søgningen efter `GXGlobal.cfg` på pinden gav intet output; det beviser ikke, at den aktive konfigurationsfil ikke findes på et andet medie.
 
-Den nonstokastiske instans har derefter rapporteret, at **to andre USB-lagerpinde**, som tidligere har startet fint og ikke tidligere var ændret i dette forløb, heller ikke kan findes eller startes af USB Loader GX. Det udelukker den aktuelle pind som eneste årsag og styrker mistanken om Wiiens USB-tilstand eller loaderens indstillinger. Alle fysiske pindforsøg pauses derfor i det daværende spor.
+Den nonstokastiske instans har derefter rapporteret, at **to andre USB-lagerpinde**, som tidligere har startet fint og ikke tidligere var ændret i dette forløb, heller ikke kan findes eller startes af USB Loader GX. Det daværende spor tolkede rapporterne som et fælles USB- eller loaderproblem. Den senere menurevision viser, at rapporterne ikke entydigt dokumenterer samme fejltrin, og de udelukker derfor ikke den aktuelle pind som medvirkende årsag. Se [GXMENUER.md](GXMENUER.md). Alle fysiske pindforsøg pauses fortsat.
 
-Det daværende menuspor var baseret på USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2`. Kildens menuer og etiketter afviger fra den installerede `mod`-bygning: De efterfølgende fotografier viser udtrykkeligt `Mount USB at launch`, `Loader's IOS` og `Game's IOS`. Kilden bruges derfor ikke længere til at benægte disse felters forekomst. Menuaflæsningen er afsluttet af `_DSF7427.JPG` og `_DSF7428.JPG`; den aktuelle status og næste handling står i afsnittet ovenfor.
+Det daværende menuspor var baseret på USB Loader GX commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2`. Kildens menuer og etiketter afviger fra den installerede `mod`-bygning: De efterfølgende fotografier viser udtrykkeligt `Mount USB at launch`, `Loader's IOS` og `Game's IOS`. Kilden bruges derfor ikke længere til at benægte disse felters forekomst. Den daværende menuaflæsning blev afsluttet med `_DSF7427.JPG` og `_DSF7428.JPG`. Den senere menuidentitetsrevision i [GXMENUER.md](GXMENUER.md) gør ikke de rå aflæsninger ugyldige, men deres menutolkning skal vurderes på ny.
 
 ## Historisk: USB-fejl og direkte portdiagnose
 
@@ -321,7 +331,7 @@ USB DIAG VEN 1 MSC -1 ALL 0/0 0000:0000
 
 Kildekontrollen mod libogc commit `20d90e944b83c8991538e88b00b1e5f309428e85` viser, at den offentlige liste bruger VEN-cachen når VEN findes og ellers OH0. OH1 indgår ikke som erstatning for den eksterne liste. Billedet beviser derfor ikke, at det eksterne USB-lager er synligt for spillets IOS-route, og Bluetooth-ID'et må ikke fejltolkes som lagerets identitet. Der blev ikke indsamlet måledata i diagnoseopstarten.
 
-Det efterfølgende portskifte kunne ikke bruges som planlagt. Den nonstokastiske instans rapporterede: ”USB Loader GX kan ikke se USB-pinden, når lagerpinden sættes i den anden USB-port”. Da loaderen ikke kunne se lageret, kunne den uændrede `GRFP04` ikke startes derfra, og der fremkom ingen ny `USB DIAG`. Portskiftet er derfor hverken en bestået eller en afsluttet spildiagnose. Den anden port afvises som testroute, og samme lager skal tilbage i den oprindelige port.
+Det efterfølgende port 1-forsøg kunne ikke bruges som planlagt, og der fremkom ingen ny `USB DIAG`. Med den senere kendte værdi `USBPort = 0` og den uafklarede menuidentitet er forsøget metodisk ikke entydigt: Loaderens logiske portvalg og den fysiske placering blev ikke kontrolleret samtidig. Det beviser hverken skade på port 0 eller at pinden er usynlig i alle sammenhænge. Den senere Hard Drive Settings aflæser tværtimod FAT32-partitionen i port 0. Der bestilles ingen flere portskift; se [GXMENUER.md](GXMENUER.md).
 
 Den efterfølgende IOS 53-rutekontrol er nu bygget og registreret i den aktuelle status øverst. Artefakten fra commit `d78d418cb00527f78a5ae4c1a75addc61786abe1` bevares udelukkende som IOS 58 historik. Den nye diagnostik har fået et udtrykkeligt opdateringsvalg med backup og er ikke fysisk afprøvet. Standard-`GRFP03` forbliver uændret, og fulde måleserier samt controllerafbrydelser forbliver lukkede.
 

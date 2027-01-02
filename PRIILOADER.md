@@ -8,7 +8,7 @@ Den nonstokastiske instans har bekræftet, at den første Priiloadermenu kom fre
 
 Priiloader kan give adgang til System Menu, Homebrew Channel og BootMii IOS og kan derfor være en ekstra genoprettelsesvej. Det er ikke en garanti mod alle fejl. Menupunktet `BootMii IOS` beviser ikke, at en NAND-backup findes, og Priiloader gør ikke en efterfølgende IOS-genindlæsning risikofri.
 
-Der er ikke registreret nogen bekræftet gemning af ændrede Priiloaderindstillinger. Billedet af indstillingssiden viser de daværende værdier, men kan ikke alene afgøre, om de var ændret før fotografiet. Resultatet af den senest anbefalede retur med **B** og **`System Menu`** er ikke modtaget og må ikke registreres som gennemført.
+Der er ikke registreret nogen bekræftet gemning af ændrede Priiloaderindstillinger. Billedet af indstillingssiden viser de daværende værdier, men kan ikke alene afgøre, om de var ændret før fotografiet. En tidligere retur med **B** er rapporteret, men menuidentiteten var dengang ikke afklaret. Den kan derfor ikke registreres som et entydigt gennemført `System Menu`-forløb eller bruges til at placere Priiloader i den senere GX-menuopdeling.
 
 ## Registrerede bilag
 
@@ -63,9 +63,9 @@ Nederst viser billedet `save settings` og `Exit Menu`. Ingen af delene skal væl
 
 ## Forhold til de tidligere loaderobservationer
 
-`Autoboot: Installed File` og `Return to: System Menu` kan være relevante for at forstå opstartsvejene og returvejene. De kan også være en mulig delforklaring på tidligere retur til Wiiens originale menu.
+`Autoboot: Installed File` og `Return to: System Menu` kan være relevante for opstartsvejene og returvejene. Den nye menuidentifikation i [GXMENUER.md](GXMENUER.md) rapporterer imidlertid retur til GX-menu1 efter HDD-timeout, ikke entydigt til original Wii-menu. Priiloaders rolle i den retur er derfor stadig ikke bevist.
 
-Det er ikke bevist, at USB Loader GX blev startet som Priiloaders `Installed File`, og de tidligere rå observationer af loaderens timeout og B-respons ændres ikke. Den nye viden åbner et nyt spor, men udpeger ikke alene årsagen til `Waiting for HDD`.
+Det er ikke bevist, at USB Loader GX blev startet som Priiloaders `Installed File`. De rå observationer af timeout og B-respons bevares, men de tidligere menulabels og B-fortolkninger er under revurdering. Den videre analyse skal koble Priiloader, UNEO, GX-menu1 og GX-menu2 til kandidatfiler og hashes uden at gætte den aktive sti.
 
 ## Hvad Priiloader kan og ikke kan bruges til
 

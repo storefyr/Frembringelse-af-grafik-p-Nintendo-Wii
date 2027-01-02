@@ -4,7 +4,7 @@
 
 Den nonstokastiske instans har valgt **rå TMD-eksport til SD**. Formålet er at bevare fulde TMD-strukturer for `UNEO` og udvalgte IOS-titler, så IOS 249's indholds-ID'er og SHA1-værdier kan sammenlignes offline med fastlåste referencer. Det skal identificere cIOS-base og USB-moduler, før nogen IOS- eller loaderindstilling ændres.
 
-TMDeksport er et separat program til Homebrew Channel. Det ændrer ikke NAND, NAND-rettigheder, aktiv IOS, USB Loader GX, `GRFP03`, `GRFP04` eller stopportartefakterne. En TMD-eksport beviser ikke i sig selv cIOS-base, USB-funktion eller årsagen til loaderens harddiskventen.
+TMDeksport er et separat program til Homebrew Channel. Det ændrer ikke NAND, NAND-rettigheder, aktiv IOS, USB Loader GX, `GRFP03`, `GRFP04` eller stopportartefakterne. En TMD-eksport beviser ikke i sig selv cIOS-base, USB-funktion eller årsagen til den rapporterede HDD-timeout mod GX-menu2.
 
 ## Aktuel status
 
@@ -186,4 +186,4 @@ Bygningen bruger den fastlåste devkitPPC-værktøjskæde og libogc 3.0.4 med `-
 
 ## Næste handling
 
-Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller ændring af loaderens IOS-indstillinger. Den separate [IOS249Kontrol](IOS249KONTROL.md) er bygget, men den seneste risikovurdering anbefaler at lade den fysiske test ligge og fortsætte offline uden IOS-skift. [Priiloader](PRIILOADER.md) er registreret som et nyt startspor og genopretningsspor, men det ændrer ikke den vurdering. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.
+Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller ændring af loaderens IOS-indstillinger. Den separate [IOS249Kontrol](IOS249KONTROL.md) er bygget, men den seneste risikovurdering anbefaler at lade den fysiske test ligge. [GXMENUER.md](GXMENUER.md) afgrænser nu fejlen til forskellen mellem partitionsforespørgslen i GX-menu1s Settings og den rapporterede timeout mod GX-menu2. Næste spor er statisk analyse af den fundne `r1272`-loaderkandidat, den viste `r1272 mod`-identitet, kandidatens timeout- og returkode samt konfigurationen uden portskift eller indstillingsændringer. Kandidatens tilhør til den aktive startkæde er ikke bevist. [Priiloader](PRIILOADER.md) bevares som et muligt, men ikke bevist, startspor. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.

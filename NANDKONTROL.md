@@ -4,7 +4,7 @@
 
 NANDkontrol er en separat, skrivebeskyttet diagnose til Homebrew Channel. Den skal aflæse den installerede `UNEO`-kanal og udvalgte IOS-title_metadata uden at genindlæse IOS, ændre NAND-rettigheder eller skrive til NAND. Formålet er at afklare loaderens opstartssti, før nogen IOS-indstilling ændres.
 
-Den sjette medieaflæsning fandt den fulde loader på `/run/media/cric/disk`:
+Den sjette medieaflæsning fandt den fulde loaderkandidat på `/run/media/cric/disk`:
 
 ```text
 Sti: apps/usbloader_gx/boot.dol
@@ -30,7 +30,7 @@ USBAutoMount = 1
 BlockIOSReload = 2
 ```
 
-`returnTo = 554e454f` svarer til `UNEO`. Fundet matcher de tidligere viste IOS- og USB-indstillinger, men beviser ikke, at netop denne kopi er den aktuelt anvendte, eller at IOS 249 er defekt. En WAD-kandidat i `.Trash-1000` skal ikke installeres.
+`returnTo = 554e454f` svarer til `UNEO`. Fundet matcher de tidligere viste IOS- og USB-indstillinger, men beviser ikke, at netop denne kopi er den aktuelt anvendte, eller at IOS 249 er defekt. En WAD-kandidat i `.Trash-1000` skal ikke installeres. Den rettede menuidentitet og den rapporterede HDD-timeout er registreret i [GXMENUER.md](GXMENUER.md).
 
 ## Fysisk aflæsning med version 1.0
 
