@@ -19,7 +19,7 @@ def main():
         cwd=ROOT,
         check=True,
     )
-    print("LoaderSkrivevejtests: 4 tilfælde OK")
+    print("LoaderSkrivevejtests: 7 tilfælde OK")
 
 
 if __name__ == "__main__":

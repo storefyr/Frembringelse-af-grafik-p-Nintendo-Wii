@@ -68,18 +68,28 @@ Den uafhængige PowerPC-kontrol har verificeret følgende direkte kald i både d
 
 | Formål | Kaldsted | Kaldmål |
 | --- | ---: | ---: |
-| `Settings.Load()` | `0x80b99620` | `0x80beef0c` |
+| `Settings.Load()` ved start | `0x80b99620` | `0x80beef0c` |
+| Andet direkte kald til `Settings.Load()` | `0x80c62bb0` | `0x80beef0c` |
 | `FindConfig()` fra `Settings.Load()` | `0x80beef24` | `0x80beb828` |
+| `SetDefault()` fra `Settings.Load()` | `0x80beef2c` | `0x80bec254` |
+| `SetDefault()` fra kildeassisteret `Reset()` | `0x80becab0` | `0x80bec254` |
+| `FindConfig()` fra kildeassisteret `Reset()` | `0x80becab8` | `0x80beb828` |
+| `FindConfig()` fra `Settings.Save()` | `0x80bebadc` | `0x80beb828` |
 | `CheckFile()` for apps-stien | `0x80beb8f0` | `0x80c6bc08` |
 | `CheckFile()` for config-stien | `0x80beb980` | `0x80c6bc08` |
 | `fopen(..., "wb")` for apps-stien | `0x80beba10` | `0x80d81dbc` |
 | `CreateSubfolder()` for config-stien | `0x80beba50` | `0x80c6bf3c` |
 | `fopen(..., "wb")` for config-stien | `0x80beba74` | `0x80d81dbc` |
-| `FindConfig()` fra `Settings.Save()` | `0x80bebadc` | `0x80beb828` |
+| `CreateSubfolder()` i den fælles gemmeimplementering | `0x80bea3ec` | `0x80c6bf3c` |
+| `fopen(..., "w")` i den fælles gemmeimplementering | `0x80bea428` | `0x80d81dbc` |
 
-Strengen ved `0x80dc0d18` er `wb`. Hele instruktionsområdet `0x80beb828`–`0x80bebac4` i `FindConfig()` er uændret i diagnostikken. `scripts/loader_write_map.py` kontrollerer kaldkæden, strengens indhold og hele dette område ved hver devkitPPC-kontrol. Det er et statisk bevis for kodens mulige vej, ikke for at vejen er udført på Wii’en.
+Strengene ved `0x80dc0d18` og `0x80f379d4` er henholdsvis `wb` og `w`. Hele instruktionsområdet `0x80beb828`–`0x80bebac4` i `FindConfig()` er uændret i diagnostikken. `scripts/loader_write_map.py` kontrollerer kaldkæden, begge skrivetilstande, alle registrerede direkte kaldsteder og hele `FindConfig()`-området ved hver devkitPPC-kontrol. Det er et statisk bevis for kodens mulige veje, ikke for at de er udført på Wii’en.
 
-En sikker blokering kan ikke bestå af blot `nop` ved de to filkald. Returværdien i `r3` bruges til `found` og den efterfølgende lukning, så en fjernet instruktion kan efterlade en vildfaren værdi. `CreateSubfolder()` er et separat skrivekald, og `FindConfig()` bruges også af `Settings.Save()`. At springe `Settings.Load()` over ville desuden kunne ændre den senere IOS-genindlæsning og dermed `DIAG2`-grenens betydning. Der er derfor ikke genereret en ny diagnostisk DOL, og den fysiske procedure er stadig ikke godkendt.
+Den udvidede scanning finder tre direkte kald til `FindConfig()`, to til `Settings.Load()` og ni til `Settings.Save()`-indgangsfunktionen ved `0x80bebac8` i originalen. Diagnostikken har otte direkte kald til indgangsfunktionen, fordi kun `AppCleanUp()`-kaldet ved `0x80b90e10` er blokeret. De øvrige otte kaldsteder er `0x80bd0750`, `0x80bf9738`, `0x80bf9948`, `0x80c025e4`, `0x80c076b8`, `0x80c07e28`, `0x80c07f68` og `0x80c62b70`. Deres fælles gemmeimplementering ved `0x80bea3ac` og dens to skrivekald er uændrede.
+
+`Reset()`-identiteten ved `0x80beca9c` er kildeassisteret: funktionen kalder `SetDefault()`, derefter `FindConfig()` og deler til sidst gemmeimplementationen med `Settings.Save()`-indgangsfunktionen. Kaldstedsoversigten er ikke en nåbarhedsanalyse. Den beviser ikke, at `Reset()`, `MountGamePartition()`, de øvrige gemmekaldere eller deres skriveveje nås før `DIAG1`/`DIAG2` eller under oprydning.
+
+En sikker blokering kan ikke bestå af blot `nop` ved de to tidlige filkald. Returværdien i `r3` bruges til `found` og den efterfølgende lukning, så en fjernet instruktion kan efterlade en vildfaren værdi. `CreateSubfolder()` er et separat skrivekald, og `FindConfig()` bruges også af `Settings.Save()` og `Reset()`. At springe `Settings.Load()` over ville desuden kunne ændre den senere IOS-genindlæsning og dermed `DIAG2`-grenens betydning. De nyregistrerede gemmekaldsteder kræver en separat nåbarhedsafgrænsning, før et nyt design kan vurderes. Der er derfor ikke genereret en ny diagnostisk DOL, og den fysiske procedure er stadig ikke godkendt.
 
 Destinationsscriptet sikkerhedskopierer og sammenligner alle almindelige filer øverst i `apps/usbloader_gx`. Det hasher ikke rekursivt alle undermapper og ikke andre medier. En forskel i de overvågede filer vil blive rapporteret, men fravær af forskelle beviser ikke, at der ikke er skrevet andre steder.
 
@@ -118,7 +128,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/kontroller_loaderobservation_ppc.py
 (cd loaderobservation/artefakter && sha256sum -c SHA256SUMS)
 ```
 
-Resultatet er 18 eksisterende portable tilfælde plus fire nye skrivevejstilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. Testrunneren meldte `LoaderSkrivevejtests: 4 tilfælde OK`; den lokale devkitPPC-kontrol bekræftede de uændrede kald ved `0x80beba10`, `0x80beba50` og `0x80beba74` samt hele `FindConfig()`-området. [CI-kørsel 53281187437](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53281187437) har bekræftet det tidligere forløb på den fastlåste byggeværktøjskæde, herunder `boot-observation.dol: OK`. De fastlåste raw-adresser for destinationsscriptet og den diagnostiske DOL er efter push hentet igen og har bestået de dokumenterede SHA256-kontroller.
+Resultatet er 18 eksisterende portable tilfælde plus syv skrivevejstilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. Testløberen melder `LoaderSkrivevejtests: 7 tilfælde OK`; den lokale devkitPPC-kontrol bekræfter de uændrede kald ved `0x80beba10`, `0x80beba50`, `0x80beba74`, `0x80bea3ec` og `0x80bea428`, hele `FindConfig()`-området samt kaldmængderne tre for `FindConfig()`, to for `Settings.Load()` og ni/otte for `Settings.Save()` i original/diagnostik. [CI-kørsel 53291379692](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53291379692) har bekræftet det foregående checkpoint med fire skrivevejstests på den fastlåste byggeværktøjskæde, herunder `boot-observation.dol: OK`. De fastlåste rå adresser for destinationsscriptet og den diagnostiske DOL er efter push hentet igen og har bestået de dokumenterede SHA256-kontroller.
 
 Kompilering, tests og disassemblering beviser ikke fysisk start, normal retur, filskrivebeskyttelse eller at den analyserede fil er den aktivt anvendte loader.
 
@@ -194,4 +204,4 @@ python3 "$script" kontrol --medie /run/media/cric/disk
 
 ## Næste afgrænsning
 
-CI er bestået for programmel og artefakt. Den nye statiske kontrol har identificeret en betinget tidlig skrivevej i `Settings.Load()`, som de tre sene skriveblokker ikke dækker. Yderligere offline afgrænsning og licensgennemsyn mangler, før en fysisk procedure kan vurderes på ny. Separat fysisk godkendelse mangler stadig. Efter en eventuel observation skal resultatet registreres uden at ophøje det til en USB-grundårsag. Prototype A’s næste tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.
+CI var bestået for det foregående checkpoint af programmel og artefakt. Den nye statiske kontrol har identificeret en betinget tidlig skrivevej i `Settings.Load()`, som de tre sene skriveblokker ikke dækker. Den efterfølgende kaldstedsscanning har også registreret flere uændrede `Settings.Save()`-veje og den fælles gemmeimplementerings skrivekald. Deres nåbarhed før stop og under oprydning er endnu ikke afgrænset. Yderligere offline analyse og licensgennemsyn mangler, før en fysisk procedure kan vurderes på ny. Separat fysisk godkendelse mangler stadig. Efter en eventuel observation skal resultatet registreres uden at ophøje det til en USB-grundårsag. Prototype A’s næste tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.

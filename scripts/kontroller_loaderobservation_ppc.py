@@ -186,6 +186,8 @@ def main():
     print("DIAG1, DIAG2, dynamisk IOS-visning og stopbarrierer: OK")
     print("60 sekunders visning, normal retur og tre statiske skriveblokker: OK")
     print("Skrivekald: 0x80beba10, 0x80beba74; CreateSubfolder: 0x80beba50 (uændrede)")
+    print("Save-skrivekald: 0x80bea3ec, 0x80bea428 (uændrede)")
+    print("Direkte kald: FindConfig()=3, Settings.Load()=2, Settings.Save()=9 original/8 diagnostik")
     print("Settings.Load()->FindConfig() og funktionsområde: STATISK BEKRÆFTET; fysisk gren: IKKE KONTROLLERET")
     print("Fysisk eksekvering og filskrivebeskyttelse: IKKE KONTROLLERET")
     print("Licensgennemsyn og fysisk procedure: IKKE GODKENDT")
