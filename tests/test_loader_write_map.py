@@ -28,6 +28,12 @@ def synthetic_dol(diagnostic=False):
     if diagnostic:
         offset = observation.instruction_offset(data, write_map.APP_CLEANUP_SAVE_CALL)
         data[offset:offset + 4] = (0x60000000).to_bytes(4, "big")
+    for address, expected in write_map.INSTRUCTION_SPECS:
+        offset = observation.instruction_offset(data, address)
+        data[offset:offset + 4] = expected.to_bytes(4, "big")
+    for address, expected in write_map.WORD_SPECS:
+        offset = observation.string_offset(data, address, 4)
+        data[offset:offset + 4] = expected.to_bytes(4, "big")
     for address, mode in write_map.MODE_SPECS:
         offset = observation.string_offset(data, address, len(mode))
         data[offset:offset + len(mode)] = mode
@@ -101,6 +107,60 @@ class LoaderWriteMapTests(unittest.TestCase):
         offset = observation.instruction_offset(diagnostic, address)
         diagnostic[offset:offset + 4] = observation.branch(
             address, write_map.SETTINGS_SAVE, True
+        ).to_bytes(4, "big")
+        with self.assertRaises(write_map.WriteMapError):
+            write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+
+    def test_funktionskanter_og_vtable_genkendes(self):
+        original, diagnostic = synthetic_pair()
+        write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.MOUNT_GAME_PARTITION),
+            write_map.ORIGINAL_MOUNT_GAME_PARTITION_CALLS,
+        )
+        self.assertEqual(
+            write_map.direct_calls(diagnostic, write_map.MOUNT_GAME_PARTITION),
+            write_map.DIAGNOSTIC_MOUNT_GAME_PARTITION_CALLS,
+        )
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.QUICK_GAME_BOOT),
+            (write_map.QUICK_GAME_BOOT_CALL,),
+        )
+        self.assertEqual(write_map.direct_calls(diagnostic, write_map.QUICK_GAME_BOOT), ())
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.MENU_LANGUAGE_SELECT),
+            (write_map.MENU_LANGUAGE_SELECT_CALL,),
+        )
+        for address, expected in write_map.WORD_SPECS:
+            self.assertEqual(write_map.data_word(original, address), expected)
+        self.assertEqual(
+            tuple(address for address, _ in write_map.SAVE_SITE_IDENTITIES),
+            write_map.SETTINGS_SAVE_CALLS[1:],
+        )
+
+    def test_aendret_spilstartskant_afvises(self):
+        original, diagnostic = synthetic_pair()
+        offset = observation.instruction_offset(
+            diagnostic, write_map.GAME_BOOTER_LOAD_GAME_CIOS_CALL
+        )
+        diagnostic[offset:offset + 4] = (0x60000000).to_bytes(4, "big")
+        with self.assertRaises(write_map.WriteMapError):
+            write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+
+    def test_aendret_vtable_afvises(self):
+        original, diagnostic = synthetic_pair()
+        address = write_map.GLOBAL_SETTINGS_VTABLE + 0x34
+        offset = observation.string_offset(diagnostic, address, 4)
+        diagnostic[offset:offset + 4] = write_map.GAME_BROWSE_MAIN_LOOP.to_bytes(4, "big")
+        with self.assertRaises(write_map.WriteMapError):
+            write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+
+    def test_ekstra_mainmenu_kalder_afvises(self):
+        original, diagnostic = synthetic_pair()
+        address = 0x80B99008
+        offset = observation.instruction_offset(diagnostic, address)
+        diagnostic[offset:offset + 4] = observation.branch(
+            address, write_map.MAIN_MENU, True
         ).to_bytes(4, "big")
         with self.assertRaises(write_map.WriteMapError):
             write_map.verify_unchanged(bytes(original), bytes(diagnostic))
