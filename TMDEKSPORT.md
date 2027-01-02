@@ -64,11 +64,70 @@ Referencens `ciosmaps.xml` for d2x v10 beta52 angiver IOS 56 v5661. De officiell
 
 Den bæredygtige konklusion er derfor: **IOS 249 er foreneligt med d2x v10 beta52 på IOS 56-basefamilien, og dets EHCI-modul er direkte identificeret som v10 beta52. Præcis baseversion, øvrige modulers versionsidentitet og fysisk USB-funktion er stadig ikke bevist.** IOS 222, 223 og 250 har korte `FF00`-strukturer, som er forenelige med stubbe, men deres funktion er ikke dokumenteret.
 
+### Loaderens viste versionsnumre
+
+| Vist værdi | Korrekt betydning | Begrænsning |
+| --- | --- | --- |
+| `Rev. 1272 mod` | Revision af USB Loader GX-programmet | Ikke cIOS’ets version, base eller kildedato; `mod`-bygningens præcise kilde er ikke identificeret |
+| `Loader's IOS: 249` | Loaderens konfigurerede IOS-plads | Ikke bevis for IOS 56 v5661 eller v5662 som cIOS-base |
+| `Game's IOS: 249` | Spillets konfigurerede IOS-plads | Ikke bevis for cIOS-basens version |
+| IOS 249-version `FFFF` fra TMD | cIOS-titlens versionsfelt, 65.535 | Ikke revisionsnummeret for den officielle basis-IOS |
+
+Skærmaflæsninger er derfor nyttige til at identificere loader og valgt plads, men de kan ikke erstatte TMD- og hashkontrollen af cIOS-basens præcise version.
+
 Referencekilder:
 
 - [EHCI.app fra d2x v10 beta52](https://archive.org/download/sdxc_20220731/apps/d2x-cIOS-Installer-Wii/v10/beta52/d2x-v10-beta52/EHCI.app)
 - [ciosmaps.xml fra samme referencepakke](https://archive.org/download/sdxc_20220731/apps/d2x-cIOS-Installer-Wii/v10/beta52/ciosmaps.xml), SHA256 `0c12485b6285b5e60578825439b6106f3678e254b94ca55758fb06413f1e0f73`
 - [Changelog for d2x v10](https://archive.org/download/sdxc_20220731/apps/d2x-cIOS-Installer-Wii/v10/beta52/Changelog.txt), SHA256 `f3b751a46b350c24bf53320532ee05e6394e54467c9d491cf9913fa21ebc4348`
+
+### Versionsdatoer og arkivproveniens
+
+Det fastlåste [d2x v10 beta52-tag `c745997c64b992c4bf1f47109965cb159a589b4d`](https://github.com/wiidev/d2x-cios/tree/c745997c64b992c4bf1f47109965cb159a589b4d) har både forfatterdato og committerdato `2012-12-22T18:09:46Z`. Commitbeskeden er `d2x - Added support for Virtual Wii bases 56/57/58.` Dette dokumenterer versioncommittets dato, men ikke nødvendigvis det præcise offentliggørelsestidspunkt.
+
+[SourceForge-siden for `d2x-v10-beta52.zip`](https://sourceforge.net/projects/d2x-cios/files/d2x-v10-beta52.zip/download) viste SHA256 `001d41ef93839b55c721bf7eca7c44d5fb21e1136ad93301de6ef8ab876392e7`. ZIP-filen er ikke downloadet og hashet uafhængigt, så dette er sidens oplysning og ikke en genberegnet kontrol. Et søgeuddrag angav `Modified: 2012-12-22`, men den direkte side bekræftede ikke datoen; versionsdateringen hviler derfor primært på det fastlåste commit.
+
+Følgende nyere [d2x-udgivelser](https://github.com/wiidev/d2x-cios/releases) er registreret gennem GitHubs releasemetadata:
+
+| Version | Registreret publiceringstidspunkt | Hvad det ikke beviser |
+| --- | --- | --- |
+| d2x v11 beta1 | `2023-01-01T18:12:54Z` | Ikke at versionen er installeret eller kompatibel med den aktuelle loader |
+| d2x v11 beta2 | `2025-03-10T15:17:07Z` | Ikke at versionen er installeret eller løser USB-fejlen |
+| d2x v11 beta3 | `2025-03-22T21:30:21Z` | Ikke at versionen er installeret eller bør installeres |
+
+Tagget `d2x-v10-beta53-alt` findes også med commit `e1f09bad4a0be9d98bf81450cdfbdca3c555cb84`, men dets dato er ikke registreret i denne kontrol. Tilgængeligheden af nyere programmel betyder ikke, at Wii’ens installerede komponenter er opdateret.
+
+[Archive.org-metadata for `sdxc_20220731`](https://archive.org/metadata/sdxc_20220731) identificerer samlingen som:
+
+```text
+Title:       Wii complete sd card files
+Creator:     GRX Racer
+Date:        2022-07-31
+Publicdate:  2022-07-31 17:58:57
+Addeddate:   2022-07-31 17:58:57
+Description: Complete set of all the files you need for a homebrewed Wii.
+```
+
+Det er en ekstern samling med ældre homebrewfiler, ikke en officiel d2x-udgivelse fra 2022. Metadata angiver eksempelvis `EHCI.app` med filtid `2022-08-02T14:54:20Z` og `Changelog.txt` med `2022-08-02T14:39:49Z`. Hverken samlingens publiceringsdato eller filernes tidsstempler er versionens oprindelige udgivelsesdato.
+
+Referencefilerne er kontrolleret direkte med følgende resultater:
+
+| Fil | Størrelse | SHA256 |
+| --- | ---: | --- |
+| `Changelog.txt` | 8.090 byte | `f3b751a46b350c24bf53320532ee05e6394e54467c9d491cf9913fa21ebc4348` |
+| `ReadMe.txt` | 2.950 byte | `95bf016c6a4964765d982a7f579b09b54499593b582fc6e914363aefa9339d0f` |
+| `ciosmaps.xml` | 43.400 byte | `0c12485b6285b5e60578825439b6106f3678e254b94ca55758fb06413f1e0f73` |
+| `EHCI.app` | 15.776 byte | `383bf7ce1ef72d17bae29ee56d0381af386d7ab1196fe3db2357770bba43fa9f` |
+
+`EHCI.app` har SHA1 `636379c316fc91cd4a5d279d02a026a04ea7ca56`. Arkivets `Changelog.txt` er byteidentisk med [Changelog ved det fastlåste 2012-commit](https://raw.githubusercontent.com/wiidev/d2x-cios/c745997c64b992c4bf1f47109965cb159a589b4d/data/Changelog.txt). Det understøtter, at arkivet indeholder ældre beta52-filer trods samlingens senere dato.
+
+Versionsdatoen for beta52 er derfor ikke det samme som tidspunktet for Wii’ens modifikation. En gammel version kan være installeret sent, og nyere versioner kan findes uden at være installeret. Loaderens `r1272 mod` har heller ikke en identificeret kildedato. Modifikationens alder forbliver ubekræftet. Versionsalder er ikke i sig selv et fejlbevis. Fildatoer på SD-kort og USB-medier er kun spor, fordi kopiering og gendannelse kan ændre dem.
+
+### Officielle opdateringer og homebrew
+
+Nintendos officielle systemopdateringer og homebrewkomponenter som d2x og USB Loader GX er separate spor. En officiel systemopdatering opdaterer ikke automatisk det installerede cIOS eller loaderen.
+
+De to Nintendo-sider, som blev forsøgt aflæst, blokerede direkte automatisk adgang. Et officielt søgeuddrag fra [Wii System Menu Update History](https://en-americas-support.nintendo.com/app/answers/detail/a_id/2522/~/wii-system-menu-update-history) oplyste, at version 4.2 og 4.3 kan kontrollere for og fjerne uautoriserede filer. Det registreres som et søgeuddrag med denne metodebegrænsning, ikke som en direkte aflæst side. Der er ikke bestilt eller gennemført nogen systemopdatering eller cIOS-opgradering i dette spor.
 
 ## Skriveomfang, skærm og formater
 
@@ -127,4 +186,4 @@ Bygningen bruger den fastlåste devkitPPC-værktøjskæde og libogc 3.0.4 med `-
 
 ## Næste handling
 
-Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller ændring af loaderens IOS-indstillinger. Den separate [IOS249Kontrol](IOS249KONTROL.md) er nu bygget til et kontrolleret, skrivebeskyttet USB-forsøg under IOS 249 med asynkrone kald og deadlines. Installation og fysisk kørsel kræver et separat udtrykkeligt valg efter bestået CI og servicetest, fordi aktiv IOS skiftes midlertidigt. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.
+Der bestilles ingen cIOS-geninstallation, systemopdatering, formatering eller ændring af loaderens IOS-indstillinger. Den separate [IOS249Kontrol](IOS249KONTROL.md) er bygget, men den seneste risikovurdering anbefaler at lade den fysiske test ligge og fortsætte offline uden IOS-skift. [Priiloader](PRIILOADER.md) er registreret som et nyt startspor og genopretningsspor, men det ændrer ikke den vurdering. Coversporet holdes adskilt; fuld loaderbygning og fysisk gittervalidering er stadig ikke udført.

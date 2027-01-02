@@ -23,6 +23,29 @@ Den nonstokastiske instans har besluttet: ”Alle målinger der har passeret kra
 
 Alle krav i [KONTRAKT.md](KONTRAKT.md) afsnit 6–8 er dermed dækket af et accepteret tidligere resultat. **Stopporten er bestået efter den nonstokastiske instans’ udtrykkelige beslutning.** Det er en bevisvurdering, ikke en ny fysisk måling. De rå historiske værdier og metodebemærkninger bevares nedenfor. Prototype A Reaktorvagt åbnes som næste trin; samarbejdsudvidelsen, prototype B og indholdsudvidelsen har stadig egne porte. Genbruget gælder denne stopportvurdering og fritar ikke væsentlige senere ændringer for ny regression.
 
+## Aktuel systemstatus: Priiloader og versionsproveniens registreret
+
+### Priiloader
+
+Den nonstokastiske instans har bekræftet, at **RESET blev holdt inde under opstart**, da den første Priiloadermenu viste sig. [PRIILOADER.md](PRIILOADER.md) registrerer nu begge bilag, samtlige viste indstillinger og metodebegrænsningerne:
+
+| Bilag | SHA256 | Hovedfund |
+| --- | --- | --- |
+| `_DSF7444.JPG` | `0f517b9f356b4a995de5b39602268b2f0c7253ce326cd5a69d878071d5f0b534` | Priiloader v0.9 `r0x03225439`, `IOS v80`, `Systemmenu v514` og hovedmenuen |
+| `_DSF7447.JPG` | `1cb98365e74ab0ac97bf75e0ffea442758f7136dcd7e2c6c27ec64b9d3aea8ca` | `Autoboot: Installed File`, `Return to: System Menu`, `Use System Menu IOS: on` og øvrige viste værdier |
+
+Priiloader kan starte System Menu, Homebrew Channel og BootMii IOS og kan dermed give adgang til skrivebeskyttede diagnoser og en ekstra genoprettelsesvej. `BootMii IOS` beviser ikke en NAND-backup. `Installed File` er ikke identificeret med sti eller filnavn, og `Return to: System Menu` beviser ikke loaderens faktiske startvej. Resultatet af den senest anbefalede retur med B og System Menu er ikke modtaget.
+
+### d2x-datering og arkivkilde
+
+[TMDEKSPORT.md](TMDEKSPORT.md) registrerer nu det fastlåste beta52-commit `c745997c64b992c4bf1f47109965cb159a589b4d` med dato `2012-12-22T18:09:46Z`, nyere d2x-udgivelser fra 2023 og 2025 samt kildebegrænsningerne. Archive.org-samlingen er verificeret som **“Wii complete sd card files”** af **GRX Racer** med publiceringsdato `2022-07-31 17:58:57`. Det er en ekstern samling med ældre filer, ikke en officiel d2x-udgivelse fra 2022. Arkivets changelog er byteidentisk med changelog ved 2012-committet, og referencefilernes hashes er genkontrolleret.
+
+Nyere tilgængelige versioner er ikke dokumenteret installeret. Hverken beta52’s versionsdato, loaderens `r1272 mod` eller arkivdatoerne fastslår, hvornår Wii’en blev modificeret.
+
+### Risikostatus
+
+[IOS249Kontrol](IOS249KONTROL.md) er fortsat ikke installeret eller fysisk kørt. Der er ikke registreret et udtrykkeligt valg om fysisk start, og den seneste anbefaling er offline analyse uden IOS-skift. Priiloader ændrer ikke risikoen ved `IOS_ReloadIOS(249)` og er ikke en garanti mod en mursten. Der er ikke bestilt systemopdatering, cIOS-opgradering, Priiloaderændring eller nye fysiske målinger i dette checkpoint.
+
 ## Aktuel loaderstatus: IOS249Kontrol bygget uden fysisk kørsel
 
 Den nonstokastiske instans har valgt ”Byg IOS 249-diagnose”. Den separate [IOS249Kontrol](IOS249KONTROL.md) er bygget som Homebrew Channel-program med artefaktcommit `041190f12d65b0de11bfff42b198bd4a5a37adde`:

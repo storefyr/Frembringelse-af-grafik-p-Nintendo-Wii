@@ -4,7 +4,7 @@
 
 IOS249Kontrol er et separat program til Homebrew Channel, som skal aflæse USB-ruterne direkte under et midlertidigt skift til IOS 249. Formålet er at skelne mellem det offline identificerede EHCI-modul fra d2x v10 beta52 og dens faktiske kørselstilstand. Resultatet skal bruges til at vælge mellem et IOS/USB-spor og et loader- eller konfigurationsspor. Det er ikke en cIOS-reparation og ikke en test af USB Loader GX.
 
-Den nonstokastiske instans har valgt **”Byg IOS 249-diagnose”**. Denne version er bygget og portabletestet, men **ikke installeret og ikke fysisk kørt**. CI og serviceforløbet er bestået, men et fysisk forsøg kræver et senere udtrykkeligt valg. Der er ikke ændret IOS, cIOS, NAND, loaderindstillinger, USB-medier eller Reaktorvagtartefakter.
+Den nonstokastiske instans har valgt **”Byg IOS 249-diagnose”**. Denne version er bygget og portabletestet, men **ikke installeret og ikke fysisk kørt**. CI og serviceforløbet er bestået, men der er ikke registreret et udtrykkeligt valg om fysisk kørsel. Den seneste risikovurdering anbefaler at lade testen ligge og fortsætte offline uden IOS-skift. Der er ikke registreret nogen IOS-, cIOS-, NAND- eller loaderændring som følge af dette program. USB-medier og Reaktorvagtartefakter er ikke ændret af den stokastiske symbolsyntetisator.
 
 ## Fastlåst artefakt
 
@@ -87,4 +87,10 @@ Filerne installeres som `apps/ios249kontrol/boot.dol` og `apps/ios249kontrol/met
 
 ## Næste handling
 
-CI og det samlede child-shell-serviceforløb er bestået. Serviceblokken er kørt tre gange mod et falsk SD-medie med rigtige raw-downloads og hashkontroller: ny installation, gentagelse og opdatering med backup. Parentskallen forblev åben, og uafhængige filer var uændrede. Der kræves nu et nyt udtrykkeligt valg før installation og fysisk start. Den fysiske ordre skal da angive præcis start fra Homebrew Channel, de automatiske 10/60/10-sekundersfaser, ét læsbart fotografi af resultatsiden og håndteringen af de to kritiske skærme. Der bestilles ikke et fysisk forsøg i dette checkpoint.
+CI og det samlede child-shell-serviceforløb er bestået. Serviceblokken er kørt tre gange mod et falsk SD-medie med rigtige raw-downloads og hashkontroller: ny installation, gentagelse og opdatering med backup. Parentskallen forblev åben, og uafhængige filer var uændrede. Disse resultater er kun programmel og destinationskontroller, ikke fysisk validering.
+
+Der er ikke registreret et udtrykkeligt valg om installation eller fysisk start. Efterfølgende drøftelse af risikoen for frysning, manuel genstart og i værste fald alvorligere IOS-fejl har ført til anbefalingen om ikke at køre programmet. [Priiloader](PRIILOADER.md) er senere dokumenteret som en mulig ekstra genoprettelsesvej, men der er ikke bevist en NAND-backup, og Priiloader fjerner ikke risikoen ved `IOS_ReloadIOS(249)`.
+
+Programmet installerer ikke systemtitler og har ingen tilsigtet NAND-skrivning. En permanent mursten er derfor ikke det forventede resultat ud fra det tilsigtede skriveomfang, men en sådan fejl kan ikke garanteres udelukket. Risikoen for en midlertidig ubrugelig tilstand og manuel genstart er reel. En fuld genstart afbryder normalt et midlertidigt IOS-skift, men det er ikke en garanti mod fejl i det eksisterende cIOS eller andre lavniveautilstande.
+
+Det aktuelle spor er derfor offline og skrivebeskyttet analyse uden IOS-genindlæsning. Artefaktet bevares som et ubrugt diagnostikforslag. Der bestilles ikke installation, fysisk start, systemopdatering eller cIOS-ændring i dette checkpoint.
