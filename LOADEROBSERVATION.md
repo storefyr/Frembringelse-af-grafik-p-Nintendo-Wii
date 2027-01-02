@@ -62,6 +62,25 @@ Diagnostikken kan udføre loaderens normale midlertidige IOS-genindlæsning og U
 
 Den fastlåste kilde ved commit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` præciserer en yderligere tidlig og betinget skrivevej. Hvis `CheckFile()` ikke finder en konfigurationssti i første løkke, prøver `FindConfig()`s anden løkke `fopen(..., "wb")` i `apps/usbloader_gx/` og derefter `CreateSubfolder()` plus `fopen(..., "wb")` i `config/`. Dette sker i `Settings.Load()` før de tre blokerede returskrivninger. Om grenen nås afhænger af de faktiske monteringsforsøg og `stat()`-resultater, og den er ikke fysisk observeret. De tre `nop`-ændringer dækker derfor ikke hele opstarten, og udkastet må ikke beskrives som skrivebeskyttet. Den fysiske procedure er stadig ikke godkendt; se [FORWARDER.md](FORWARDER.md) og `scripts/start_chain_model.py`.
 
+### Statisk skrivevej i den analyserede DOL
+
+Den uafhængige PowerPC-kontrol har verificeret følgende direkte kald i både den hashfastlåste original og den nuværende diagnostik:
+
+| Formål | Kaldsted | Kaldmål |
+| --- | ---: | ---: |
+| `Settings.Load()` | `0x80b99620` | `0x80beef0c` |
+| `FindConfig()` fra `Settings.Load()` | `0x80beef24` | `0x80beb828` |
+| `CheckFile()` for apps-stien | `0x80beb8f0` | `0x80c6bc08` |
+| `CheckFile()` for config-stien | `0x80beb980` | `0x80c6bc08` |
+| `fopen(..., "wb")` for apps-stien | `0x80beba10` | `0x80d81dbc` |
+| `CreateSubfolder()` for config-stien | `0x80beba50` | `0x80c6bf3c` |
+| `fopen(..., "wb")` for config-stien | `0x80beba74` | `0x80d81dbc` |
+| `FindConfig()` fra `Settings.Save()` | `0x80bebadc` | `0x80beb828` |
+
+Strengen ved `0x80dc0d18` er `wb`. Hele instruktionsområdet `0x80beb828`–`0x80bebac4` i `FindConfig()` er uændret i diagnostikken. `scripts/loader_write_map.py` kontrollerer kaldkæden, strengens indhold og hele dette område ved hver devkitPPC-kontrol. Det er et statisk bevis for kodens mulige vej, ikke for at vejen er udført på Wii’en.
+
+En sikker blokering kan ikke bestå af blot `nop` ved de to filkald. Returværdien i `r3` bruges til `found` og den efterfølgende lukning, så en fjernet instruktion kan efterlade en vildfaren værdi. `CreateSubfolder()` er et separat skrivekald, og `FindConfig()` bruges også af `Settings.Save()`. At springe `Settings.Load()` over ville desuden kunne ændre den senere IOS-genindlæsning og dermed `DIAG2`-grenens betydning. Der er derfor ikke genereret en ny diagnostisk DOL, og den fysiske procedure er stadig ikke godkendt.
+
 Destinationsscriptet sikkerhedskopierer og sammenligner alle almindelige filer øverst i `apps/usbloader_gx`. Det hasher ikke rekursivt alle undermapper og ikke andre medier. En forskel i de overvågede filer vil blive rapporteret, men fravær af forskelle beviser ikke, at der ikke er skrevet andre steder.
 
 ## Installation og gendannelse
@@ -99,7 +118,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/kontroller_loaderobservation_ppc.py
 (cd loaderobservation/artefakter && sha256sum -c SHA256SUMS)
 ```
 
-Resultatet er 18 portable tilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. [CI-kørsel 53281187437](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53281187437) har bekræftet samme forløb på den fastlåste byggeværktøjskæde, herunder `boot-observation.dol: OK`. De fastlåste raw-adresser for destinationsscriptet og den diagnostiske DOL er efter push hentet igen og har bestået de dokumenterede SHA256-kontroller.
+Resultatet er 18 eksisterende portable tilfælde plus fire nye skrivevejstilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. Testrunneren meldte `LoaderSkrivevejtests: 4 tilfælde OK`; den lokale devkitPPC-kontrol bekræftede de uændrede kald ved `0x80beba10`, `0x80beba50` og `0x80beba74` samt hele `FindConfig()`-området. [CI-kørsel 53281187437](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53281187437) har bekræftet det tidligere forløb på den fastlåste byggeværktøjskæde, herunder `boot-observation.dol: OK`. De fastlåste raw-adresser for destinationsscriptet og den diagnostiske DOL er efter push hentet igen og har bestået de dokumenterede SHA256-kontroller.
 
 Kompilering, tests og disassemblering beviser ikke fysisk start, normal retur, filskrivebeskyttelse eller at den analyserede fil er den aktivt anvendte loader.
 

@@ -163,6 +163,8 @@ Den efterfølgende offline maskinkodeanalyse præciserer aliasspørgsmålet. Ref
 
 Den efterfølgende fastlåste kildekontrol viser også, at loaderens `FindConfig()` bruger `apps/` før `config/` og `stat()` før en eventuel anden løkke med `fopen(..., "wb")` og `CreateSubfolder()`. `Settings.Load()` kan derfor have et tidligt betinget skriveforsøg, før de tre sene skriveblokker i loaderobservationsudkastet. Dette er et statisk risikofund, ikke en fysisk observation af en skrivning. Den nye `scripts/start_chain_model.py` tester hændelsesrækkefølgen uden filadgang, og den fysiske procedure er stadig ikke godkendt.
 
+Den efterfølgende PowerPC-kontrol har lokaliseret de faktiske kald i både original og diagnostik: `Settings.Load()` ved `0x80b99620` kalder `0x80beef0c`, som kalder `FindConfig()` ved `0x80beb828`. De to `"wb"`-kald ligger ved `0x80beba10` og `0x80beba74`, mens `CreateSubfolder()` kaldes ved `0x80beba50`. Hele `FindConfig()`-området `0x80beb828`–`0x80bebac4` er uændret i diagnostikken, og `scripts/loader_write_map.py` kontrollerer det ved devkitPPC-kørslen. En blokering med blot `nop` er ikke tilstrækkelig, fordi returværdien bruges til `found` og lukning, og mappekaldet er separat. Dette er statisk kodebevis, ikke fysisk udførelse eller en godkendt rettelse.
+
 ### Fysisk NANDkontrol med direkte ISFS-læsning
 
 Den første NANDkontrol-version blev installeret på `/run/media/cric/disk` efter valget `Ny installation på disk` og blev startet fra Homebrew Channel. Artefaktcommit var `c9f62bbb9f99e951e1deffb17626d83481104932`, DOL SHA256 `5a9c47345932f3cff814fd138ef49731240f5bfe4051f113dd1d57b114de0732` og metadata-SHA256 `c424cd7964c184a1950c234e3627fe742fe37e1b7b0e14f901608b7efcff4235`. De fire modtagne sider er registreret her:

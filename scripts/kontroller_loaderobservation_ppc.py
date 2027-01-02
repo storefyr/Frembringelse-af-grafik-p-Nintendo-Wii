@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 import loaderobservation as observation
+import loader_write_map as write_map
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL_COMMIT = "d35b016c5705aef7ffa105ae0a0b1022b7c8306d"
@@ -137,6 +138,7 @@ def main():
         repository_artifact = ROOT / "loaderobservation" / "artefakter" / "boot-observation.dol"
         if diagnostic != repository_artifact.read_bytes():
             raise ControlError("Den gengenererede DOL afviger fra det versionsstyrede artefakt")
+        write_map.verify_unchanged(original, diagnostic)
         if usb_calls(original) != [0x80B99BDC, 0x80B99E60]:
             raise ControlError("Originalens to USBSpinUp-kald blev ikke genkendt")
         if usb_calls(diagnostic) != [0x80B99BDC]:
@@ -183,6 +185,8 @@ def main():
     print(f"Reproduktion-SHA256: {observation.DIAGNOSTIC_SHA256} (byteidentisk)")
     print("DIAG1, DIAG2, dynamisk IOS-visning og stopbarrierer: OK")
     print("60 sekunders visning, normal retur og tre statiske skriveblokker: OK")
+    print("Skrivekald: 0x80beba10, 0x80beba74; CreateSubfolder: 0x80beba50 (uændrede)")
+    print("Settings.Load()->FindConfig() og funktionsområde: STATISK BEKRÆFTET; fysisk gren: IKKE KONTROLLERET")
     print("Fysisk eksekvering og filskrivebeskyttelse: IKKE KONTROLLERET")
     print("Licensgennemsyn og fysisk procedure: IKKE GODKENDT")
     return 0
