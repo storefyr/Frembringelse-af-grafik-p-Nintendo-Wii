@@ -164,15 +164,35 @@ SD-kandidaten er dermed en reel **fallback-kandidat** i referenceforwarderens mo
 
 Det eksisterende skrivebeskyttede script `scripts/loader_start_kontrol.py` medtager nu `update_path` i sin filtrerede konfigurationsvisning. Tidligere versioner viste ikke dette afgørende felt.
 
+## Loaderens separate konfigurationssøgning
+
+Den fastlåste loaderkilde ved commit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` viser en anden søgning end forwarderen. `source/settings/CSettings.cpp` har SHA256 `f4fb59d330ed1eccbf4165fd754fe237cd72582b563306edde12d8d0988dac3f`, og `source/FileOperations/fileops.cpp` har SHA256 `a85f667c0a844aa02768b3b2ffbc59518dcd1e30f98fa6542956d22e98a7593c`.
+
+`CSettings::FindConfig()` gennemløber `sd`, `usb1` gennem `usb8`. For hver enhed kontrolleres først:
+
+```text
+%s:/apps/usbloader_gx/GXGlobal.cfg
+%s:/config/GXGlobal.cfg
+```
+
+`CheckFile()` bruger `stat()` og er dermed et eksistenstjek af stien, ikke en kontrol af læsbarhed, filtype eller konfigurationsindhold. Forwarderen bruger derimod filåbning til læsning og søger `config/` før `apps/`. De to komponenter kan derfor vælge forskellige konfigurationer, selv når begge finder filer på samme logiske enhed.
+
+Hvis første løkke ikke finder nogen sti, fortsætter `FindConfig()` med en anden løkke over samme enheder. Den prøver først `apps/usbloader_gx/GXGlobal.cfg` med `fopen(..., "wb")`. Hvis det fejler, kaldes `CreateSubfolder()` for `config/` og derefter `fopen(..., "wb")` for `config/GXGlobal.cfg`. `"wb"` kan oprette eller afkorte en fil. Dermed kan både mappe og fil ændres på mediet, før loaderen har læst en gyldig konfiguration. Returværdien fra `CreateSubfolder()` bruges ikke til at stoppe det efterfølgende filkald.
+
+`CSettings::Load()` ignorerer returværdien fra `FindConfig()`, kalder `SetDefault()` og forsøger derefter at åbne den sti, som `FindConfig()` efterlader i `ConfigPath`, til læsning. `ValidVersion()` kræver revision mindst `1031`. En nyoprettet tom fil kan derfor være resultatet af et skriveforsøg, mens `Load()` samtidig returnerer `false`. `StartUpProcess::Execute()` kalder desuden `MountSD()`, `USBSpinUp()` og `MountAllUSB(false)` før `Settings.Load()`; en senere IOS-genindlæsning kan følge efter konfigurationsindlæsningen.
+
+`scripts/start_chain_model.py` kører forwarder- og loadermodellerne på samme syntetiske scenarie med separate hændelseslogge for `stat`, `mkdir`, `write` og læsning. Feltet `loader_path_in_forwarder_reads` er kun en tekstsammenligning af stier, ikke et bevis for fysisk filidentitet. Modellen udfører ingen filadgang og beviser ikke, at en skrivevej er nået på Wii’en. Den viser derimod, hvorfor de tre sene skriveblokker i loaderobservationsudkastet ikke er en fuldstændig skrivebeskyttelse.
+
 ## Reproducerbar offlinekontrol
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_forwarder_start.py
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_forwarder_usb_model.py
+PYTHONDONTWRITEBYTECODE=1 python3 tests/test_start_chain_model.py
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_loader_start_kontrol.py
 ```
 
-`scripts/forwarder_start_model.py` indeholder den deterministiske model og en valgfri skrivebeskyttet medieadgang. `scripts/forwarder_usb_model.py` indeholder den separate MBR-kandidatmodel og udvælgeren for første succesfulde lagerenhed. Dens fem tests kontrollerer faste MBR-postnumre, little-endian LBA, afvisning af korte sektorer og stop ved første succes. Den aflæser ingen medier og tildeler ingen fysisk port. Et medie kortlægges med forwarderens logiske enhedsnavn:
+`scripts/forwarder_start_model.py` indeholder den deterministiske model og en valgfri skrivebeskyttet medieadgang. `scripts/forwarder_usb_model.py` indeholder den separate MBR-kandidatmodel og udvælgeren for første succesfulde lagerenhed. Dens fem tests kontrollerer faste MBR-postnumre, little-endian LBA, afvisning af korte sektorer og stop ved første succes. Den aflæser ingen medier og tildeler ingen fysisk port. `scripts/start_chain_model.py` tilføjer seks testtilfælde for loaderens konfigurationsprioritet, versionskontrol og betingede skriveforsøg. Et medie kortlægges med forwarderens logiske enhedsnavn:
 
 ```bash
 python3 scripts/forwarder_start_model.py \
@@ -182,4 +202,4 @@ python3 scripts/forwarder_start_model.py \
 
 Kortlægningen er kun en analyseangivelse. En ikke kortlagt enhed markeres som ikke aflæst, og resultatet markeres som betinget. Scriptet åbner kun filer til læsning, følger ikke symbolske links og opretter, ændrer eller sletter ingen filer.
 
-Modellen dækker de identificerede stivalg og filåbningsforsøg. Den gengiver ikke alle konfigurationsparserens længdegrænser, tegnkodning eller sjældne fejlveje. Den modellerer heller ikke IOS-genindlæsning, USB-montering, startargumenter, Priiloader, loaderens senere `Settings.Load()` eller den fysiske startkæde. Et modelresultat må derfor ikke rapporteres som en fysisk loaderbeståelse eller som identifikation af den aktive `boot.dol`.
+Forwardermodellen dækker de identificerede stivalg og filåbningsforsøg. Startkædemodellen dækker desuden loaderens konfigurationssøgning, versionskontrol og synlige skriveforsøg med testdobler. Ingen af modellerne gengiver alle parsergrænser, tegnkodning, sjældne fejlveje, IOS-genindlæsning, USB-montering, startargumenter, Priiloader eller den fysiske startkæde. Et modelresultat må derfor ikke rapporteres som en fysisk loaderbeståelse, som identifikation af den aktive `boot.dol` eller som bevis for en udført skrivning.

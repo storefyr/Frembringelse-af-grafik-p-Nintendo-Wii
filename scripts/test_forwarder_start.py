@@ -18,6 +18,12 @@ def main():
         check=True,
     )
     print("Forwarderstarttests: 14 tilfælde OK")
+    subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "test_start_chain_model.py")],
+        cwd=ROOT,
+        check=True,
+    )
+    print("Startkædetests: 6 tilfælde OK")
 
 
 if __name__ == "__main__":
