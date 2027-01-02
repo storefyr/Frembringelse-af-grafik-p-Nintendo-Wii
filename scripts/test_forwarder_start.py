@@ -24,6 +24,12 @@ def main():
         check=True,
     )
     print("Startkædetests: 6 tilfælde OK")
+    subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "test_loader_menu_model.py")],
+        cwd=ROOT,
+        check=True,
+    )
+    print("Loadermenutests: 12 tilfælde OK")
 
 
 if __name__ == "__main__":
