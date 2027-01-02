@@ -1,0 +1,174 @@
+# Loaderobservation for GX-menu2
+
+## Status og beslutningsgrænse
+
+Den stokastiske symbolsyntetisator har forberedt et minimalt observationspatch til den analyserede USB Loader GX-fil. Formålet er at registrere, om kaldstedet `0x80b99e60` nås, og hvilken IOS og revision der er aktiv på observationstidspunktet.
+
+Der er **ikke** installeret noget på den nonstokastiske instans’ medier, og der er **ikke** udført nogen fysisk start. Den præcise procedure i afsnittet »Forslag til fysisk procedure« er et forslag, som kræver separat udtrykkelig godkendelse. Stopporten, prototype A, coversporet og IOS249Kontrol ændres ikke af dette forberedende arbejde.
+
+Artefakten ligger kun på opgavegrenen `vibe/loaderobservation-8e3fdb` til gennemsyn i et udkast til pull request. Den er ikke flettet til `main` og er ikke en frigivelse.
+
+## Fastlåste identiteter
+
+| Emne | Værdi |
+| --- | --- |
+| Original `boot.dol` | 4.887.840 byte |
+| SHA256 for originalen | `9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783` |
+| Commit for originalens bevisgren | `d35b016c5705aef7ffa105ae0a0b1022b7c8306d` |
+| Identificeret upstreamkilde | `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` |
+| Diagnostisk DOL | 4.887.840 byte |
+| SHA256 for diagnostikken | `763c5d9dc7dd26f93eb4a8ef2c147144c54be83337bc6aca317aa070b065478e` |
+| Artefaktcommit | `5179fb0661f111dd8f1906a49779fad2cfd5222c` |
+| Destinationsscriptcommit | `b5fa2cba20741b300e328f4e691c16a5250ce0dc` |
+| SHA256 for destinationsscriptet | `80a30c6d43d81a8f1be83f7cad549b74f6143776ed6d972514e8eb7d124500ea` |
+
+Originalen hentes kun gennem en `raw.githubusercontent.com`-adresse med fuld commit-SHA. Generatorens manifest indeholder 29 instruktionsændringer og to strengændringer. Hver originalbyte kontrolleres før patch, og enhver ændring uden for manifestet afvises.
+
+## Hvad det forbedrede patch gør
+
+1. Det første `USBSpinUp()`-kald ved `0x80b99bdc` bevares.
+2. Det andet kaldsted ved `0x80b99e60` ændres til `DIAG2`-stopkoden. Selve det andet `USBSpinUp()` og den efterfølgende `MountAllUSB(false)` udføres ikke på denne vej.
+3. Den alternative samling ved `0x80b997a4` ændres til `DIAG1`-stopkoden.
+4. Begge stopveje kalder `IOS_GetVersion()` og `IOS_GetRevision()` på selve observationstidspunktet. Resultatet vises gennem loaderens eksisterende `SetTextf()` og er derfor ikke afhængigt af registre, som tilfældigvis har overlevet tidligere kald.
+5. Markøren vises i 60 sekunder. Derefter kaldes loaderens normale `Sys_BackToLoader()` med oprydning. En uendelig løkke beholdes kun som fejlreserve, hvis returfunktionen uventet returnerer.
+6. Uventede returer fra `StartUpProcess::Run()`, hurtigstart og `Sys_LoadMenu()` føres til samme oprydningsvej i stedet for `MainMenu()` eller normal hurtigstart.
+7. Følgende tre skrivekald på den planlagte returvej er erstattet med `nop`:
+
+| Kaldsted | Blokeret funktion |
+| ---: | --- |
+| `0x80b90e10` | `Settings.Save()` gennem `AppCleanUp()` |
+| `0x80b91114` | `GameTitles.WriteCachedTitles()` |
+| `0x80b9154c` | `Playlog_Delete()` på `Sys_BackToLoader()`’s vej |
+
+De tre funktioner er ikke blokeret globalt. Kun de identificerede kaldsteder er ændret.
+
+## Sådan skal resultaterne læses
+
+| Observation | Hvad den betyder | Hvad den ikke beviser |
+| --- | --- | --- |
+| `DIAG2 IOS <version> R<revision>` | Kaldstedet `0x80b99e60` blev nået. Den viste IOS og revision blev aflæst umiddelbart før det andet USB-kald skulle have udført. | At `LoadAppCios()` lykkedes, at USB kunne monteres, eller at det andet `USBSpinUp()` ville have lykkedes. Kaldstedet kan nås også efter en fejlet IOS-genindlæsning. |
+| `DIAG1 IOS <version> R<revision>` | Samlingen `0x80b997a4` blev nået uden forudgående `DIAG2`. Det andet kaldsted blev ikke observeret på denne kørsel. | At ingen IOS-genindlæsning fandt sted, eller præcis hvilken betingelse der sprang det andet kald over. |
+| Anden tekst, ingen markør eller retur uden markør | Observationen er ikke entydig. En anden binærfil, en anden startkæde eller en tidligere fejlvej kan være brugt. | At originalen er fejlfri, at IOS 249 er defekt, eller at USB-maskinellen er defekt. |
+
+Den viste IOS er øjebliksværdien ved stoppet, ikke nødvendigvis IOS under det første USB-forsøg. En markør er derfor et kontrolflowresultat, ikke en komplet USB-diagnose.
+
+## IOS og skrivebeskyttelse
+
+Diagnostikken kan udføre loaderens normale midlertidige IOS-genindlæsning og USB-montering før stoppet. Den installerer eller opgraderer ikke med vilje nogen IOSversion. Aktiv IOS kan derfor ændre sig under kørslen.
+
+**Filskrivebeskyttelse er ikke fysisk bevist.** De tre statiske skriveblokker og den normale oprydning reducerer risikoen, men de tidlige loaderkald og alle bibliotheksinterne skrivninger er ikke fuldt bevist fraværende. En montering kan også opdatere filsystemmetadata.
+
+Destinationsscriptet sikkerhedskopierer og sammenligner alle almindelige filer øverst i `apps/usbloader_gx`. Det hasher ikke rekursivt alle undermapper og ikke andre medier. En forskel i de overvågede filer vil blive rapporteret, men fravær af forskelle beviser ikke, at der ikke er skrevet andre steder.
+
+## Installation og gendannelse
+
+En separat diagnostikappmappe er ikke valgt, fordi loaderens `Resources`- og konfigurationsstier ikke er fuldt afklaret. Forslaget bruger derfor en midlertidig erstatning af:
+
+```text
+/run/media/cric/disk/apps/usbloader_gx/boot.dol
+```
+
+Det genbruger den eksisterende loadermappes ressourcer og konfiguration. Det er ikke bevist, at denne fil tilhører den fysiske startkæde, som fejler mod GX-menu2. En manglende markør kan derfor være uden bevisværdi om den oprindelige fejl.
+
+Før erstatning kræver scriptet den præcise originalhash og diagnostikhash. Det opretter en unik `loaderobservation-backup-…`-mappe og kopierer alle almindelige filer øverst i loadermappen. Symbolske links afvises. Ved gendannelse:
+
+- tilbageføres ændrede eller manglende sikkerhedskopierede filer atomart;
+- flyttes nye almindelige filer til backupmappens `nye-filer` i stedet for at blive slettet;
+- bevares backupmappen og en `efter-gendannelse.json`-rapport;
+- afvises en ukendt nuværende `boot.dol`-hash uden ændringer.
+
+Gendannelse overskriver ændringer i de sikkerhedskopierede topniveaufiler. Derfor må loaderen ikke bruges, og filer må ikke redigeres mellem installation og gendannelse.
+
+## Licens og proveniens
+
+Upstreamdepotet har ingen licensfil i roden på den fastlåste kildecommit og ingen registreret samlet licens i depotsmetadata. De undersøgte kildefiler har forskellige licenshoveder, herunder en udtrykkelig tilladelse til videredistribution i `fileops.cpp` og separate licenser for andre komponenter. Det er ikke tilstrækkeligt til at erklære hele den afledte DOL klareret til videredistribution.
+
+Depotet er offentligt. Den afledte DOL medtages derfor kun i et udkast til pull request, så den kan gennemses teknisk og licensmæssigt, herunder retten til videredistribution. Udkastet er ikke en vurdering af, at rettighederne er klareret. Artefakten må ikke flettes til `main`, frigives som en erstatning for originalen eller videredistribueres som upstream USB Loader GX. Der er ikke pushet noget til `wiidev/usbloadergx`.
+
+## Udførte kontroller
+
+Følgende kontroller er kørt uden fysisk Wii-eksekvering:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_loaderobservation.py
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/kontroller_loaderobservation_ppc.py
+(cd loaderobservation/artefakter && sha256sum -c SHA256SUMS)
+```
+
+Resultatet er 18 portable tilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. CI skal bekræfte samme forløb på den fastlåste byggeværktøjskæde.
+
+Kompilering, tests og disassemblering beviser ikke fysisk start, normal retur, filskrivebeskyttelse eller at den analyserede fil er den aktivt anvendte loader.
+
+## Forslag til fysisk procedure — ikke godkendt
+
+**Hele dette afsnit må ikke udføres uden en separat udtrykkelig godkendelse.** Godkendelsen skal omfatte midlertidig erstatning af loaderfilen, midlertidig IOS-genindlæsning, mulig hård strømafbrydelse som fejlreserve og offentligt gennemsyn af den afledte DOL.
+
+Den nonstokastiske instans skal udføre følgende trin i rækkefølge. Kommandoblokke er skrevet uden `set -e` og uden `exit`, så en fejl ikke lukker terminalen.
+
+### Trin 1: Forbered mediet på Fedora
+
+1. Sluk Wii-konsollen helt.
+2. Tilslut mediet med `apps/usbloader_gx` til Fedora-computeren. Det forventede monteringspunkt er `/run/media/cric/disk`.
+3. Åbn en terminal på Fedora-computeren.
+4. Kør hele denne blok for at hente det fastlåste script, kontrollere dets SHA256 og lave en skrivebeskyttet statuskontrol:
+
+```bash
+script_commit=b5fa2cba20741b300e328f4e691c16a5250ce0dc &&
+script_sha=80a30c6d43d81a8f1be83f7cad549b74f6143776ed6d972514e8eb7d124500ea &&
+script="/tmp/loaderobservation_destination-$script_commit.py" &&
+curl -fsSL "https://raw.githubusercontent.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/$script_commit/scripts/loaderobservation_destination.py" -o "$script" &&
+printf '%s  %s\n' "$script_sha" "$script" | sha256sum -c - &&
+python3 "$script" kontrol --medie /run/media/cric/disk
+```
+
+5. Kontrollér, at uddata viser `Status: ORIGINAL`, `Backupmapper: 0` og `Ingen filer er oprettet, ændret eller slettet`. Hvis noget andet vises, eller kommandoen fejler, må de næste trin ikke udføres. Bevar fejlteksten til den stokastiske symbolsyntetisator.
+
+### Trin 2: Lav backup og midlertidig erstatning
+
+6. Kør kun efter et godkendt procedurvalg:
+
+```bash
+python3 /tmp/loaderobservation_destination-b5fa2cba20741b300e328f4e691c16a5250ce0dc.py installer --medie /run/media/cric/disk --godkend
+```
+
+7. Scriptet henter selv den diagnostiske DOL fra artefaktcommit `5179fb0661f111dd8f1906a49779fad2cfd5222c` og kontrollerer begge hashes. Notér den viste backupmappe og kontrollér `MIDLERTIDIG ERSTATNING KLAR`.
+8. Hvis kommandoen fejler, må Wii ikke startes. Hvis en backupmappe blev vist, køres gendannelse med kommandoen i trin 18. Hvis ingen backupmappe blev oprettet, stoppes forløbet, og fejlteksten sendes til den stokastiske symbolsyntetisator.
+
+### Trin 3: Afmonter og start observationen
+
+9. Kør denne blok for at afmontere mediet, før det flyttes:
+
+```bash
+media=/run/media/cric/disk &&
+source=$(findmnt -T "$media" -n -o SOURCE) &&
+test -n "$source" &&
+printf 'Afmonter %s fra %s\n' "$source" "$media" &&
+udisksctl unmount -b "$source"
+```
+
+10. Hvis blokken fejler, må mediet ikke fjernes. Bevar fejlteksten og stop forløbet.
+11. Flyt mediet tilbage til Wii. Tilslut alle de lagermedier, som normalt bruges ved den fejlfuld start, i deres sædvanlige porte. Foretag ingen portskift.
+12. Tænd Wii og start på **præcis samme måde**, som normalt fører til GX-menu2. Vælg ikke GX-menu1. Ændr ingen indstillinger, og tryk ikke på **B** eller **RESET**.
+13. Vent op til 90 sekunder. Hvis `DIAG1` eller `DIAG2` vises, tages ét fotografi med hele markørteksten og både IOSversion og revision synlige.
+14. Lad markøren stå i 60 sekunder. Loaderen skal derefter selv rydde op og returnere. Tryk ikke på nogen knapper under visningen.
+15. Hvis der ikke kommer en markør inden 90 sekunder, eller skærmen fryser, er den normale retur ikke observeret. Fejlreserven er at holde **Wii-konsollens POWER-knap** inde, indtil konsollen slukker. Brug ikke **RESET** og ikke fjernbetjeningens POWER. En hård afbrydelse kan beskadige FAT-filsystemet og er en væsentlig grund til, at hele proceduren kræver særskilt godkendelse.
+16. Hvis loaderen returnerer til en menu, navigeres der ikke videre. Sluk Wii normalt med et kort tryk på konsollens POWER-knap. Brug ikke loaderen efter observationen.
+
+### Trin 4: Gendan og kontrollér
+
+17. Tilslut mediet med loadermappen til Fedora igen, og vent til det er monteret som `/run/media/cric/disk`. Hvis stien ikke findes, må intet andet medie vælges. Stop og rapportér den viste fejl.
+18. Kør gendannelse og derefter skrivebeskyttet kontrol:
+
+```bash
+script=/tmp/loaderobservation_destination-b5fa2cba20741b300e328f4e691c16a5250ce0dc.py &&
+python3 "$script" gendan --medie /run/media/cric/disk &&
+python3 "$script" kontrol --medie /run/media/cric/disk
+```
+
+19. Kontrollér `GENDANNELSE KLAR`, den viste originalhash for `boot.dol` og efterfølgende `Status: ORIGINAL`. Backupmappen skal bevares og må ikke slettes.
+20. Afmonter mediet med blokken fra trin 9, før det fjernes.
+21. Send ét fotografi af markøren, eller skriv `INGEN MARKØR`, samt uddata fra installation, gendannelse og kontrol. Medtag især listen over gendannede og nye filer. Der skal ikke uploades DOL-filer eller ziparkiver.
+
+## Næste afgrænsning
+
+Før en fysisk godkendelse skal CI og licensgennemsynet være afsluttet. Efter en eventuel observation skal resultatet registreres uden at ophøje det til en USB-grundårsag. Prototype A’s næste tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.

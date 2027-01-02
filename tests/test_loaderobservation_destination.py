@@ -173,6 +173,12 @@ class LoaderObservationDestinationTests(unittest.TestCase):
         self.assertIn(destination.DIAGNOSTIC_SHA256, source)
         self.assertIn(destination.ORIGINAL_SHA256, source)
         self.assertIn("loaderobservation/artefakter/boot-observation.dol", destination.ARTEFAKT_URL)
+        document = (ROOT / "LOADEROBSERVATION.md").read_text(encoding="utf-8")
+        self.assertIn(destination.ARTEFAKT_COMMIT, document)
+        self.assertIn(file_hash(ROOT / "scripts" / "loaderobservation_destination.py"), document)
+        self.assertIn("Forslag til fysisk procedure — ikke godkendt", document)
+        self.assertIn("kommandoen i trin 18", document)
+        self.assertNotIn("kommandoen i trin 8", document)
 
 
 if __name__ == "__main__":
