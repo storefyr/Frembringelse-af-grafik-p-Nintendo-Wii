@@ -40,6 +40,9 @@ jobs:
       - name: Kør portable loaderobservationstests
         run: python3 scripts/test_loaderobservation.py
 
+      - name: Kør portable forwarderstarttests
+        run: python3 scripts/test_forwarder_start.py
+
       - name: Bevar forventede kontrolsummer
         run: |
           cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"

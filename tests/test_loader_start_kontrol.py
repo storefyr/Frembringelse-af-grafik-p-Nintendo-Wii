@@ -152,6 +152,7 @@ class LoaderStartKontrolTests(unittest.TestCase):
             b"LoaderIOS = 249\nUSBPort = 0\nBlockIOSReload = 2\n"
             b"password = hemmelig\nunlockCode = 1234\nPrivateServer = ON\n"
             b"volume = 80\nMountUSBAtLaunch = 1\n"
+            b"update_path = usb1:/apps/usbloader_gx/\n"
         )
         self.assertEqual(
             lines,
@@ -160,6 +161,7 @@ class LoaderStartKontrolTests(unittest.TestCase):
                 ("USBPort", "0"),
                 ("BlockIOSReload", "2"),
                 ("MountUSBAtLaunch", "1"),
+                ("update_path", "usb1:/apps/usbloader_gx/"),
             ],
         )
 

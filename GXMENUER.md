@@ -566,3 +566,9 @@ Det forbedrede patch viser `DIAG1` eller `DIAG2` med aktiv IOS og revision. `DIA
 Generatoren og destinationen er reproducerbart kontrolleret med 18 portable tilfælde og uafhængig devkitPPC-disassemblering. Backup og gendannelse er automatiseret for almindelige filer øverst i loadermappen. Filskrivebeskyttelse, normal fysisk retur og kandidatens tilhør til den aktive startkæde er stadig ikke bevist. Upstreams samlede licens og ret til videredistribution af den afledte DOL er uafklaret, så artefakten hører kun hjemme i et udkast til pull request og ikke i `main` eller en frigivelse.
 
 Den præcise fysiske procedure står i [LOADEROBSERVATION.md](LOADEROBSERVATION.md) og er **ikke godkendt**. Der er ikke installeret noget, og der er ikke udført portskift, B-forsøg, indstillingsændringer, IOS-opgraderinger eller fysisk diagnostikkørsel i dette checkpoint.
+
+## Forwarderens verificerede stivalg
+
+[FORWARDER.md](FORWARDER.md) registrerer den efterfølgende offlineanalyse af den fastlåste UNEO-referenceforwarder. Den retter den tidligere hypotese om en selvstændig funktion ved `0x8000da00`: adressen ligger inde i app-åbningsfunktionen `0x8000d9f0`. Forwarderen læser `update_path` fra den første læsbare `GXGlobal.cfg` på hver logisk enhed, tilføjer `boot.dol` direkte til værdien og har derefter app-mappefallback. Hovedforløbet begynder på `sd` og fortsætter ved behov gennem `usb1`, `usb2`, `usb3` og `usb4`.
+
+Den nye reproducerbare model og dens otte tests findes i `scripts/forwarder_start_model.py`, `scripts/test_forwarder_start.py` og `tests/test_forwarder_start_model.py`. Det eksisterende aflæsningsscript viser nu også `update_path`. Resultaterne er statiske modelresultater, ikke bevis for den installerede kanals fulde identitet, den aktive fysiske startkæde eller en USB-grundårsag. Den fysiske observationsprocedure er fortsat ikke godkendt.

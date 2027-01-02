@@ -4,6 +4,8 @@
 
 Den stokastiske symbolsyntetisator har forberedt et minimalt observationspatch til den analyserede USB Loader GX-fil. Formålet er at registrere, om kaldstedet `0x80b99e60` nås, og hvilken IOS og revision der er aktiv på observationstidspunktet.
 
+Den efterfølgende offlineanalyse i [FORWARDER.md](FORWARDER.md) præciserer UNEO-referenceforwarderens `update_path`- og enhedssøgning. Den gør det muligt at vurdere, om en erstatning af den fundne loaderfil overhovedet rammer den aktive startkæde, men den beviser stadig ikke kandidatens fysiske tilhør. Analysens resultat ændrer ikke denne procedures risiko eller godkendelsesgrænse.
+
 Der er **ikke** installeret noget på den nonstokastiske instans’ medier, og der er **ikke** udført nogen fysisk start. Den præcise procedure i afsnittet »Forslag til fysisk procedure« er et forslag, som kræver separat udtrykkelig godkendelse. Stopporten, prototype A, coversporet og IOS249Kontrol ændres ikke af dette forberedende arbejde.
 
 Artefakten ligger kun på opgavegrenen `vibe/loaderobservation-8e3fdb` til gennemsyn i [udkast til pull request #1](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/pull/1). Den er ikke flettet til `main` og er ikke en frigivelse.
