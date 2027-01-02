@@ -29,9 +29,35 @@ Reference-WAD’ens TMD ved filoffset `0xd00` har title-ID `00010001554e454f`, v
 | `0x8000da00` | Ligger **inde i** funktionen `0x8000d9f0`; det er ikke en selvstændig åbningsfunktion |
 | `0x8007bef0` | Filåbningswrapper brugt med stier og tilstandene `r` og `rb`; efterfølgende kald læser og lukker filen |
 | `0x8008310c` | `strlen`; bruges til at finde endelsen af `update_path`-bufferen |
-| `0x8000d268` | USB-initialiserings-/venteforløb før USB-enhedsløkken; det præcise symbolnavn er ikke bevist |
+| `0x8000d268` | Venter på USB-start og -indstik, læser sektor 0 og behandler fire MBR-poster før USB-enhedsløkken |
+| `0x800d9950` | `WUSB`-interfacetabel med funktioner til start, indstik, sektorlæsning, sektorskrivning, status og lukning |
+| `0x80073e7c` | Maskinkode, som svarer til libogcs `__usbstorage_IsInserted`; den vælger én lagerenhed og én LUN |
+| `0x800718a0` | Maskinkode, som svarer til `USB_GetDeviceList`; den har både V5-lister og en ældre `/dev/usb/oh0`-fallback |
 
 Den tidligere arbejdshypotese om, at `0x8000da00` var en selvstændig funktion, og at forwarderen deriverede en `boot.dol` ved siden af den fundne `GXGlobal.cfg`, er forkastet efter den samlede disassemblering.
+
+### USB-lager og MBR-alias
+
+Interfacetabellen ved `0x800d9950` begynder med bytes `57 55 53 42 00 00 02 03`, altså `WUSB` og featuremasken `0x203`. De efterfølgende funktionspegepinde er `0x800737d4`, `0x80073e7c`, `0x80074250`, `0x800743d8`, `0x80073008` og `0x800738b0`. Den fastlåste libogc-kilde ved commit `20d90e944b83c8991538e88b00b1e5f309428e85` definerer `DEVICE_TYPE_WII_USB` som `WUSB` og har samme `DISC_INTERFACE`-layout. Kilden bruges til at identificere de allerede aflæste kaldmønstre; den beviser ikke i sig selv, at reference-DOL’en er bygget fra netop dette commit.
+
+Den tilsvarende `__usbstorage_IsInserted()` har én statisk `__usbfd`, én `__lun` og én `__mounted`-tilstand. Den kalder `USB_GetDeviceList()` med plads til otte enheder og klassen `USB_CLASS_MASS_STORAGE` (`0x08`), og den stopper ved første enhed og LUN, som kan åbnes og monteres. I reference-DOL’en ses det tilsvarende kald ved `0x80073f1c` til `0x800718a0` med argumentværdierne `8`, `8` og en tælleradresse. Det understøtter én valgt lagerenhed ad gangen, ikke en fast fysisk portbetegnelse.
+
+Funktionen ved `0x800718a0` indeholder desuden den ældre fallback til `/dev/usb/oh0`, når V5-værten ikke findes. For masselagerklassen kopieres V5-enhederne fra `/dev/usb/ven`; den ældre gren bruger `/dev/usb/oh0`. Begge grene efterlader den fysiske portkobling afhængig af IOS, enheds-ID og monteringsresultat. De gør ikke `usb1` til et generelt synonym for port 0.
+
+Funktionen ved `0x8000d268` kalder interfacets start- og indstiksfunktioner i et retry-forløb og læser derefter sektor 0 med `readSectors(0, 1, buffer)`. Den behandler MBR-posterne på disse offsets:
+
+| MBR-post | Postoffset | Typebyte | LBA-offset | Forwardernavn |
+| --- | ---: | ---: | ---: | --- |
+| 1 | 446 | 450 | 454 | `usb1` |
+| 2 | 462 | 466 | 470 | `usb2` |
+| 3 | 478 | 482 | 486 | `usb3` |
+| 4 | 494 | 498 | 502 | `usb4` |
+
+LBA læses som little-endian med `lwbrx`. Navnene kommer fra adressen `0x800c9838` med tilæg `6`, `12`, `18` og `24`. En tom MBR-post bliver derfor ikke kompaktet bort, så en senere post beholder sit eget nummer. Filsystem- og signaturgrenene samt monteringskaldens returværdier afgør, om en kandidat faktisk bliver tilgængelig. Den nye model `scripts/forwarder_usb_model.py` registrerer derfor kun MBR-kandidater og første succesfulde monteringsvalg, ikke en fysisk port eller en garanteret montering.
+
+Loaderens senere `DeviceHandler` er en separat nummerering. Dens kilde ved commit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` har `DeviceName`-værdierne `sd`, `usb1` gennem `usb8`, og `MountUSB(pos)` vælger `DeviceName[USB1 + pos]`. Partitionstællingen summerer port 0 og port 1. Forwarderens MBR-postnavn og loaderens senere partitionsnavn kan derfor have samme tekst uden at være bevist at pege på samme fysiske partition.
+
+De registrerede USB-pinde i port 0 ændrer ikke denne bevisgrænse. Hvis flere lagerenheder eller LUNer er synlige, afhænger forwarderens valg af IOS’ liste og af hvilke enheder der kan monteres. Koblingen fra port 0 til `usb1` er stadig ikke bevist, og der bestilles ingen ny fysisk scanning.
 
 ## Konfiguration og afledt sti
 
@@ -126,7 +152,7 @@ Scenarierne er modelresultater, ikke observationer fra Wii’en. De viser, hvord
 
 ### SD-kortet og den relevante fallbackgren
 
-Med den nye medieoplysning skal `disk` modelleres som `sd`. Hvis port 0 svarer til forwarderens `usb1`, den aflæste app-konfiguration er den første læsbare konfiguration på `sd`, og USB-pinden ikke har en `boot.dol` på den afledte sti, giver modellen dette forløb:
+Med den nye medieoplysning skal `disk` modelleres som `sd`. Hvis den aflæste app-konfiguration er den første læsbare konfiguration på `sd`, og den afledte `usb1`-sti ikke kan åbnes, giver modellen dette forløb:
 
 ```text
 usb1:/apps/usbloader_gx/boot.dol  FEJL
@@ -134,7 +160,7 @@ sd:/apps/usbloader_gx/boot.dol    ÅBNET
 valgt: sd:/apps/usbloader_gx/boot.dol
 ```
 
-SD-kandidaten er dermed en reel **fallback-kandidat** i referenceforwarderens model, ikke den direkte `update_path`-kandidat. Hvis `usb1:/apps/usbloader_gx/boot.dol` findes, vælger modellen i stedet den sti. De tidligere scanninger af `WII`, `WII1` og `CHRISTIAN` fandt ingen loader-`boot.dol` eller `GXGlobal.cfg`. Den nonstokastiske instans har præciseret, at disse kontroller allerede er udført; der bestilles ikke en ny scanning. USB-fil-manglen er dermed et registreret input til modellen. Den fysiske alias-kobling fra port 0 til `usb1`, den installerede forwarders identitet og den faktiske startgren er stadig ikke bevist.
+SD-kandidaten er dermed en reel **fallback-kandidat** i referenceforwarderens model, ikke den direkte `update_path`-kandidat. Hvis `usb1:/apps/usbloader_gx/boot.dol` findes, vælger modellen i stedet den sti. De tidligere scanninger af `WII`, `WII1` og `CHRISTIAN` fandt ingen loader-`boot.dol` eller `GXGlobal.cfg`. Den nonstokastiske instans har præciseret, at disse kontroller allerede er udført; der bestilles ikke en ny scanning. USB-fil-manglen er dermed et registreret input til modellen. Den nye MBR-analyse fjerner ikke fallbackgrenen, men den fjerner grundlaget for at antage, at port 0 automatisk er `usb1`. Den fysiske alias-kobling, den installerede forwarders identitet og den faktiske startgren er stadig ikke bevist.
 
 Det eksisterende skrivebeskyttede script `scripts/loader_start_kontrol.py` medtager nu `update_path` i sin filtrerede konfigurationsvisning. Tidligere versioner viste ikke dette afgørende felt.
 
@@ -142,10 +168,11 @@ Det eksisterende skrivebeskyttede script `scripts/loader_start_kontrol.py` medta
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_forwarder_start.py
+PYTHONDONTWRITEBYTECODE=1 python3 tests/test_forwarder_usb_model.py
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_loader_start_kontrol.py
 ```
 
-`scripts/forwarder_start_model.py` indeholder den deterministiske model og en valgfri skrivebeskyttet medieadgang. Et medie kortlægges med forwarderens logiske enhedsnavn:
+`scripts/forwarder_start_model.py` indeholder den deterministiske model og en valgfri skrivebeskyttet medieadgang. `scripts/forwarder_usb_model.py` indeholder den separate MBR-kandidatmodel og udvælgeren for første succesfulde lagerenhed. Dens fem tests kontrollerer faste MBR-postnumre, little-endian LBA, afvisning af korte sektorer og stop ved første succes. Den aflæser ingen medier og tildeler ingen fysisk port. Et medie kortlægges med forwarderens logiske enhedsnavn:
 
 ```bash
 python3 scripts/forwarder_start_model.py \
