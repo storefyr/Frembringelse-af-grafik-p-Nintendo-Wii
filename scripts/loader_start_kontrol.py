@@ -21,7 +21,7 @@ CONFIG_NOGLER = {
     "usbport", "mountusb", "mountusblaunch", "mountusbatlaunch", "mountusbatboot",
     "usblaunch", "sdmode", "multiplepartitions", "partition", "gamepartition",
     "installpartition", "quickboot", "blockiosreload", "returnto", "homemenu",
-    "silenthomemenu", "bootdevice", "configpath", "devicemode",
+    "silenthomemenu", "bootdevice", "configpath", "devicemode", "updatepath",
 }
 
 

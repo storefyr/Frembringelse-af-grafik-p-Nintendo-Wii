@@ -2,18 +2,37 @@
 
 ## Aktuel status og menuidentitet
 
-Den nonstokastiske instans har præciseret, at der er to USB Loader GX-menuer, som let kan forveksles. **GX-menu1** ligner Wii’ens originale kanalmenu, mens **GX-menu2** er den sædvanlige hovedmenu, som normalt starter automatisk.
+Den nonstokastiske instans har præciseret, at der er to USB Loader GX-menuer, som let kan forveksles. **GX-menu1** er visningen med **bannergrid og NAND-kanaler**, mens **GX-menu2** er hovedmenuen med spillene. Den seneste rapport er, at GX-menu2 ikke længere kan åbnes, og at USB-detektionen for lagerpinden i **port 0** fejler ved valg af GX-menu1.
 
 Den stokastiske symbolsyntetisator fejlidentificerede først `_DSF7453.JPG` som original Wii-menu. Den nonstokastiske instans rettede identifikationen: `_DSF7453.JPG` viser **GX-menu1**, og `_DSF7454.JPG` viser **original Wii-menu**. Menuidentiteten bygger derfor på den nonstokastiske instans’ navigationskontekst og ikke på skærmudseendet alene. Den rettelse fastholdes efter kildeanalysen.
 
 | Menu eller skærm | Nuværende registrering | Bevisgrundlag |
 | --- | --- | --- |
 | Original Wii-menu | `_DSF7454.JPG` | Identificeret af den nonstokastiske instans gennem navigationskonteksten |
-| GX-menu1 | `_DSF7453.JPG` | Identificeret af den nonstokastiske instans; ligner visuelt original Wii-menu |
+| GX-menu1 | `_DSF7453.JPG` | Identificeret af den nonstokastiske instans som bannergrid med NAND-kanaler; ligner visuelt original Wii-menu |
 | GX-menu1 → Settings → Hard Drive Settings | `_DSF7456.JPG` | Direkte synlige settingsfelter og partitionsoplysninger |
-| GX-menu2 | Ikke fotodokumenteret | Den nonstokastiske instans rapporterer, at normal start mod denne menu times ud og returnerer til GX-menu1 |
+| GX-menu2 | Ikke fotodokumenteret | Identificeret af den nonstokastiske instans som spillisten; den kan ikke åbnes i den seneste rapport |
 
-Den rapporterede navigationskæde er **original Wii-menu → GX-menu1 → GX-menu2**. Priiloaders præcise placering i kæden er ikke dokumenteret.
+Den tidligere rapporterede navigationskæde var **original Wii-menu → GX-menu1 → GX-menu2**. Den seneste rapport beskriver i stedet, at forsøget på at komme videre fra GX-menu1 stopper ved fejlet USB-detektion i port 0, så GX-menu2 ikke nås. Det præcise menupunkt, den viste fejltekst og den udførte programvej er ikke registreret. Priiloaders præcise placering i kæden er heller ikke dokumenteret.
+
+## Seneste menuafklaring og kildebaseret overgang
+
+Den nonstokastiske instans har nu bekræftet menuidentiteterne direkte: **GX-menu1 = bannergrid med NAND-kanaler**, og **GX-menu2 = hovedmenu med spil**. Det er en fysisk observation af menuerne, ikke en aflæsning af loaderens interne returværdier. Observationen beviser ikke, om fejlen ligger i USB-initialisering, filsystemsmontering, WBFS, partitionsvalg, DIP eller en anden del af startkæden.
+
+Den fastlåste kilde har to uafhængige indstillinger:
+
+| Indstilling | Betydning | Relevante værdier |
+| --- | --- | --- |
+| `gameDisplay` | Valg af visningsform | `0` = liste, `1` = gitter, `2` = carousel, `3` = bannergrid |
+| `LoaderMode` | Valg af titelkilder | `0x01` = Wii-spil, `0x02` = NAND-kanaler, `0x04` = emuNAND-kanaler, `0x08` = GC-spil |
+
+Visningsknapperne i `GameBrowseMenu::MainLoop()` ændrer kun `gameDisplay` og kalder `ReloadBrowser()` (`source/menu/GameBrowseMenu.cpp:1129-1200`). De ændrer ikke `LoaderMode` og kalder ikke `WBFS_Init()`. Et skift fra bannergrid til liste kan derfor ikke i sig selv ændre NAND-kanaler til Wii-spil. Bannergridknappen kontrollerer desuden, om Systemmenuens ressourcer er indlæst.
+
+Den separate `loaderModeBtn` åbner valget **Select titles sources** med **Wii Games**, **Nand Channels**, **EmuNand Channels** og **GC Games** (`source/menu/GameBrowseMenu.cpp:1286-1327`). Hvis det ændrede valg indeholder `MODE_WIIGAMES`, og `gameList.GameCount() == 0`, kaldes `WBFS_Init(WBFS_DEVICE_USB)`. `GameCount()` er størrelsen af den fulde `FullGameList`, ikke den filtrerede visningsliste (`source/usbloader/GameList.h:14-15`). Ved negativ retur vises **USB Device not initialized.** og **Switching to channel list mode.**, hvorefter `MODE_WIIGAMES` fjernes og `MODE_NANDCHANNELS` sættes. Derefter kaldes `gameList.ReadGameList()`, titelindlæsning, filtrering og `ReloadBrowser()`. Ved ikke-negativ retur kaldes `WBFS_ReInit()` før den samme listenindlæsning. Enumværdierne kommer fra `source/settings/SettingsEnums.h:23-30` og `:197-203`.
+
+Dette er en **kildeforenelig forklaring** på, hvorfor et valg af Wii-spil kan ende i GX-menu1 igen. Det er ikke bevist, at det netop var denne knap eller gren, som den nonstokastiske instans brugte, at den analyserede `boot.dol` var aktiv, eller at `WBFS_Init()` var den fysiske fejl. Den separate opstartsvej `MountGamePartition()` kalder også `WBFS_Init()` før testen på `MODE_WIIGAMES` og kalder derefter `Disc_Init()` uafhængigt af loaderens tilstand. Menuobservation alene kan derfor ikke adskille opstartsfejl fra fejl ved et senere titelkildevalg.
+
+Den reproducerbare tilstandsmodel i [scripts/loader_menu_model.py](scripts/loader_menu_model.py) og [tests/test_loader_menu_model.py](tests/test_loader_menu_model.py) kontrollerer disse kildegrene offline. Modellen er ikke et fysisk bevis og dækker ikke alle indirekte kald, rettighedsspærringer eller bibliotekssideeffekter. Den aktuelle `GXGlobal.cfg` var ikke tilgængelig i sandbox under dette checkpoint, så ingen ny konfigurationshash er sammenlignet. Der bestilles ingen fysisk start, indstillingsændring, portskift eller ny diagnostik.
 
 ## Registrerede bilag
 
@@ -141,6 +160,7 @@ e25c4e5  f4fb59d330ed1eccbf4165fd754fe237cd72582b563306edde12d8d0988dac3f  sourc
 e25c4e5  d28d71e62cacea7f622eb1f808684b86b1bb63d8d46556c09e5734c36ce3daf6  source/settings/SettingsEnums.h
 e25c4e5  4a8526be8ba4628c379b2c5036ad2980430f8b4102da030f8b7b81c95134576c  source/usbloader/MountGamePartition.cpp
 e25c4e5  1196caeff3bd3f153a8ab82ab6c17fd9a5022f6055a3929a0ddb9cbf93171c89  source/usbloader/GameList.cpp
+e25c4e5  d9573678cc356270a58d80991abdb94d0daf76f230c498fa30b1ba4498336742  source/usbloader/GameList.h
 e25c4e5  396103d93e80e6d2bba33b49e1eef7517e8e7cb1e69abcb66849fcea5eb7b691  source/menu/GameBrowseMenu.cpp
 e25c4e5  66c4bcddaec4f28fac9664ff3826d8302feec9c554b7db6de52e92045a0c46fa  source/sys.cpp
 e25c4e5  60998768f760cd80720738f7ed2409d694488878611912ce7586e21f587bc4ea  source/settings/menus/GlobalSettings.cpp
@@ -183,6 +203,7 @@ Den tilhørende konfigurationsfil viser:
 LoaderIOS = 249
 cios = 249
 quickboot = 0
+update_path = usb1:/apps/usbloader_gx/
 partition = 0
 returnTo = 554e454f
 HomeMenu = 1
@@ -192,7 +213,7 @@ USBAutoMount = 1
 BlockIOSReload = 2
 ```
 
-Dette er fundne filer, ikke et bevis for den aktive startkæde. `meta.xml` alene identificerer ikke DOL’ens kildeversion. De to leverede binærfiler er derimod kontrolleret direkte fra bevisgrenens commit:
+Dette er fundne filer, ikke et bevis for den aktive startkæde. Den efterfølgende skrivebeskyttede aflæsning viste `update_path = usb1:/apps/usbloader_gx/`. Den nonstokastiske instans har efterfølgende oplyst, at `/run/media/cric/disk` er SD-kortet i Wii’ens front, mens `WII`, `WII1` og `CHRISTIAN` er USB-lagerpinde i port 0. Hvis netop SD-konfigurationen læses af referenceforwarderen, bliver den første afledte sti derfor `usb1:/apps/usbloader_gx/boot.dol`. Hvis den sti fejler, viser modellen, at `sd:/apps/usbloader_gx/boot.dol` kan åbnes gennem app-fallback. Det gør SD-filen til en relevant fallback-kandidat under disse forudsætninger, men beviser stadig ikke den fysiske startgren eller at port 0 entydigt svarer til forwarderens `usb1`. Loaderens senere `USBPort = 0` er et separat felt. `meta.xml` alene identificerer ikke DOL’ens kildeversion. De to leverede binærfiler er derimod kontrolleret direkte fra bevisgrenens commit:
 
 ```text
 9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783  boot.dol
@@ -294,7 +315,7 @@ Standardværdien i `CSettings::SetDefault()` er derimod `LoaderMode = MODE_WIIGA
 
 Der er også en vigtig modforklaring på en for hurtig årsagskonklusion. `MountGamePartition()` kalder `WBFS_Init()` **før** testen på `MODE_WIIGAMES` og kalder derefter `Disc_Init()` uafhængigt af loaderens tilstand. Selv med `LoaderMode = 2` må WBFS- og DIP-aktivitet derfor ikke beskrives som sprunget over.
 
-Endelig kan filen være blevet ændret efter fejlen. Ved en WBFS-initialiseringsfejl med Wii-spil aktiv fjerner kilden `MODE_WIIGAMES` og sætter `MODE_NANDCHANNELS`. `ExitApp()` kalder `AppCleanUp()`, som kalder `Settings.Save()` ved sin første oprydning; også `GlobalSettings`-destruktøren gemmer indstillingerne. Den uploadede `LoaderMode = 2` kan derfor være et senere gemt resultat af et reserveforløb eller en menuafslutning, ikke nødvendigvis den tilstand, der startede fejlen. `FindConfig()` søger desuden enhederne fra SD mod `MAXDEVICES` og prøver både `apps/usbloader_gx/` og `config/`; den fundne sti på USB beviser ikke, at netop denne kopi vandt søgningen. Det første USB-forsøg ligger før `Settings.Load()`.
+Endelig kan filen være blevet ændret efter fejlen. Ved en WBFS-initialiseringsfejl med Wii-spil aktiv fjerner kilden `MODE_WIIGAMES` og sætter `MODE_NANDCHANNELS`. `ExitApp()` kalder `AppCleanUp()`, som kalder `Settings.Save()` ved sin første oprydning; også `GlobalSettings`-destruktøren gemmer indstillingerne. Den uploadede `LoaderMode = 2` kan derfor være et senere gemt resultat af et reserveforløb eller en menuafslutning, ikke nødvendigvis den tilstand, der startede fejlen. `FindConfig()` søger desuden enhederne fra SD mod `MAXDEVICES` og prøver `apps/usbloader_gx/` før `config/` på hver enhed. `CheckFile()` er et `stat()`-tjek, ikke en læse- eller gyldighedskontrol. Hvis ingen sti findes, kan en anden løkke åbne `GXGlobal.cfg` med `"wb"` og kalde `CreateSubfolder()` for `config/`; den præcise rækkefølge og testmodellen står i [FORWARDER.md](FORWARDER.md). Den fundne sti på USB beviser ikke, at netop denne kopi vandt søgningen. Det første USB-forsøg ligger før `Settings.Load()`.
 
 De to historier kan ikke skelnes offline:
 
@@ -523,7 +544,7 @@ For `returnTo` opløses teksten gennem `NandTitles.FindU32()`. `GameBooter` brug
 
 | Hypothese | Hvorfor den er forenelig | Hvad der mangler |
 | --- | --- | --- |
-| GX-menu1 er loaderens `BANNERGRID_MODE` med NAND-kanaler, mens GX-menu2 er den normale Wii-spilliste | Fælles System Menu-ressourcer, `Games:`-tekst, indstillingsknap, den rapporterede visuelle lighed samt uploadet `gameDisplay = 3` og `LoaderMode = 2` | Aktiv binærfil, om denne konfiguration var aktiv på observationstidspunktet, og fotodokumentation af GX-menu2 |
+| Kildekoblingen mellem de nu bekræftede menuidentiteter og `BANNERGRID_MODE`/`MODE_NANDCHANNELS` | Den nonstokastiske instans har direkte identificeret GX-menu1 som bannergrid med NAND-kanaler og GX-menu2 som spillisten; kilden og uploadet `gameDisplay = 3` samt `LoaderMode = 2` passer til denne identitet | Aktiv binærfil og om netop denne konfiguration var aktiv på observationstidspunktet |
 | En HDD-timeout efterfølges af `WBFS_Init()`-fejl og intern overgang til GX-menu1 | Både `r1272` og det identificerede `e25c4e5b4…`-spor fortsætter efter timeout og kan derefter skifte til `MODE_NANDCHANNELS` uden ekstern System Menu-retur | Faktisk partitionsantal, `WBFS_Init()`-resultat og observation af fejlmeddelelsen |
 | Den uploadede NAND-tilstand er gemt efter et tidligere reserveforløb | WBFS-fejl kan sætte `MODE_NANDCHANNELS`, og `ExitApp()` gemmer derefter indstillingerne gennem `AppCleanUp()` | En tidligere konfigurationsversion eller et tidsstemplet hændelsesforløb, som adskiller årsag fra senere gemning |
 | Første USB-forsøg sker under entry-IOS, og et andet forsøg følger efter genindlæsning til IOS 249 | Den analyserede `boot.dol` har maskinkodeverificerede kald ved `0x80b99bdc` og `0x80b99e60` med `Settings.Load()` og betinget IOS-genindlæsning mellem dem; `LoadAppCios()` tester ikke USB | At den fysiske kørsel brugte denne fil og gren samt faktiske argumenter, AHB-tilstand, entry-IOS, begge `USBSpinUp()`-resultater og IOS-returværdier |
@@ -553,6 +574,22 @@ Ingen af hypoteserne er ophøjet til grundårsag. Især må den interne kanallis
 
 Den offline statiske analyse er udvidet med begge de leverede DOL-filer. For `boot.dol` er bygningsidentiteten nu verificeret som revision `1272` med commit-ID `e25c4e5`, svarende til kildecommit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb`. Beviset består af DOL-data, disassemblerede returfunktioner, versionskonstruktørens kald og den fastlåste kilde. Den uploadede `meta.xml` kan desuden genskabes byteidentisk fra dette commits byggescript. `boot_non480pfix.dol` er registreret separat som en ældre `r1272`-familiebygning med uafklaret præcist commit.
 
-Hard Drive Settings beviser fortsat ikke montering, og `r1283` er ikke præcist bevis for den viste `r1272 mod`. NAND-kanaler i `BANNERGRID_MODE` er et stærkt betinget spor for GX-menu1, men `ExitApp()` kan have gemt netop denne tilstand efter en tidligere fejl. Maskinkodeanalysen verificerer nu, at den analyserede `boot.dol` har to mulige USB-forsøg med `Settings.Load()` og betinget IOS-genindlæsning mellem dem. Det er stadig ikke dokumenteret, om den fysiske kørsel brugte filen eller grenen. Hverken den aktive startkæde, den oprindelige starttilstand eller de faktiske IOS-/USB-returværdier er dokumenteret, og ingen hypotese er ophøjet til grundårsag.
+Hard Drive Settings beviser fortsat ikke montering, og `r1283` er ikke præcist bevis for den viste `r1272 mod`. Menuidentiteterne er nu direkte bekræftet af den nonstokastiske instans, men koblingen til den analyserede binærfil og den aktive konfiguration er stadig betinget. `ExitApp()` kan have gemt NAND-tilstanden efter en tidligere fejl. Maskinkodeanalysen verificerer, at den analyserede `boot.dol` har to mulige USB-forsøg med `Settings.Load()` og betinget IOS-genindlæsning mellem dem. Det er stadig ikke dokumenteret, om den fysiske kørsel brugte filen eller grenen. Hverken den aktive startkæde, den oprindelige starttilstand eller de faktiske IOS-/USB-returværdier er dokumenteret, og ingen hypotese er ophøjet til grundårsag.
 
 Der bestilles derfor **ingen fysisk handling** i dette checkpoint: ingen portskift, B-forsøg, indstillingsændringer, IOS-genindlæsning, formatering, systemopdatering, cIOS-opgradering, ny diagnostik, yderligere DOL-upload, `arguments.txt` eller fysisk kørsel af IOS249Kontrol. En senere fysisk skelnen kræver et separat udtrykkeligt valg og bør målrettes ét af de uafklarede trin ad gangen. Dette checkpoint er offline statisk identifikation og kontrolflowanalyse, ikke en fysisk USB-rettelse eller en ny Wii-validering.
+
+## Forberedt observation af det andet USB-kaldsted
+
+[LOADEROBSERVATION.md](LOADEROBSERVATION.md) er det nyere, gældende checkpoint for et minimalt observationspatch. Det afløser ikke de historiske råobservationer, men præciserer den mulige næste fysiske skelnen. Den diagnostiske DOL har SHA256 `763c5d9dc7dd26f93eb4a8ef2c147144c54be83337bc6aca317aa070b065478e` og artefaktcommit `5179fb0661f111dd8f1906a49779fad2cfd5222c`.
+
+Det forbedrede patch viser `DIAG1` eller `DIAG2` med aktiv IOS og revision. `DIAG2` betyder udelukkende, at kaldstedet `0x80b99e60` blev nået; det andet `USBSpinUp()` udføres ikke, og hverken IOS-genindlæsning eller USB-montering er dermed bevist som vellykket. `DIAG1` betyder, at samlingen `0x80b997a4` blev nået uden forudgående `DIAG2`. Begge markører venter 60 sekunder og bruger derefter normal loaderretur. Tre identificerede skrivekald for indstillinger, titelcache og playlog er blokeret statisk på returvejen.
+
+Generatoren og destinationen er reproducerbart kontrolleret med 18 portable tilfælde og uafhængig devkitPPC-disassemblering. Backup og gendannelse er automatiseret for almindelige filer øverst i loadermappen. Filskrivebeskyttelse, normal fysisk retur og kandidatens tilhør til den aktive startkæde er stadig ikke bevist. Upstreams samlede licens og ret til videredistribution af den afledte DOL er uafklaret, så artefakten hører kun hjemme i et udkast til pull request og ikke i `main` eller en frigivelse.
+
+Den præcise fysiske procedure står i [LOADEROBSERVATION.md](LOADEROBSERVATION.md) og er **ikke godkendt**. Der er ikke installeret noget, og der er ikke udført portskift, B-forsøg, indstillingsændringer, IOS-opgraderinger eller fysisk diagnostikkørsel i dette checkpoint.
+
+## Forwarderens verificerede stivalg
+
+[FORWARDER.md](FORWARDER.md) registrerer den efterfølgende offlineanalyse af den fastlåste UNEO-referenceforwarder. Den retter den tidligere hypotese om en selvstændig funktion ved `0x8000da00`: adressen ligger inde i app-åbningsfunktionen `0x8000d9f0`. Forwarderen læser `update_path` fra den første læsbare `GXGlobal.cfg` på hver logisk enhed, tilføjer `boot.dol` direkte til værdien og har derefter app-mappefallback. Hovedforløbet begynder på `sd` og fortsætter ved behov gennem `usb1`, `usb2`, `usb3` og `usb4`.
+
+Den nye reproducerbare model og dens ni tests findes i `scripts/forwarder_start_model.py`, `scripts/test_forwarder_start.py` og `tests/test_forwarder_start_model.py`. Det eksisterende aflæsningsscript viser nu også `update_path`. Resultaterne er statiske modelresultater, ikke bevis for den installerede kanals fulde identitet, den aktive fysiske startkæde eller en USB-grundårsag. Den fysiske observationsprocedure er fortsat ikke godkendt.

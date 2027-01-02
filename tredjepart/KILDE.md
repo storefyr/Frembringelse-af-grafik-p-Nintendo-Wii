@@ -41,3 +41,9 @@ Den direkte PALkontrol henter HackMiis oprindelige skabelon fra:
 HackMii beskriver skabelonen som et lovligt redistribuerbart grundlag for egne projekter. Byggescriptet kontrollerer både den komprimerede fil og den udpakkede ISO før konvertering. PALvarianten dannes direkte fra ISOfilen med kun regionspatch til `EUROPE`.
 
 Depotets eget programmel er dækket af rodlicensen i [LICENSE](../LICENSE). Tredjepartskomponenter beholder deres egne licenser.
+
+## USB Loader GX og loaderobservation
+
+Den analyserede `boot.dol` har SHA256 `9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783` og indlejret commit-ID `e25c4e5`, svarende til upstreamcommit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb`. Originalen blev leveret af den nonstokastiske instans og er registreret separat på bevisgrenen i commit `d35b016c5705aef7ffa105ae0a0b1022b7c8306d`.
+
+Upstreamdepotet har ingen licensfil i roden på det fastlåste commit og ingen registreret samlet licens i depotsmetadata. De undersøgte kilder har forskellige licenshoveder. Det er derfor ikke dokumenteret, at hele den afledte diagnostiske DOL må videredistribueres. [LOADEROBSERVATION.md](../LOADEROBSERVATION.md) registrerer proveniens, tekniske ændringer og det udtrykkelige licensforbehold. Den afledte artefakt med SHA256 `763c5d9dc7dd26f93eb4a8ef2c147144c54be83337bc6aca317aa070b065478e` skal kun gennemses i opgavens udkast til pull request og må ikke flettes til `main`, frigives eller videredistribueres som upstream USB Loader GX. Der er ikke pushet noget til `wiidev/usbloadergx`.

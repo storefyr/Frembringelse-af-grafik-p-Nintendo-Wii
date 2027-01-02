@@ -37,6 +37,12 @@ jobs:
       - name: Kør portable IOS249Kontroltests
         run: python3 scripts/test_ios249kontrol.py
 
+      - name: Kør portable loaderobservationstests
+        run: python3 scripts/test_loaderobservation.py
+
+      - name: Kør portable forwarderstarttests
+        run: python3 scripts/test_forwarder_start.py
+
       - name: Bevar forventede kontrolsummer
         run: |
           cp artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-SHA256SUMS"
@@ -45,6 +51,7 @@ jobs:
           cp nandkontrol/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-nandkontrol-SHA256SUMS"
           cp tmdeksport/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-tmdeksport-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-tmdeksport-SHA256SUMS"
           cp ios249kontrol/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-ios249kontrol-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-ios249kontrol-SHA256SUMS"
+          cp loaderobservation/artefakter/SHA256SUMS "$RUNNER_TEMP/forventet-loaderobservation-SHA256SUMS" 2>/dev/null || touch "$RUNNER_TEMP/forventet-loaderobservation-SHA256SUMS"
 
       - name: Byg alle artefakter med fastlåste pakker
         run: |
@@ -67,6 +74,9 @@ jobs:
 
       - name: Kontroller loaderpatch med devkitPPC
         run: python3 scripts/kontroller_loaderrettelse_ppc.py
+
+      - name: Kontroller loaderobservation med devkitPPC
+        run: python3 scripts/kontroller_loaderobservation_ppc.py
 
       - name: Genvind filrettigheder
         if: always()
@@ -109,4 +119,10 @@ jobs:
             git diff --exit-code -- ios249kontrol/artefakter
           else
             echo "Ingen tidligere IOS249Kontrol-kontrolsummer at sammenligne med."
+          fi
+          if [ -s "$RUNNER_TEMP/forventet-loaderobservation-SHA256SUMS" ]; then
+            (cd loaderobservation/artefakter && sha256sum -c "$RUNNER_TEMP/forventet-loaderobservation-SHA256SUMS")
+            git diff --exit-code -- loaderobservation/artefakter
+          else
+            echo "Ingen tidligere loaderobservationskontrolsummer at sammenligne med."
           fi
