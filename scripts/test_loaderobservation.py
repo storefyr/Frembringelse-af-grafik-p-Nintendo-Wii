@@ -20,6 +20,12 @@ def main():
         check=True,
     )
     print("LoaderSkrivevejtests: 17 tilfælde OK")
+    subprocess.run(
+        [sys.executable, str(ROOT / "tests" / "test_loaderdiagnostikkrav.py")],
+        cwd=ROOT,
+        check=True,
+    )
+    print("Loaderdiagnostikkravtests: 10 tilfælde OK")
 
 
 if __name__ == "__main__":
