@@ -133,7 +133,9 @@ r1272  b6510a6c1bd1b53d34d6d8aef1d5c380a2f749fbb02d0a4df50130e22c9ea2aa  source/
 r1272  dafd7ade2359dd12c973cd9fec9075d4ad3082b9e3fc93a3c88e79d0c0561098  source/patches/gamepatches.c
 r1272  dfd03ca70cc86cb17c45e009c04cbed88417a382f740530abe188daf135a7a5c  source/lstub.cpp
 e25c4e5  6ee655361ed0632682df72a2cfb3eaf4e2d92f9c30155be62373d9fb599f5134  source/StartUpProcess.cpp
+e25c4e5  fd1de08f09ed257cc698bcae5b0571e8043e2814c1292063c60cb46c1b161490  source/StartUpProcess.h
 e25c4e5  2d3fbcd0295f7ed052882ba230567fe8310388ba89affc6dcacb84e170ad171a  source/main.cpp
+e25c4e5  771c7ed94ea6d61158e9c2f94ab345e62eeeede8ff5c83a5e7737ce24847e4c1  source/menu.cpp
 e25c4e5  f29314aebbdd472f3ef164008c9e434ad53b04afbcbbc8cc255e923d94465406  source/system/IosLoader.cpp
 e25c4e5  f4fb59d330ed1eccbf4165fd754fe237cd72582b563306edde12d8d0988dac3f  source/settings/CSettings.cpp
 e25c4e5  d28d71e62cacea7f622eb1f808684b86b1bb63d8d46556c09e5734c36ce3daf6  source/settings/SettingsEnums.h
@@ -347,9 +349,76 @@ Den identificerede kilde ændrer den relevante opstartsmodel i forhold til `r127
 4. Efter `Settings.Load()` kan betingelsen `Settings.LoaderIOS != IOS_GetVersion() && !isWiiVC && !Settings.UseArgumentIOS` føre til, at enhederne nedlægges, `LoadAppCios(Settings.LoaderIOS)` kaldes, og SD/USB monteres igen. Også dette andet `USBSpinUp()`-resultat ignoreres.
 5. `IosLoader::LoadAppCios()` returnerer straks `0`, hvis den aktive IOS allerede er den ønskede. Ellers afprøves prioritetslisten `{ ios, 249, 250, 222, 223, 245, 246, 247, 248 }`, og en vellykket genindlæsning opdaterer `Settings.LoaderIOS`. Funktionen tester **ikke USB-funktionen** efter genindlæsningen.
 
-Det giver en konkret, kildeforenelig totrinshypotese: Hvis den indledende genindlæsning springes over, kan første USB-forsøg ske under entry-IOS, hvorefter konfigurationsfilens `LoaderIOS = 249` udløser en genindlæsning og et andet USB-forsøg. En fejl i det andet forsøg kan give den rapporterede 20-sekunders venten, uden at `LoadAppCios()` har opdaget den, fordi dens eget kald allerede returnerede succes. Den separate NANDkontrol målte IOS 58 under Homebrew Channel, ikke nødvendigvis loaderens IOS på fejltidspunktet. De faktiske startargumenter, AHB-tilstand, IOS-returværdier og USB-resultater er derfor stadig ikke dokumenteret, og totrinsforløbet er ikke ophøjet til grundårsag.
+Det giver en konkret totrinsmodel: Hvis den indledende genindlæsning springes over, kan første USB-forsøg ske under entry-IOS, hvorefter konfigurationsfilens `LoaderIOS = 249` kan udløse en genindlæsning og et andet USB-forsøg. Den efterfølgende maskinkodeanalyse verificerer, at den leverede `boot.dol` faktisk indeholder begge grene. En fejl i det andet forsøg kan give den rapporterede 20-sekunders venten, uden at `LoadAppCios()` har opdaget den, fordi dens eget kald allerede returnerede succes. Den separate NANDkontrol målte IOS 58 under Homebrew Channel, ikke nødvendigvis loaderens IOS på fejltidspunktet. De faktiske startargumenter, AHB-tilstand, IOS-returværdier, USB-resultater og den fysisk udførte gren er derfor stadig ikke dokumenteret, og totrinsforløbet er ikke ophøjet til grundårsag.
 
 Samme identificerede kilde bekræfter enumværdierne `MODE_NANDCHANNELS = 0x02` og `BANNERGRID_MODE = 3`, NAND-filtreringen, `GuiBannerGrid` og `Settings.Save()` ved oprydning. Der er dog en væsentlig forskel i `MountGamePartition()`: Efter succesfuld `WBFS_Init()` kaldes `WBFS_OpenAll()` ved `MultiplePartitions` uden en omsluttende `MODE_WIIGAMES`-test, mens partitionsøgningsgrenen stadig er betinget af Wii-spil. `Disc_Init()` kaldes fortsat uafhængigt. De gamle `r1272`-linjer må derfor ikke overføres uændret til dette kildespor. Tre kontrollerede filer adskiller sig fra det tidligere strengmatch `9cabf089…`: `CSettings.cpp`, `GameList.cpp` og `GameBrowseMenu.cpp`. Forskellene vedrører standardværdi for spilinformation, kategorifiltrering af headercache og en opdateringskontrol; de ændrer ikke de her dokumenterede menu- og USB-grene. Tabellen ovenfor bruger de verificerede hashværdier fra `e25c4e5b4…`.
+
+### Maskinkodeverificeret kontrolflow i `boot.dol`
+
+Den leverede `boot.dol` med SHA256 `9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783` er disassembleret som PowerPC-kode med `powerpc-eabi-objdump` 2.45.1. Strenge er omregnet fra DOL-sektioner til virtuelle adresser, og alle nedenstående instruktioner og kaldmål er kontrolleret maskinelt mod disassembleringen. Dette er **binærfakta om den analyserede fil**, ikke observationer fra den fysiske Wii.
+
+| Funktion | Startadresse | Identifikation |
+| --- | ---: | --- |
+| `StartUpProcess::Run()` | `0x80b9a36c` | Kald fra `main` ved `0x80b98c28`; kalder `ParseArguments()` og `Execute()` |
+| `StartUpProcess::Execute()` | `0x80b994d8` | Kald fra `Run()` ved `0x80b9a39c`; indeholder opstartsstrenge og IOS-/USB-grene |
+| `StartUpProcess::USBSpinUp()` | `0x80b99064` | Indeholder `Waiting for HDD`, 20-sekundersløkken og B-håndteringen |
+| `IosLoader::LoadAppCios()` | `0x80bc8d18` | Samme IOS-sammenligning, prioritetsliste og `ReloadIosSafe()`-forløb som kilden |
+| `MainMenu()` | `0x80b98794` | Kald fra `main` ved `0x80b98c38`; kalder `MountGamePartition(true)` |
+| `MountGamePartition()` | `0x80bd0280` | Indeholder WBFS- og DIP-strenge samt de tilsvarende fejlgrene |
+
+#### Indledende IOS og første USB-forsøg
+
+Den indledende IOS-blok har kald til `LoadAppCios()` ved `0x80b99580` og `0x80b999d0`. Når `UseArgumentIOS == 0`, AHB-ordet ved `0xcd800064` er `-1` (binærkodens `yes`-gren), og `IOS_GetVersion() == 58`, grener instruktionen ved `0x80b99e48` til `SetupPads()` ved `0x80b995ac` og springer den indledende genindlæsning over. Det svarer til kildens betingelse `UseArgumentIOS || !AHBPROT_DISABLED || IOS_GetVersion() != 58`.
+
+Første USB-forsøg er betinget af `USBAutoMount == 1` og `!isWiiVC` ved `0x80b995fc`–`0x80b99604` og `0x80b99bb4`–`0x80b99bc0`. Den efterfølgende kaldsekvens er:
+
+```text
+0x80b99bdc  bl  0x80b99064  USBSpinUp()
+0x80b99be0  bl  0x80bc515c  DeviceHandler::Instance()
+0x80b99be4  li  r4,0
+0x80b99be8  bl  0x80bc57c0  MountAllUSB(false)
+0x80b99620  bl  0x80beef0c  Settings.Load()
+```
+
+Der er ingen betinget gren mellem `USBSpinUp()` og `MountAllUSB(false)`. Returværdien ignoreres derfor, og monteringsforsøget ligger før `Settings.Load()`.
+
+#### Betinget andet USB-forsøg
+
+Efter konfigurationsindlæsningen sammenlignes `LoaderIOS` med `IOS_GetVersion()` ved `0x80b99778`–`0x80b99788`. Grenen kontrollerer derefter `isWiiVC` og `UseArgumentIOS` ved `0x80b9978c`–`0x80b997a0`. Kun når IOS er forskellig, `isWiiVC == 0` og `UseArgumentIOS == 0`, grener `0x80b997a0` til blokken ved `0x80b99d94`:
+
+```text
+0x80b99d94  bl  0x80bc5364  DeviceHandler::DestroyInstance()
+0x80b99da4  bl  0x80c7eafc  Wpad_Disconnect()
+0x80b99dac  bl  0x80bc8d18  IosLoader::LoadAppCios(Settings.LoaderIOS)
+0x80b99e28  bl  0x80bc54bc  DeviceHandler::Instance()->MountSD()
+0x80b99e60  bl  0x80b99064  USBSpinUp()
+0x80b99e64  bl  0x80bc515c  DeviceHandler::Instance()
+0x80b99e68  li  r4,0
+0x80b99e6c  bl  0x80bc57c0  MountAllUSB(false)
+0x80b99e70  bl  0x80b91c50  SetupPads()
+```
+
+Ved `USBAutoMount == 1` kaldes desuden `USBStorage2_Deinit()` gennem grenen ved `0x80b99d98`–`0x80b99da0` og kaldstedet `0x80b99e84`. Også det andet `USBSpinUp()`-resultat ignoreres før `MountAllUSB(false)`.
+
+Hele den disassemblerede `.text`-sektion indeholder præcis to kald til `USBSpinUp()`, nemlig `0x80b99bdc` og `0x80b99e60`. Totrinsforløbet er dermed verificeret som en **mulig kontrolvej i den analyserede binærfil**, ikke længere kun som en kildeforenelig model.
+
+#### Hvad `LoadAppCios()` og `USBSpinUp()` beviser
+
+`LoadAppCios()` kalder `IOS_GetVersion()` ved `0x80bc8d2c` og returnerer `0` gennem grenen ved `0x80bc8d34`, når den ønskede IOS allerede er aktiv. Dens indlejrede byteværdier dekodes til `249, 250, 222, 223, 245, 246, 247, 248`, og `ReloadIosSafe()` kaldes ved `0x80bc8d7c`. Funktionskroppen frem til `0x80bc8dfc` indeholder ingen USB-kald. En succes betyder derfor kun, at IOS-genindlæsningen returnerede succes.
+
+`USBSpinUp()` bruger floatværdien `20,0` ved `0x80dc1208` og løkker gennem `0x80b99230`. Den kalder søvnfunktionen med `50000` mikrosekunder ved `0x80b99210`. B-tilstanden grener ved `0x80b991b4` til returforløbet ved `0x80b99234`. Funktionen indeholder ingen kald til `Sys_LoadMenu()` ved `0x80b91418` eller `Sys_BackToLoader()` ved `0x80b914d8`. Timeout eller B returnerer derfor kun til `Execute()`, som fortsætter til `MountAllUSB(false)`.
+
+#### Menu, WBFS og DIP efter opstarten
+
+`main` kalder `MainMenu()` ved `0x80b98c38`, når `Run()` returnerer ikke-negativt. `MainMenu()` sætter `r3 = 1` ved `0x80b98a58` og kalder `MountGamePartition(true)` ved `0x80b98a5c`. Den separate hurtigstart kalder samme funktion med `r3 = 0` ved `0x80b99edc` og `0x80b99eec`.
+
+I `MountGamePartition()` er `WBFS_Init()` kaldet ved `0x80bd02b8`. Ved `MultiplePartitions` kaldes `WBFS_OpenAll()` ved `0x80bd04c8`, og `LoaderMode` læses først derefter ved `0x80bd04cc`. Det bekræfter i maskinkoden, at `WBFS_OpenAll()` ikke er omsluttet af en forudgående `MODE_WIIGAMES`-test. `Disc_Init()` kaldes gennem `0x80c8cab0` fra både `0x80bd03f4` og `0x80bd04ac`. Efter en DIP-fejl kaldes `Sys_LoadMenu()` gennem `0x80b91418` fra `0x80bd04c0` eller `0x80bd0538`, afhængigt af GUI-forløbet.
+
+#### Afgrænsning efter kontrolflowanalysen
+
+Den analyserede fil kan altså udføre første USB-forsøg under entry-IOS og derefter et andet forsøg efter genindlæsning til konfigurationsfilens IOS. Det er stadig ikke dokumenteret, at den fysiske fejl brugte netop denne fil eller denne gren. Statisk analyse kan ikke afgøre, om der blev udført ét eller to USB-forsøg, hvilken IOS der var aktiv ved hvert forsøg, eller om den rapporterede ventetid opstod i det første eller det andet `USBSpinUp()`.
+
+Timeout eller B forklarer stadig ikke i sig selv returen til GX-menu1. Hvis den analyserede fil og dens normale hovedforløb blev brugt, skal en senere hændelse forklare returen; WBFS- og DIP-grenene er mulige, men ikke beviste. En senere fysisk skelnen kan nu målrettes spørgsmålet om, hvorvidt kaldstedet `0x80b99e60` nås, og hvilke returværdier de omgivende kald giver. **Ingen sådan fysisk handling bestilles i dette checkpoint.**
 
 ## Referencefund i den præcise r1272-kilde
 
@@ -457,7 +526,7 @@ For `returnTo` opløses teksten gennem `NandTitles.FindU32()`. `GameBooter` brug
 | GX-menu1 er loaderens `BANNERGRID_MODE` med NAND-kanaler, mens GX-menu2 er den normale Wii-spilliste | Fælles System Menu-ressourcer, `Games:`-tekst, indstillingsknap, den rapporterede visuelle lighed samt uploadet `gameDisplay = 3` og `LoaderMode = 2` | Aktiv binærfil, om denne konfiguration var aktiv på observationstidspunktet, og fotodokumentation af GX-menu2 |
 | En HDD-timeout efterfølges af `WBFS_Init()`-fejl og intern overgang til GX-menu1 | Både `r1272` og det identificerede `e25c4e5b4…`-spor fortsætter efter timeout og kan derefter skifte til `MODE_NANDCHANNELS` uden ekstern System Menu-retur | Faktisk partitionsantal, `WBFS_Init()`-resultat og observation af fejlmeddelelsen |
 | Den uploadede NAND-tilstand er gemt efter et tidligere reserveforløb | WBFS-fejl kan sætte `MODE_NANDCHANNELS`, og `ExitApp()` gemmer derefter indstillingerne gennem `AppCleanUp()` | En tidligere konfigurationsversion eller et tidsstemplet hændelsesforløb, som adskiller årsag fra senere gemning |
-| Første USB-forsøg sker under entry-IOS, og et andet forsøg følger efter genindlæsning til IOS 249 | Det identificerede commit har betinget indledende IOS-kald, `Settings.Load()` mellem USB-forsøgene og en efterfølgende genindlæsning; `LoadAppCios()` tester ikke USB | Faktiske argumenter, AHB-tilstand, entry-IOS, begge `USBSpinUp()`-resultater og IOS-returværdier |
+| Første USB-forsøg sker under entry-IOS, og et andet forsøg følger efter genindlæsning til IOS 249 | Den analyserede `boot.dol` har maskinkodeverificerede kald ved `0x80b99bdc` og `0x80b99e60` med `Settings.Load()` og betinget IOS-genindlæsning mellem dem; `LoadAppCios()` tester ikke USB | At den fysiske kørsel brugte denne fil og gren samt faktiske argumenter, AHB-tilstand, entry-IOS, begge `USBSpinUp()`-resultater og IOS-returværdier |
 | En FAT-/WBFS-fejl giver tom spilliste uden at alle tidligere kald fejler | `opendir()` på `/wbfs` kan efterlade nul spil, mens `GetCount()` returnerer `0` | Faktisk monteringsnavn, `/wbfs`-læsning og spillestælling på destinationsmaskinellen |
 | En DIP-fejl giver ekstern retur | `Disc_Init()`-fejl kalder `Sys_LoadMenu()` | DIP-resultat og en menuobservation, som passer til den rapporterede retur til GX-menu1 |
 | Den analyserede `boot.dol` er den samme binærfil, som kørte under den fysiske fejl | Filens indlejrede revision og commit-ID er verificeret, og dens kildeopførsel passer på de registrerede strenge | Et uafhængigt identitetsbevis for den aktive startkæde; filplaceringen alene er ikke tilstrækkeligt |
@@ -484,6 +553,6 @@ Ingen af hypoteserne er ophøjet til grundårsag. Især må den interne kanallis
 
 Den offline statiske analyse er udvidet med begge de leverede DOL-filer. For `boot.dol` er bygningsidentiteten nu verificeret som revision `1272` med commit-ID `e25c4e5`, svarende til kildecommit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb`. Beviset består af DOL-data, disassemblerede returfunktioner, versionskonstruktørens kald og den fastlåste kilde. Den uploadede `meta.xml` kan desuden genskabes byteidentisk fra dette commits byggescript. `boot_non480pfix.dol` er registreret separat som en ældre `r1272`-familiebygning med uafklaret præcist commit.
 
-Hard Drive Settings beviser fortsat ikke montering, og `r1283` er ikke præcist bevis for den viste `r1272 mod`. NAND-kanaler i `BANNERGRID_MODE` er et stærkt betinget spor for GX-menu1, men `ExitApp()` kan have gemt netop denne tilstand efter en tidligere fejl. Den identificerede kildes opstartsvej giver en konkret hypotese om to USB-forsøg med mellemliggende IOS-genindlæsning. Hverken den aktive startkæde, den oprindelige starttilstand eller de faktiske IOS-/USB-returværdier er dokumenteret, og ingen hypotese er ophøjet til grundårsag.
+Hard Drive Settings beviser fortsat ikke montering, og `r1283` er ikke præcist bevis for den viste `r1272 mod`. NAND-kanaler i `BANNERGRID_MODE` er et stærkt betinget spor for GX-menu1, men `ExitApp()` kan have gemt netop denne tilstand efter en tidligere fejl. Maskinkodeanalysen verificerer nu, at den analyserede `boot.dol` har to mulige USB-forsøg med `Settings.Load()` og betinget IOS-genindlæsning mellem dem. Det er stadig ikke dokumenteret, om den fysiske kørsel brugte filen eller grenen. Hverken den aktive startkæde, den oprindelige starttilstand eller de faktiske IOS-/USB-returværdier er dokumenteret, og ingen hypotese er ophøjet til grundårsag.
 
-Der bestilles derfor **ingen fysisk handling** i dette checkpoint: ingen portskift, B-forsøg, indstillingsændringer, IOS-genindlæsning, formatering, systemopdatering, cIOS-opgradering, ny diagnostik, yderligere DOL-upload, `arguments.txt` eller fysisk kørsel af IOS249Kontrol. En senere fysisk skelnen kræver et separat udtrykkeligt valg og bør målrettes ét af de uafklarede trin ad gangen. Dette checkpoint er offline statisk identifikation, ikke en fysisk USB-rettelse eller en ny Wii-validering.
+Der bestilles derfor **ingen fysisk handling** i dette checkpoint: ingen portskift, B-forsøg, indstillingsændringer, IOS-genindlæsning, formatering, systemopdatering, cIOS-opgradering, ny diagnostik, yderligere DOL-upload, `arguments.txt` eller fysisk kørsel af IOS249Kontrol. En senere fysisk skelnen kræver et separat udtrykkeligt valg og bør målrettes ét af de uafklarede trin ad gangen. Dette checkpoint er offline statisk identifikation og kontrolflowanalyse, ikke en fysisk USB-rettelse eller en ny Wii-validering.
