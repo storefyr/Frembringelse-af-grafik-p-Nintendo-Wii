@@ -65,7 +65,7 @@ Nederst viser billedet `save settings` og `Exit Menu`. Ingen af delene skal væl
 
 `Autoboot: Installed File` og `Return to: System Menu` kan være relevante for opstartsvejene og returvejene. Den nye menuidentifikation i [GXMENUER.md](GXMENUER.md) rapporterer imidlertid retur til GX-menu1 efter HDD-timeout, ikke entydigt til original Wii-menu. Priiloaders rolle i den retur er derfor stadig ikke bevist.
 
-Det er ikke bevist, at USB Loader GX blev startet som Priiloaders `Installed File`. De rå observationer af timeout og B-respons bevares, men de tidligere menulabels og B-fortolkninger er under revurdering. Den videre analyse skal koble Priiloader, UNEO, GX-menu1 og GX-menu2 til kandidatfiler og hashes uden at gætte den aktive sti.
+Det er ikke bevist, at USB Loader GX blev startet som Priiloaders `Installed File`. De rå observationer af timeout og B-respons bevares, men de tidligere menulabels og B-fortolkninger er ikke gældende som fysiske konklusioner. Den gennemførte offlineanalyse i [GXMENUER.md](GXMENUER.md) adskiller HDD-venten, intern WBFS-kanallisteovergang, `Sys_LoadMenu()`, `Sys_BackToLoader()`, HOME og spillets `Return To`. `returnTo = UNEO` bruges ved et senere startet spil eller kanal, ikke som loaderens HDD-timeout-handler. Priiloaders og UNEO-forwarderens præcise placering i den aktive startkæde er stadig uafklaret, og der bestilles ingen fysisk handling.
 
 ## Hvad Priiloader kan og ikke kan bruges til
 
@@ -86,6 +86,6 @@ Priiloader kan ikke alene fastslå:
 
 ## Nuværende handling
 
-Det aktuelle spor er offline og skrivebeskyttet analyse. Der bestilles ingen ændring af Priiloaderindstillinger og ingen brug af `Check For Update`, filinstallation, systemopdatering, cIOS-geninstallation eller fysisk kørsel af IOS249Kontrol.
+Den offline og skrivebeskyttede analyse er gennemført. Der bestilles ingen ændring af Priiloaderindstillinger og ingen brug af `Check For Update`, filinstallation, systemopdatering, cIOS-geninstallation eller fysisk kørsel af IOS249Kontrol.
 
 Hvis Priiloader senere vises ved en helt normal opstart uden RESET, skal det registreres som en ny observation før nogen autobootindstilling ændres. Der bestilles ikke et nyt fysisk forsøg i dette checkpoint.

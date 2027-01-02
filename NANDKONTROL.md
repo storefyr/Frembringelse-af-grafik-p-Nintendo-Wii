@@ -30,7 +30,7 @@ USBAutoMount = 1
 BlockIOSReload = 2
 ```
 
-`returnTo = 554e454f` svarer til `UNEO`. Fundet matcher de tidligere viste IOS- og USB-indstillinger, men beviser ikke, at netop denne kopi er den aktuelt anvendte, eller at IOS 249 er defekt. En WAD-kandidat i `.Trash-1000` skal ikke installeres. Den rettede menuidentitet og den rapporterede HDD-timeout er registreret i [GXMENUER.md](GXMENUER.md).
+`returnTo = 554e454f` svarer til `UNEO`. Fundet matcher de tidligere viste IOS- og USB-indstillinger, men beviser ikke, at netop denne kopi er den aktuelt anvendte, eller at IOS 249 er defekt. `meta.xml` mærket `r1272` er heller ikke et præcist versionsbevis for DOL’en; de registrerede strenge afviger fra den fastlåste `r1272`-kilde. Offlineanalysen viser, at `returnTo` bruges ved spilstart og spillets senere retur, ikke som loaderens HDD-timeout-handler. En WAD-kandidat i `.Trash-1000` skal ikke installeres. Den rettede menuidentitet, versionsafgrænsning og rapporterede HDD-timeout er registreret i [GXMENUER.md](GXMENUER.md).
 
 ## Fysisk aflæsning med version 1.0
 
