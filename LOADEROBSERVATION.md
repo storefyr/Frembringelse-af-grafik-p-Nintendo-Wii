@@ -6,7 +6,7 @@ Den stokastiske symbolsyntetisator har forberedt et minimalt observationspatch t
 
 Der er **ikke** installeret noget på den nonstokastiske instans’ medier, og der er **ikke** udført nogen fysisk start. Den præcise procedure i afsnittet »Forslag til fysisk procedure« er et forslag, som kræver separat udtrykkelig godkendelse. Stopporten, prototype A, coversporet og IOS249Kontrol ændres ikke af dette forberedende arbejde.
 
-Artefakten ligger kun på opgavegrenen `vibe/loaderobservation-8e3fdb` til gennemsyn i et udkast til pull request. Den er ikke flettet til `main` og er ikke en frigivelse.
+Artefakten ligger kun på opgavegrenen `vibe/loaderobservation-8e3fdb` til gennemsyn i [udkast til pull request #1](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/pull/1). Den er ikke flettet til `main` og er ikke en frigivelse.
 
 ## Fastlåste identiteter
 
@@ -95,7 +95,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/kontroller_loaderobservation_ppc.py
 (cd loaderobservation/artefakter && sha256sum -c SHA256SUMS)
 ```
 
-Resultatet er 18 portable tilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. CI skal bekræfte samme forløb på den fastlåste byggeværktøjskæde.
+Resultatet er 18 portable tilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. [CI-kørsel 53281187437](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53281187437) har bekræftet samme forløb på den fastlåste byggeværktøjskæde, herunder `boot-observation.dol: OK`. De fastlåste raw-adresser for destinationsscriptet og den diagnostiske DOL er efter push hentet igen og har bestået de dokumenterede SHA256-kontroller.
 
 Kompilering, tests og disassemblering beviser ikke fysisk start, normal retur, filskrivebeskyttelse eller at den analyserede fil er den aktivt anvendte loader.
 
@@ -171,4 +171,4 @@ python3 "$script" kontrol --medie /run/media/cric/disk
 
 ## Næste afgrænsning
 
-Før en fysisk godkendelse skal CI og licensgennemsynet være afsluttet. Efter en eventuel observation skal resultatet registreres uden at ophøje det til en USB-grundårsag. Prototype A’s næste tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.
+CI er bestået for programmel og artefakt. Licensgennemsyn og separat fysisk godkendelse mangler stadig. Efter en eventuel observation skal resultatet registreres uden at ophøje det til en USB-grundårsag. Prototype A’s næste tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.
