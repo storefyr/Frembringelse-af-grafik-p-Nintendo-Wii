@@ -90,6 +90,88 @@ SYS_BACK_TO_LOADER_DEVICE_HANDLER_CALL = 0x80B914FC
 USB_DEINITIALIZE = 0x80D63F68
 SYS_BACK_TO_LOADER_USB_DEINITIALIZE_CALL = 0x80B91500
 USLEEP = 0x80D7FD00
+GAME_BOOTER_BOOT_GAME = 0x80BCE594
+GAME_BOOTER_BOOT_GAME_CALL = 0x80C212E4
+QUICK_GAME_BOOT_BOOT_GAME_TAIL = 0x80B99FA0
+APP_CLEANUP_WRAPPER_TAIL = 0x80B91198
+SYS_BACK_TO_LOADER_CALLS = (
+    0x80B999F8,
+    0x80B99D8C,
+    0x80BCD220,
+    0x80BCEEC4,
+    0x80BCF04C,
+    0x80C0BC64,
+    0x80C5A18C,
+)
+DIAGNOSTIC_SYS_BACK_TO_LOADER_CALLS = tuple(
+    sorted(SYS_BACK_TO_LOADER_CALLS + (observation.CLEANUP,))
+)
+PLAYLOG_DELETE = 0x80C8D254
+PLAYLOG_DELETE_CALLS = (
+    0x80B911EC,
+    0x80B91258,
+    0x80B912F0,
+    0x80B91370,
+    0x80B913F8,
+    0x80B914D0,
+    0x80B9154C,
+    0x80B9161C,
+)
+DIAGNOSTIC_PLAYLOG_DELETE_CALLS = tuple(
+    address for address in PLAYLOG_DELETE_CALLS if address != 0x80B9154C
+)
+GAME_LIST_LOAD_UNFILTERED = 0x80BD4D1C
+MOUNT_GAME_PARTITION_LOAD_UNFILTERED_CALL = 0x80BD0458
+NEW_TITLES_CONSTRUCTOR = 0x80BF8700
+NEW_TITLES_CONSTRUCTOR_CALLS = (
+    0x80B9B87C,
+    0x80BB2408,
+    0x80BD3A1C,
+    0x80BD3C0C,
+    0x80BD3D24,
+    0x80BD4A50,
+    0x80BD4F18,
+)
+NEW_TITLES_CONSTRUCTOR_RELOAD_TAIL = 0x80BF8710
+NEW_TITLES_DESTRUCTOR = 0x80BF82FC
+NEW_TITLES_RELOAD = 0x80BF840C
+NEW_TITLES_CHECK_GAME = 0x80BF8714
+NEW_TITLES_CHECK_GAME_CALLS = (0x80BD376C, 0x80BD3CB0, 0x80BD3D34)
+NEW_TITLES_SAVE = 0x80BF8934
+APP_CLEANUP_NEW_TITLES_CALL = 0x80B90F64
+NEW_TITLES_SAVE_CALLS = (0x80BD4910, 0x80BD4A5C, 0x80BD4DD0)
+LOAD_UNFILTERED_NEW_TITLES_SAVE_CALL = 0x80BD4DD0
+NEW_TITLES_DESTRUCTOR_FOPEN_CALL = 0x80BF8394
+NEW_TITLES_RELOAD_READ_CALL = 0x80BF84C0
+NEW_TITLES_RELOAD_WRITE_CALL = 0x80BF8664
+NEW_TITLES_SAVE_FOPEN_CALL = 0x80BF898C
+NEW_TITLES_FILENAME_ADDRESS = 0x80DC8AFC
+NEW_TITLES_FILENAME = b"GameTimestamps.txt"
+NEW_TITLES_LINE_FORMAT_ADDRESS = 0x80DC8B10
+NEW_TITLES_LINE_FORMAT = b"%.6s:%lld\n"
+NEW_TITLES_PATH_FORMAT_ADDRESS = 0x80DC0D10
+NEW_TITLES_PATH_FORMAT = b"%s/%s"
+READ_MODE_ADDRESS = 0x80DC3814
+READ_MODE = b"rb"
+GAME_STATISTICS_SAVE = 0x80BFB428
+GAME_STATISTICS_SAVE_CALLS = (
+    0x80B99F78,
+    0x80BFD808,
+    0x80C0E3F4,
+    0x80C11610,
+    0x80C11960,
+    0x80C1C9B0,
+    0x80C212DC,
+    0x80C21590,
+    0x80C219A4,
+)
+QUICK_GAME_BOOT_GET_PLAY_COUNT_CALL = 0x80B99F60
+QUICK_GAME_BOOT_SET_PLAY_COUNT_CALL = 0x80B99F70
+QUICK_GAME_BOOT_SAVE_CALL = 0x80B99F78
+GAME_STATISTICS_GET_PLAY_COUNT = 0x80BFB630
+GAME_STATISTICS_SET_PLAY_COUNT = 0x80BFC054
+GAME_STATISTICS_CREATE_SUBFOLDER_CALL = 0x80BFB46C
+GAME_STATISTICS_FOPEN_CALL = 0x80BFB4A8
 
 SAVE_SITE_IDENTITIES = (
     (0x80BD0750, "PartitionChoice() indlejret i MountGamePartition() efter partitionsvalg"),
@@ -149,6 +231,26 @@ XREF_SPECS = (
     (GAME_BROWSE_MAIN_LOOP, GAME_BROWSE_MAIN_LOOP_CALLS, GAME_BROWSE_MAIN_LOOP_CALLS),
     (MENU_LANGUAGE_SELECT, (MENU_LANGUAGE_SELECT_CALL,), (MENU_LANGUAGE_SELECT_CALL,)),
     (FLYING_BUTTONS_MAIN_LOOP, FLYING_BUTTONS_DIRECT_CALLS, FLYING_BUTTONS_DIRECT_CALLS),
+    (
+        SYS_BACK_TO_LOADER,
+        SYS_BACK_TO_LOADER_CALLS,
+        DIAGNOSTIC_SYS_BACK_TO_LOADER_CALLS,
+    ),
+    (PLAYLOG_DELETE, PLAYLOG_DELETE_CALLS, DIAGNOSTIC_PLAYLOG_DELETE_CALLS),
+    (GAME_BOOTER_BOOT_GAME, (GAME_BOOTER_BOOT_GAME_CALL,), (GAME_BOOTER_BOOT_GAME_CALL,)),
+    (GAME_STATISTICS_SAVE, GAME_STATISTICS_SAVE_CALLS, GAME_STATISTICS_SAVE_CALLS),
+    (
+        NEW_TITLES_CONSTRUCTOR,
+        NEW_TITLES_CONSTRUCTOR_CALLS,
+        NEW_TITLES_CONSTRUCTOR_CALLS,
+    ),
+    (
+        NEW_TITLES_DESTRUCTOR,
+        (APP_CLEANUP_NEW_TITLES_CALL,),
+        (APP_CLEANUP_NEW_TITLES_CALL,),
+    ),
+    (NEW_TITLES_CHECK_GAME, NEW_TITLES_CHECK_GAME_CALLS, NEW_TITLES_CHECK_GAME_CALLS),
+    (NEW_TITLES_SAVE, NEW_TITLES_SAVE_CALLS, NEW_TITLES_SAVE_CALLS),
 )
 MODE_SPECS = (
     (WRITE_MODE_ADDRESS, WRITE_MODE),
@@ -165,6 +267,25 @@ INSTRUCTION_SPECS = (
     (PARTITION_CHOICE_ASSIGNMENT_INSTRUCTION, 0xB3DF1688),
     (FLYING_BUTTONS_MAIN_LOOP, 0x9421FFE8),
     (FLYING_BUTTONS_MAIN_LOOP + 8, 0x7C0802A6),
+)
+IDENTITY_STRING_SPECS = (
+    (NEW_TITLES_FILENAME_ADDRESS, NEW_TITLES_FILENAME),
+    (NEW_TITLES_LINE_FORMAT_ADDRESS, NEW_TITLES_LINE_FORMAT),
+    (NEW_TITLES_PATH_FORMAT_ADDRESS, NEW_TITLES_PATH_FORMAT),
+    (READ_MODE_ADDRESS, READ_MODE),
+)
+TAIL_CALL_SPECS = (
+    ("AppCleanUp()-wrapperens halékald", APP_CLEANUP_WRAPPER_TAIL, APP_CLEANUP),
+    (
+        "QuickGameBoot() -> GameBooter::BootGame()",
+        QUICK_GAME_BOOT_BOOT_GAME_TAIL,
+        GAME_BOOTER_BOOT_GAME,
+    ),
+    (
+        "NewTitles()-konstruktør -> NewTitles::Reload()",
+        NEW_TITLES_CONSTRUCTOR_RELOAD_TAIL,
+        NEW_TITLES_RELOAD,
+    ),
 )
 CALL_SPECS = (
     ("Settings.Load() ved start", SETTINGS_LOAD_CALL, SETTINGS_LOAD),
@@ -206,6 +327,50 @@ CALL_SPECS = (
     ("Sys_BackToLoader() -> WBFS_CloseAll()", SYS_BACK_TO_LOADER_WBFS_CLOSE_CALL, WBFS_CLOSE_ALL),
     ("Sys_BackToLoader() -> DeviceHandler::DestroyInstance()", SYS_BACK_TO_LOADER_DEVICE_HANDLER_CALL, DEVICE_HANDLER_DESTROY),
     ("Sys_BackToLoader() -> USB_Deinitialize()", SYS_BACK_TO_LOADER_USB_DEINITIALIZE_CALL, USB_DEINITIALIZE),
+    (
+        "MountGamePartition() -> GameList::LoadUnfiltered()",
+        MOUNT_GAME_PARTITION_LOAD_UNFILTERED_CALL,
+        GAME_LIST_LOAD_UNFILTERED,
+    ),
+    (
+        "GameList::LoadUnfiltered() -> NewTitles::Save()",
+        LOAD_UNFILTERED_NEW_TITLES_SAVE_CALL,
+        NEW_TITLES_SAVE,
+    ),
+    (
+        "QuickGameBoot() -> GameStatistics.GetPlayCount()",
+        QUICK_GAME_BOOT_GET_PLAY_COUNT_CALL,
+        GAME_STATISTICS_GET_PLAY_COUNT,
+    ),
+    (
+        "QuickGameBoot() -> GameStatistics.SetPlayCount()",
+        QUICK_GAME_BOOT_SET_PLAY_COUNT_CALL,
+        GAME_STATISTICS_SET_PLAY_COUNT,
+    ),
+    (
+        "QuickGameBoot() -> GameStatistics.Save()",
+        QUICK_GAME_BOOT_SAVE_CALL,
+        GAME_STATISTICS_SAVE,
+    ),
+    (
+        "GameStatistics.Save() -> CreateSubfolder()",
+        GAME_STATISTICS_CREATE_SUBFOLDER_CALL,
+        CREATE_SUBFOLDER,
+    ),
+    ("GameStatistics.Save() -> fopen w", GAME_STATISTICS_FOPEN_CALL, FOPEN),
+    (
+        "AppCleanUp() -> NewTitles::~NewTitles()",
+        APP_CLEANUP_NEW_TITLES_CALL,
+        NEW_TITLES_DESTRUCTOR,
+    ),
+    (
+        "NewTitles::~NewTitles() -> fopen wb",
+        NEW_TITLES_DESTRUCTOR_FOPEN_CALL,
+        FOPEN,
+    ),
+    ("NewTitles::Reload() -> fopen rb", NEW_TITLES_RELOAD_READ_CALL, FOPEN),
+    ("NewTitles::Reload() -> fopen wb", NEW_TITLES_RELOAD_WRITE_CALL, FOPEN),
+    ("NewTitles::Save() -> fopen wb", NEW_TITLES_SAVE_FOPEN_CALL, FOPEN),
 )
 
 
@@ -213,16 +378,26 @@ class WriteMapError(Exception):
     pass
 
 
-def assert_call(data, address, target, label):
+def assert_branch(data, address, target, label, link):
     instruction = observation.read_instruction(data, address)
-    if instruction >> 26 != 18 or instruction & 3 != 1:
-        raise WriteMapError(f"{label} ved {address:#x} er ikke et direkte relativt kald")
+    expected = 1 if link else 0
+    if instruction >> 26 != 18 or instruction & 3 != expected:
+        description = "et direkte relativt kald" if link else "et relativt halékald"
+        raise WriteMapError(f"{label} ved {address:#x} er ikke {description}")
     actual = observation.branch_target(address, instruction)
     if actual != target:
         raise WriteMapError(f"{label} ved {address:#x} peger på {actual:#x}, ikke {target:#x}")
 
 
-def direct_calls(data, target):
+def assert_call(data, address, target, label):
+    assert_branch(data, address, target, label, True)
+
+
+def assert_tail_call(data, address, target, label):
+    assert_branch(data, address, target, label, False)
+
+
+def direct_branch_sites(data, target, link=None):
     text_offsets, _, text_addresses, _, text_sizes, _ = observation.dol_sections(data)
     calls = []
     for offset, address, size in zip(text_offsets, text_addresses, text_sizes):
@@ -232,12 +407,18 @@ def direct_calls(data, target):
             raise WriteMapError("DOL-tekstsektionen ligger uden for filen")
         for relative in range(0, size - 3, 4):
             instruction = int.from_bytes(data[offset + relative:offset + relative + 4], "big")
-            if instruction >> 26 != 18 or instruction & 3 != 1:
+            if instruction >> 26 != 18 or instruction & 2:
+                continue
+            if link is not None and bool(instruction & 1) != link:
                 continue
             site = address + relative
             if observation.branch_target(site, instruction) == target:
                 calls.append(site)
     return tuple(sorted(calls))
+
+
+def direct_calls(data, target):
+    return direct_branch_sites(data, target, True)
 
 
 def assert_call_sites(data, diagnostic=False):
@@ -260,9 +441,11 @@ def data_word(data, address):
 def assert_write_map(data, diagnostic=False):
     for label, address, target in CALL_SPECS:
         assert_call(data, address, target, label)
-    for address, expected in MODE_SPECS:
+    for label, address, target in TAIL_CALL_SPECS:
+        assert_tail_call(data, address, target, label)
+    for address, expected in MODE_SPECS + IDENTITY_STRING_SPECS:
         if observation.read_string(data, address, len(expected)) != expected:
-            raise WriteMapError(f"Skrivetilstanden ved {address:#x} er uventet")
+            raise WriteMapError(f"Strengen ved {address:#x} er uventet")
     for address, expected in WORD_SPECS:
         if data_word(data, address) != expected:
             raise WriteMapError(f"Vtable-pegeren ved {address:#x} er uventet")
@@ -276,17 +459,17 @@ def assert_write_map(data, diagnostic=False):
 def verify_unchanged(original, diagnostic):
     assert_write_map(original)
     assert_write_map(diagnostic, diagnostic=True)
-    for label, address, _ in CALL_SPECS:
+    for label, address, _ in CALL_SPECS + TAIL_CALL_SPECS:
         if observation.read_instruction(original, address) != observation.read_instruction(diagnostic, address):
             raise WriteMapError(f"{label} er ændret ved {address:#x}")
     for address in range(FIND_CONFIG, FIND_CONFIG_END, 4):
         if observation.read_instruction(original, address) != observation.read_instruction(diagnostic, address):
             raise WriteMapError(f"FindConfig() er ændret ved {address:#x}")
-    for address, expected in MODE_SPECS:
+    for address, expected in MODE_SPECS + IDENTITY_STRING_SPECS:
         if observation.read_string(original, address, len(expected)) != observation.read_string(
             diagnostic, address, len(expected)
         ):
-            raise WriteMapError(f"Skrivetilstanden er ændret ved {address:#x}")
+            raise WriteMapError(f"Strengen er ændret ved {address:#x}")
     for address, expected in WORD_SPECS:
         if data_word(original, address) != data_word(diagnostic, address):
             raise WriteMapError(f"Vtable-pegeren er ændret ved {address:#x}")

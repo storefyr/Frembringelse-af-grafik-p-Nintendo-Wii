@@ -25,16 +25,20 @@ def synthetic_dol(diagnostic=False):
     for address, target in calls:
         offset = observation.instruction_offset(data, address)
         data[offset:offset + 4] = observation.branch(address, target, True).to_bytes(4, "big")
+    for _, address, target in write_map.TAIL_CALL_SPECS:
+        offset = observation.instruction_offset(data, address)
+        data[offset:offset + 4] = observation.branch(address, target, False).to_bytes(4, "big")
     if diagnostic:
-        offset = observation.instruction_offset(data, write_map.APP_CLEANUP_SAVE_CALL)
-        data[offset:offset + 4] = (0x60000000).to_bytes(4, "big")
+        for address in (write_map.APP_CLEANUP_SAVE_CALL, 0x80B91114, 0x80B9154C):
+            offset = observation.instruction_offset(data, address)
+            data[offset:offset + 4] = (0x60000000).to_bytes(4, "big")
     for address, expected in write_map.INSTRUCTION_SPECS:
         offset = observation.instruction_offset(data, address)
         data[offset:offset + 4] = expected.to_bytes(4, "big")
     for address, expected in write_map.WORD_SPECS:
         offset = observation.string_offset(data, address, 4)
         data[offset:offset + 4] = expected.to_bytes(4, "big")
-    for address, mode in write_map.MODE_SPECS:
+    for address, mode in write_map.MODE_SPECS + write_map.IDENTITY_STRING_SPECS:
         offset = observation.string_offset(data, address, len(mode))
         data[offset:offset + len(mode)] = mode
     return data
@@ -161,6 +165,119 @@ class LoaderWriteMapTests(unittest.TestCase):
         offset = observation.instruction_offset(diagnostic, address)
         diagnostic[offset:offset + 4] = observation.branch(
             address, write_map.MAIN_MENU, True
+        ).to_bytes(4, "big")
+        with self.assertRaises(write_map.WriteMapError):
+            write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+
+    def test_returveje_og_playlogvarianter_genkendes(self):
+        original, diagnostic = synthetic_pair()
+        write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.SYS_BACK_TO_LOADER),
+            write_map.SYS_BACK_TO_LOADER_CALLS,
+        )
+        self.assertEqual(
+            write_map.direct_calls(diagnostic, write_map.SYS_BACK_TO_LOADER),
+            write_map.DIAGNOSTIC_SYS_BACK_TO_LOADER_CALLS,
+        )
+        self.assertEqual(len(write_map.SYS_BACK_TO_LOADER_CALLS), 7)
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.PLAYLOG_DELETE),
+            write_map.PLAYLOG_DELETE_CALLS,
+        )
+        self.assertEqual(
+            write_map.direct_calls(diagnostic, write_map.PLAYLOG_DELETE),
+            write_map.DIAGNOSTIC_PLAYLOG_DELETE_CALLS,
+        )
+        self.assertEqual(len(write_map.PLAYLOG_DELETE_CALLS), 8)
+        self.assertEqual(len(write_map.DIAGNOSTIC_PLAYLOG_DELETE_CALLS), 7)
+
+    def test_quickboot_skrivekaede_og_tail_call_genkendes(self):
+        original, diagnostic = synthetic_pair()
+        write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+        write_map.assert_call(
+            original,
+            write_map.MOUNT_GAME_PARTITION_LOAD_UNFILTERED_CALL,
+            write_map.GAME_LIST_LOAD_UNFILTERED,
+            "MountGamePartition() -> GameList::LoadUnfiltered()",
+        )
+        write_map.assert_call(
+            original,
+            write_map.LOAD_UNFILTERED_NEW_TITLES_SAVE_CALL,
+            write_map.NEW_TITLES_SAVE,
+            "GameList::LoadUnfiltered() -> NewTitles::Save()",
+        )
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.GAME_STATISTICS_SAVE),
+            write_map.GAME_STATISTICS_SAVE_CALLS,
+        )
+        self.assertNotIn(
+            write_map.QUICK_GAME_BOOT_BOOT_GAME_TAIL,
+            write_map.direct_calls(original, write_map.GAME_BOOTER_BOOT_GAME),
+        )
+        self.assertIn(
+            write_map.QUICK_GAME_BOOT_BOOT_GAME_TAIL,
+            write_map.direct_branch_sites(original, write_map.GAME_BOOTER_BOOT_GAME, False),
+        )
+
+    def test_newtitles_destruktor_reload_og_strenge_genkendes(self):
+        original, diagnostic = synthetic_pair()
+        write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.NEW_TITLES_CONSTRUCTOR),
+            write_map.NEW_TITLES_CONSTRUCTOR_CALLS,
+        )
+        self.assertEqual(len(write_map.NEW_TITLES_CONSTRUCTOR_CALLS), 7)
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.NEW_TITLES_DESTRUCTOR),
+            (write_map.APP_CLEANUP_NEW_TITLES_CALL,),
+        )
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.NEW_TITLES_CHECK_GAME),
+            write_map.NEW_TITLES_CHECK_GAME_CALLS,
+        )
+        self.assertEqual(
+            write_map.direct_calls(original, write_map.NEW_TITLES_SAVE),
+            write_map.NEW_TITLES_SAVE_CALLS,
+        )
+        self.assertIn(
+            write_map.NEW_TITLES_CONSTRUCTOR_RELOAD_TAIL,
+            write_map.direct_branch_sites(original, write_map.NEW_TITLES_RELOAD, False),
+        )
+        for address, expected in write_map.IDENTITY_STRING_SPECS:
+            self.assertEqual(
+                observation.read_string(original, address, len(expected)),
+                expected,
+            )
+
+    def test_ekstra_playlogkald_afvises(self):
+        original, diagnostic = synthetic_pair()
+        address = 0x80B9900C
+        offset = observation.instruction_offset(diagnostic, address)
+        diagnostic[offset:offset + 4] = observation.branch(
+            address, write_map.PLAYLOG_DELETE, True
+        ).to_bytes(4, "big")
+        with self.assertRaises(write_map.WriteMapError):
+            write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+
+    def test_aendret_newtitles_skrivekald_afvises(self):
+        original, diagnostic = synthetic_pair()
+        offset = observation.instruction_offset(
+            diagnostic, write_map.NEW_TITLES_DESTRUCTOR_FOPEN_CALL
+        )
+        diagnostic[offset:offset + 4] = (0x60000000).to_bytes(4, "big")
+        with self.assertRaises(write_map.WriteMapError):
+            write_map.verify_unchanged(bytes(original), bytes(diagnostic))
+
+    def test_aendret_tail_call_afvises(self):
+        original, diagnostic = synthetic_pair()
+        offset = observation.instruction_offset(
+            diagnostic, write_map.QUICK_GAME_BOOT_BOOT_GAME_TAIL
+        )
+        diagnostic[offset:offset + 4] = observation.branch(
+            write_map.QUICK_GAME_BOOT_BOOT_GAME_TAIL,
+            write_map.GAME_BOOTER_BOOT_GAME,
+            True,
         ).to_bytes(4, "big")
         with self.assertRaises(write_map.WriteMapError):
             write_map.verify_unchanged(bytes(original), bytes(diagnostic))

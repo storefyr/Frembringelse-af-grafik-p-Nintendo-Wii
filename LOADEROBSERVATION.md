@@ -2,11 +2,13 @@
 
 ## Status og beslutningsgrænse
 
-Den stokastiske symbolsyntetisator har forberedt et minimalt observationspatch til den analyserede USB Loader GX-fil. Formålet er at registrere, om kaldstedet `0x80b99e60` nås, og hvilken IOS og revision der er aktiv på observationstidspunktet.
+Den stokastiske symbolsyntetisator har forberedt et minimalt observationspatch til den analyserede USB Loader GX-fil. Formålet var at registrere, om kaldstedet `0x80b99e60` nås, og hvilken IOS og revision der er aktiv på observationstidspunktet.
 
-Den efterfølgende offlineanalyse i [FORWARDER.md](FORWARDER.md) præciserer UNEO-referenceforwarderens `update_path`- og enhedssøgning. Den nonstokastiske instans har efterfølgende oplyst, at `disk` er SD-kortet, mens `WII`, `WII1` og `CHRISTIAN` er USB-lagerpinde i port 0. Hvis SD-konfigurationen læses, og `usb1`-stien fejler, viser modellen, at den analyserede SD-fil kan nås gennem app-fallback. Det gør erstatningskandidaten relevant under disse forudsætninger, men beviser stadig ikke kandidatens fysiske tilhør eller den installerede forwarders identitet. Godkendelsesgrænsen er uændret. Den senere konfigurationsanalyse har præciseret en yderligere tidlig skrivevej, som beskrives under »IOS og skrivebeskyttelse«.
+**Den efterfølgende offlineanalyse har vurderet erstatningsdiagnostikken uegnet til fysisk eksekvering. Den må ikke installeres eller køres.** De tre blokerede kaldsteder dækker ikke de separat identificerede `Playlog_Delete()`-, `NewTitles()`- og `GameStatistics.Save()`-skriveveje. Den betingede skrivevej i `Settings.Load()` består desuden før markørerne. Samtidig måler patch kun kontrolflow og øjebliksværdier for IOS, ikke om USB-lageret kan monteres eller læses. De nye fund er statiske og ikke fysisk observeret. Den tidligere fysiske procedure er derfor afvist som diagnostikdesign og ikke blot afventende en proceduregodkendelse.
 
-Der er **ikke** installeret noget på den nonstokastiske instans’ medier, og der er **ikke** udført nogen fysisk start. Den præcise procedure i afsnittet »Forslag til fysisk procedure« er et forslag, som kræver separat udtrykkelig godkendelse. Stopporten, prototype A, coversporet og IOS249Kontrol ændres ikke af dette forberedende arbejde.
+Offlineanalysen i [FORWARDER.md](FORWARDER.md) præciserer UNEO-referenceforwarderens `update_path`- og enhedssøgning. Den nonstokastiske instans har oplyst, at `disk` er SD-kortet, mens `WII`, `WII1` og `CHRISTIAN` er USB-lagerpinde i port 0. Hvis SD-konfigurationen læses, og `usb1`-stien fejler, viser modellen, at den analyserede SD-fil kan nås gennem app-fallback. Det gjorde erstatningskandidaten relevant for det daværende udkast under disse forudsætninger, men beviser stadig ikke kandidatens fysiske tilhør eller den installerede forwarders identitet. Den senere konfigurations- og skrivevejsanalyse har ændret den tekniske vurdering som beskrevet ovenfor og under »IOS og skrivebeskyttelse«.
+
+Der er **ikke** installeret noget på den nonstokastiske instans’ medier, og der er **ikke** udført nogen fysisk start. Den tidligere procedure beholdes nedenfor udelukkende som gennemsigtig dokumentation af det forkastede udkast. Den må ikke genbruges uden et nyt, separat design og en ny udtrykkelig risiko- og licensvurdering. Stopporten, prototype A, coversporet og IOS249Kontrol ændres ikke af dette forberedende arbejde.
 
 Artefakten ligger kun på opgavegrenen `vibe/loaderobservation-8e3fdb` til gennemsyn i [udkast til pull request #1](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/pull/1). Den er ikke flettet til `main` og er ikke en frigivelse.
 
@@ -26,7 +28,7 @@ Artefakten ligger kun på opgavegrenen `vibe/loaderobservation-8e3fdb` til genne
 
 Originalen hentes kun gennem en `raw.githubusercontent.com`-adresse med fuld commit-SHA. Generatorens manifest indeholder 29 instruktionsændringer og to strengændringer. Hver originalbyte kontrolleres før patch, og enhver ændring uden for manifestet afvises.
 
-## Hvad det forbedrede patch gør
+## Hvad det forberedte patch ville gøre
 
 1. Det første `USBSpinUp()`-kald ved `0x80b99bdc` bevares.
 2. Det andet kaldsted ved `0x80b99e60` ændres til `DIAG2`-stopkoden. Selve det andet `USBSpinUp()` og den efterfølgende `MountAllUSB(false)` udføres ikke på denne vej.
@@ -56,11 +58,11 @@ Den viste IOS er øjebliksværdien ved stoppet, ikke nødvendigvis IOS under det
 
 ## IOS og skrivebeskyttelse
 
-Diagnostikken kan udføre loaderens normale midlertidige IOS-genindlæsning og USB-montering før stoppet. Den installerer eller opgraderer ikke med vilje nogen IOSversion. Aktiv IOS kan derfor ændre sig under kørslen.
+Det forberedte udkast ville kunne udføre loaderens normale midlertidige IOS-genindlæsning og USB-montering før stoppet. Det ville ikke installere eller opgradere nogen IOSversion med vilje. Aktiv IOS kunne derfor ændre sig under kørslen.
 
-**Filskrivebeskyttelse er ikke fysisk bevist.** De tre statiske skriveblokker og den normale oprydning reducerer risikoen, men de tidlige loaderkald og alle bibliotheksinterne skrivninger er ikke fuldt bevist fraværende. En montering kan også opdatere filsystemmetadata.
+**Filskrivebeskyttelse er hverken statisk eller fysisk bevist.** De tre statiske skriveblokker dækker kun tre ud af flere identificerede skrivekaldsteder. Tidlige loaderkald, separate returvarianter, betingede destruktorer og bibliotheksinterne skrivninger er ikke fuldt blokeret eller bevist fraværende. En montering kan også opdatere filsystemmetadata. Derfor er den tekniske konklusion ikke blot manglende fysisk verifikation, men at det aktuelle erstatningsdesign er uegnet til det tiltænkte fysiske forsøg.
 
-Den fastlåste kilde ved commit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` præciserer en yderligere tidlig og betinget skrivevej. Hvis `CheckFile()` ikke finder en konfigurationssti i første løkke, prøver `FindConfig()`s anden løkke `fopen(..., "wb")` i `apps/usbloader_gx/` og derefter `CreateSubfolder()` plus `fopen(..., "wb")` i `config/`. Dette sker i `Settings.Load()` før de tre blokerede returskrivninger. Om grenen nås afhænger af de faktiske monteringsforsøg og `stat()`-resultater, og den er ikke fysisk observeret. De tre `nop`-ændringer dækker derfor ikke hele opstarten, og udkastet må ikke beskrives som skrivebeskyttet. Den fysiske procedure er stadig ikke godkendt; se [FORWARDER.md](FORWARDER.md) og `scripts/start_chain_model.py`.
+Den fastlåste kilde ved commit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` præciserer en yderligere tidlig og betinget skrivevej. Hvis `CheckFile()` ikke finder en konfigurationssti i første løkke, prøver `FindConfig()`s anden løkke `fopen(..., "wb")` i `apps/usbloader_gx/` og derefter `CreateSubfolder()` plus `fopen(..., "wb")` i `config/`. Dette sker i `Settings.Load()` før de tre blokerede returskrivninger. Om grenen nås afhænger af de faktiske monteringsforsøg og `stat()`-resultater, og den er ikke fysisk observeret. De tre `nop`-ændringer dækker derfor ikke hele opstarten, og udkastet må ikke beskrives som skrivebeskyttet. Den fysiske procedure er efterfølgende afvist; se [FORWARDER.md](FORWARDER.md) og `scripts/start_chain_model.py`.
 
 ### Statisk skrivevej i den analyserede DOL
 
@@ -109,25 +111,83 @@ De direkte kaldkanter afgrænser den planlagte hovedvej:
 
 De registrerede direkte menu- og spilstartskaldkanter til de otte gemmesteder er dermed ikke en del af den planlagte observationsvej før `DIAG1`/`DIAG2` eller efter markørens planlagte retur. Det er en statisk afgrænsning af de kontrollerede kaldkanter, ikke et bevis for hele den indirekte kaldgraf.
 
-Oprydningen er kontrolleret separat. `Sys_BackToLoader()` ved `0x80b914d8` kalder `AppCleanUp()` ved `0x80b90dc0` fra `0x80b914f4` og fortsætter med den indlejrede `ExitApp()`-sekvens, herunder `WBFS_CloseAll()`, `DeviceHandler::DestroyInstance()` og `USB_Deinitialize()`. De tre eksisterende `nop`-ændringer blokerer de identificerede direkte kald til `Settings.Save()`, `GameTitles.WriteCachedTitles()` og `Playlog_Delete()`. Øvrige destruktorer, virtuelle kald og bibliotheksinterne skrivninger er ikke fuldt auditeret. Separate fejlveje, blandt andet ved `0x80b999f8` og `0x80b99d8c`, kalder `Sys_BackToLoader()` direkte uden at passere en markør og er ikke dækket af konklusionen om den planlagte markørvej.
+Oprydningen er kontrolleret separat. `Sys_BackToLoader()` ved `0x80b914d8` kalder `AppCleanUp()` ved `0x80b90dc0` fra `0x80b914f4` og fortsætter med den indlejrede `ExitApp()`-sekvens, herunder `WBFS_CloseAll()`, `DeviceHandler::DestroyInstance()` og `USB_Deinitialize()`. De tre eksisterende `nop`-ændringer blokerer kun de identificerede kaldsteder til `Settings.Save()`, `GameTitles.WriteCachedTitles()` og én `Playlog_Delete()`-variant. Øvrige destruktorer, virtuelle kald og bibliotheksinterne skrivninger er ikke fuldt auditeret.
+
+### Separate returveje til `Sys_BackToLoader()`
+
+Den reproducerbare scanning af relative direkte `bl`-kald finder syv kaldsteder i originalen. Diagnostikken har desuden det nye kald fra `CLEANUP` ved `0x80b99f14`:
+
+| Kaldsted | Kildeassisteret eller maskinkodeidentificeret vej |
+| ---: | --- |
+| `0x80b999f8` | `StartUpProcess::Execute()` efter fejlet `LoadAppCios()`, kilde `source/StartUpProcess.cpp:249-253`. |
+| `0x80b99d8c` | `StartUpProcess::Execute()` efter manglende AHB-adgang, kilde `source/StartUpProcess.cpp:255-259`. |
+| `0x80bcd220` | Kildeassisteret `GameBooter::BootNeek()`-fejlvej, kilde `source/usbloader/GameBooter.cpp:1882-1883`. |
+| `0x80bceec4` | `GameBooter::BootGame()` når applikationsindgangspunktet er nul, kilde `source/usbloader/GameBooter.cpp:423-427`. |
+| `0x80bcf04c` | `GameBooter::BootGame()` efter `SetupDisc()`-fejl, kilde `source/usbloader/GameBooter.cpp:359-361`. |
+| `0x80c0bc64` | Neek-vejen i `FeatureSettingsMenu::GetMenuInternal()`, kilde `source/settings/menus/FeatureSettingsMenu.cpp:737-757`. |
+| `0x80c5a18c` | `BootHomebrew()` efter `fread()`-fejl, kilde `source/homebrewboot/BootHomebrew.cpp:170-175`. |
+
+De to startfejlveje kan omgå begge markører. Menu-, spilstart- og homebrewvejene er ikke en del af den planlagte markørvej, men deres eksistens viser, at `Sys_BackToLoader()` ikke er en entydig observationshændelse. Scanningen er ikke et bevis for fuld indirekte nåbarhed.
+
+### Otte `Playlog_Delete()`-kaldsteder
+
+`Playlog_Delete()` ved `0x80c8d254` har otte direkte kaldsteder, fordi `ExitApp()` er indlejret i flere funktioner:
+
+| Kaldsted | Indeholdende vej |
+| ---: | --- |
+| `0x80b911ec` | Den selvstændige `ExitApp()`-indgang ved `0x80b9119c`. |
+| `0x80b91258` | `Sys_Reboot()` ved `0x80b91204`. |
+| `0x80b912f0`, `0x80b91370`, `0x80b913f8` | Tre compilergenererede nedlukningsvarianter i området `0x80b91274`–`0x80b91417`, svarende til `_Sys_Shutdown()` og dens offentlige varianter. |
+| `0x80b914d0` | `Sys_LoadMenu()` ved `0x80b91418`. Diagnostikken omdirigerer denne direkte indgang til `CLEANUP`. |
+| `0x80b9154c` | `Sys_BackToLoader()` ved `0x80b914d8`. Dette er det eneste af de otte kaldsteder, som er erstattet med `nop`. |
+| `0x80b9161c` | `Sys_LoadHBC()` ved `0x80b91554`. |
+
+Diagnostikken har derfor syv direkte `Playlog_Delete()`-kaldsteder tilbage. `Playlog_Delete()` bruger en separat IOS-skrivevej, og de syv resterende steder kan ikke dækkes af blokeringen ved `0x80b9154c`.
+
+### Betingede `NewTitles()`-skrivninger
+
+`AppCleanUp()` kalder `NewTitles::~NewTitles()` ved `0x80bf82fc` fra `0x80b90f64`. Destruktoren læser `isDirty` ved objekt-offset 8. Hvis feltet er forskelligt fra nul, formateres stien med `GameTimestamps.txt` ved `0x80dc8afc`, og `fopen(..., "wb")` kaldes ved `0x80bf8394`. Der skrives med formatstrengen `%.6s:%lld\n` ved `0x80dc8b10`. Dette er en reel betinget skrivevej, som ikke blokkeres af de tre ændringer.
+
+Den selvstændige `NewTitles::Save()` ved `0x80bf8934` har samme `isDirty`-betingelse og et `fopen(..., "wb")`-kald ved `0x80bf898c`. `NewTitles::Reload()` ved `0x80bf840c` indeholder både en betinget skriveåbning ved `0x80bf8664` og en senere læseåbning med `rb` ved `0x80bf84c0`. Konstruktøren ved `0x80bf8700` initialiserer `isDirty` til falsk og bruger et halékald ved `0x80bf8710` til `Reload()`. Det beviser ikke en skrivning ved selve den første konstruktion, men en senere `Reload()` kan skrive, hvis objektet er blevet dirty.
+
+Konstruktøren har syv registrerede direkte kaldsteder. Det kan derfor ikke konkluderes, at objektet altid oprettes først under spilistefiltrering, og dets tilstand på den planlagte observationsvej er ikke bevist. `GameList::LoadUnfiltered()` ved `0x80bd4d1c` kalder `NewTitles::Save()` ved `0x80bd4dd0`; `GameList::FilterList()` har de to øvrige direkte gemmekald ved `0x80bd4910` og `0x80bd4a5c`. Kildestedernes `CheckGame()` kan sætte `isDirty`, når en titel ikke findes i den tidligere liste.
+
+### Hurtigstartens direkte skrivekæde
+
+Originalens hurtigstart har følgende kontrollerede direkte kæde:
+
+```text
+QuickGameBoot()
+  0x80b99eec -> MountGamePartition()
+  0x80bd0458 -> GameList::LoadUnfiltered()
+  0x80bd4dd0 -> NewTitles::Save()       betinget af isDirty
+  0x80b99f60 -> GameStatistics.GetPlayCount()
+  0x80b99f70 -> GameStatistics.SetPlayCount()
+  0x80b99f78 -> GameStatistics.Save()
+  0x80bfb46c -> CreateSubfolder()
+  0x80bfb4a8 -> fopen(..., "w")
+  0x80b99fa0 -> GameBooter::BootGame()  halékald
+```
+
+`GameStatistics.Save()` udføres, når det søgte spilheader er fundet. `NewTitles::Save()` er betinget af `isDirty`. Diagnostikken omdirigerer den direkte hurtigstartindgang fra `0x80b9a3b4` til `CLEANUP`, men den efterladte hale og alle ni direkte kaldsteder til `GameStatistics.Save()` findes stadig. Indirekte indgange er ikke bevist fraværende. `scripts/loader_write_map.py` kontrollerer nu både almindelige kald og halékald, så `0x80b99fa0` ikke længere overses.
 
 `Reset()`-identiteten ved `0x80beca9c` er kildeassisteret: funktionen kalder `SetDefault()`, derefter `FindConfig()` og deler til sidst gemmeimplementationen med `Settings.Save()`-indgangsfunktionen. Den fulde nåbarhed af `Reset()` og alle indirekte kald er stadig ikke bevist.
 
-En sikker blokering kan ikke bestå af blot `nop` ved de to tidlige filkald. Returværdien i `r3` bruges til `found` og den efterfølgende lukning, så en fjernet instruktion kan efterlade en vildfaren værdi. `CreateSubfolder()` er et separat skrivekald, og `FindConfig()` bruges også af `Settings.Save()` og `Reset()`. At springe `Settings.Load()` over ville desuden kunne ændre den senere IOS-genindlæsning og dermed `DIAG2`-grenens betydning. Den nye kaldkantskontrol afgrænser de direkte menu- og spilstartveje, men fjerner hverken den tidlige skrivevej eller usikkerheden om indirekte oprydningskald. Der er derfor ikke genereret en ny diagnostisk DOL, og den fysiske procedure er stadig ikke godkendt.
+En sikker blokering kan ikke bestå af blot `nop` ved de to tidlige filkald. Returværdien i `r3` bruges til `found` og den efterfølgende lukning, så en fjernet instruktion kan efterlade en vildfaren værdi. `CreateSubfolder()` er et separat skrivekald, og `FindConfig()` bruges også af `Settings.Save()` og `Reset()`. At springe `Settings.Load()` over ville desuden kunne ændre den senere IOS-genindlæsning og dermed `DIAG2`-grenens betydning. Kaldkantskontrollen afgrænser bestemte direkte veje, men fjerner hverken den tidlige skrivevej, de separate returvarianter eller usikkerheden om indirekte oprydningskald. Der er derfor ikke genereret en ny diagnostisk DOL. Det eksisterende artefakt beholdes kun til offline gennemsyn, og den fysiske erstatningsprocedure er fagligt afvist.
 
 Destinationsscriptet sikkerhedskopierer og sammenligner alle almindelige filer øverst i `apps/usbloader_gx`. Det hasher ikke rekursivt alle undermapper og ikke andre medier. En forskel i de overvågede filer vil blive rapporteret, men fravær af forskelle beviser ikke, at der ikke er skrevet andre steder.
 
-## Installation og gendannelse
+## Det forkastede installationsdesign
 
-En separat diagnostikappmappe er ikke valgt, fordi loaderens `Resources`- og konfigurationsstier ikke er fuldt afklaret. Forslaget bruger derfor en midlertidig erstatning af:
+En separat diagnostikappmappe blev ikke valgt, fordi loaderens `Resources`- og konfigurationsstier ikke var fuldt afklaret. Det forberedte udkast brugte derfor en midlertidig erstatning af:
 
 ```text
 /run/media/cric/disk/apps/usbloader_gx/boot.dol
 ```
 
-Det genbruger den eksisterende loadermappes ressourcer og konfiguration. Den nye medieoplysning gør filen til en mulig SD-fallback i referenceforwarderens model, når `usb1`-stien fejler. Det er stadig ikke bevist, at denne fil tilhører den fysiske startkæde, som fejler mod GX-menu2, eller at den anvendte forwarder følger referencemodellen. En manglende markør kan derfor være uden bevisværdi om den oprindelige fejl.
+**Denne erstatning må ikke foretages.** Det genbrugte den eksisterende loadermappes ressourcer og konfiguration. Den nye medieoplysning gør filen til en mulig SD-fallback i referenceforwarderens model, når `usb1`-stien fejler. Det er stadig ikke bevist, at denne fil tilhører den fysiske startkæde, som fejler mod GX-menu2, eller at den anvendte forwarder følger referencemodellen. En manglende markør kan derfor være uden bevisværdi om den oprindelige fejl.
 
-Før erstatning kræver scriptet den præcise originalhash og diagnostikhash. Det opretter en unik `loaderobservation-backup-…`-mappe og kopierer alle almindelige filer øverst i loadermappen. Symbolske links afvises. Ved gendannelse:
+Før en erstatning ville scriptet kræve den præcise originalhash og diagnostikhash. Det ville oprette en unik `loaderobservation-backup-…`-mappe og kopiere alle almindelige filer øverst i loadermappen. Symbolske links afvises. Den planlagte gendannelse ville:
 
 - tilbageføres ændrede eller manglende sikkerhedskopierede filer atomart;
 - flyttes nye almindelige filer til backupmappens `nye-filer` i stedet for at blive slettet;
@@ -152,15 +212,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/kontroller_loaderobservation_ppc.py
 (cd loaderobservation/artefakter && sha256sum -c SHA256SUMS)
 ```
 
-Resultatet er 18 eksisterende portable tilfælde plus elleve skrivevejstilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Kontrollen scanner også direkte grene og bekræfter, at kun det første `USBSpinUp()`-kald resterer. Testløberen melder `LoaderSkrivevejtests: 11 tilfælde OK`; den lokale devkitPPC-kontrol bekræfter de uændrede kald ved `0x80beba10`, `0x80beba50`, `0x80beba74`, `0x80bea3ec` og `0x80bea428`, hele `FindConfig()`-området samt kaldmængderne tre for `FindConfig()`, to for `Settings.Load()` og ni/otte for `Settings.Save()` i original/diagnostik. Den udvidede kontrol har bestået mod begge fastlåste DOL-filer med 39 kaldkanter, 11 kaldmængder, fire vtable-pegere og fire identifikationsinstruktioner. [CI-kørsel 53295029366](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53295029366) har bekræftet checkpoint `e1487d2ad3390ec3e24e4cd8dc8d4ae1ede18a0d` med elleve skrivevejstests på den fastlåste byggeværktøjskæde, herunder `boot-observation.dol: OK`. Loggen registrerer `MountGamePartition()`-kaldere 3/2, `QuickGameBoot()`-kalder 1/0, de statisk bekræftede menu- og spilstartskaldkanter samt udtrykkelig manglende fuld indirekte nåbarhed og fysisk skrivebeskyttelse. De fastlåste rå adresser for destinationsscriptet og den diagnostiske DOL er efter push hentet igen og har bestået de dokumenterede SHA256-kontroller.
+Den seneste lokale kontrol omfatter 18 eksisterende portable tilfælde plus 17 skrivevejstilfælde, byteidentisk gengenerering fra den fastlåste original og uafhængig PowerPC-disassemblering. Testløberen melder `LoaderSkrivevejtests: 17 tilfælde OK`. Kontrollen har bestået mod begge fastlåste DOL-filer med 51 kaldkanter, 19 kaldmængder, tre halékald, fire vtable-pegere og fire identifikationsinstruktioner. Den bekræfter blandt andet syv/otte direkte `Sys_BackToLoader()`-kald, otte/syv `Playlog_Delete()`-kald, ni/ni `GameStatistics.Save()`-kald, tre/tre `NewTitles::Save()`-kald og syv/syv `NewTitles()`-konstruktørkald i original/diagnostik. Begge PowerPC-kontroller og alle syv artefaktnøglesæt er kørt lokalt uden fysisk Wii-eksekvering. Loggen markerer udtrykkeligt yderligere ublokerede skriveveje, manglende fuld indirekte nåbarhed og `Erstatningsdiagnostikken: UEGNET TIL FYSISK EKSEKVERING`.
+
+[CI-kørsel 53295029366](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53295029366) bekræftede det ældre checkpoint `e1487d2ad3390ec3e24e4cd8dc8d4ae1ede18a0d` med elleve skrivevejstests. Den bekræftelse dækker ikke de nye fund eller den ændrede designvurdering. De fastlåste rå adresser for destinationsscriptet og den diagnostiske DOL blev efter det ældre push hentet igen og bestod de dokumenterede SHA256-kontroller.
 
 Kompilering, tests og disassemblering beviser ikke fysisk start, normal retur, filskrivebeskyttelse eller at den analyserede fil er den aktivt anvendte loader.
 
-## Forslag til fysisk procedure — ikke godkendt
+## Tidligere fysisk procedure — afvist og må ikke udføres
 
-**Hele dette afsnit må ikke udføres uden en separat udtrykkelig godkendelse.** Godkendelsen skal omfatte midlertidig erstatning af loaderfilen, midlertidig IOS-genindlæsning, mulig hård strømafbrydelse som fejlreserve og offentligt gennemsyn af den afledte DOL.
-
-Den nonstokastiske instans skal udføre følgende trin i rækkefølge. Kommandoblokke er skrevet uden `set -e` og uden `exit`, så en fejl ikke lukker terminalen.
+**Hele dette afsnit er historisk dokumentation af det forkastede design og er ikke en handlingsanvisning. Trin og kommandoblokke må ikke udføres.** En ny vurdering ville kræve et separat design samt udtrykkelig risiko- og licensgodkendelse. Det aktuelle udkast har utilstrækkelig skriveafgrænsning, midlertidig IOS-genindlæsning, mulig hård strømafbrydelse som fejlreserve og uafklaret videredistributionsret.
 
 ### Trin 1: Forbered mediet på Fedora
 
@@ -228,4 +288,6 @@ python3 "$script" kontrol --medie /run/media/cric/disk
 
 ## Næste afgrænsning
 
-Den statiske kontrol har nu identificeret alle ni direkte `Settings.Save()`-kaldsteder og afgrænset de registrerede direkte menu- og spilstartveje for de otte uændrede kald. Den betingede tidlige skrivevej i `Settings.Load()` består uændret og dækkes ikke af de tre sene skriveblokker. Separate fejlveje til `Sys_BackToLoader()`, fulde indirekte kaldgrafer og bibliotheksinterne skrivninger under oprydning er stadig ikke afgrænset. Næste offline vurdering skal derfor ikke gentage kaldstedsscanningen, men afgøre om disse restveje kan afgrænses uden den forkastede brede kontrolflowmodel, eller om et separat design med kun læseadgang er nødvendigt. Yderligere offline analyse og licensgennemsyn mangler, før en fysisk procedure kan vurderes på ny. Separat fysisk godkendelse mangler stadig. Efter en eventuel observation skal resultatet registreres uden at ophøje det til en USB-grundårsag. Prototype A’s næste tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.
+Den statiske kontrol har nu registreret ni direkte `Settings.Save()`-kaldsteder, syv originale direkte kald til `Sys_BackToLoader()`, otte `Playlog_Delete()`-kaldsteder, ni `GameStatistics.Save()`-kaldsteder, tre direkte `NewTitles::Save()`-kaldsteder og syv `NewTitles()`-konstruktørkaldsteder. Det afgør det aktuelle designspørgsmål: Erstatningsdiagnostikken kan ikke beskrives som tilstrækkeligt skriveafgrænset og skal ikke bruges på Wii’en. Den planlagte markørvej er heller ikke bevist fri for `NewTitles()`-tilstand eller indirekte oprydningsskrivninger.
+
+Næste nyttige arbejde er en offline kravspecifikation for et separat og væsentligt mindre diagnostikdesign, som ikke erstatter loaderens `boot.dol`, ikke genbruger loaderens oprydning og ikke forudsætter IOS-genindlæsning eller filskrivning. Et sådant design er hverken bygget, licensvurderet eller godkendt til fysisk eksekvering. Eventuelle USB-læsninger og monteringseffekter skal vurderes separat. Fulde indirekte kaldgrafer og bibliotheksinterne skrivninger er stadig ikke bevist. Der bestilles ingen fysisk handling i dette checkpoint. Prototype A’s senere tekniske port er stadig en vellykket eksisterende `GRFP04` RVM1-eksportpilot efterfulgt af de relevante kontraktmålinger, men den må ikke forveksles med en loaderobservation. Coversporet holdes adskilt, og samarbejdsudvidelse, prototype B og indholdsudvidelse forbliver lukkede bag deres egne porte.

@@ -176,7 +176,9 @@ class LoaderObservationDestinationTests(unittest.TestCase):
         document = (ROOT / "LOADEROBSERVATION.md").read_text(encoding="utf-8")
         self.assertIn(destination.ARTEFAKT_COMMIT, document)
         self.assertIn(file_hash(ROOT / "scripts" / "loaderobservation_destination.py"), document)
-        self.assertIn("Forslag til fysisk procedure — ikke godkendt", document)
+        self.assertIn("Tidligere fysisk procedure — afvist og må ikke udføres", document)
+        self.assertIn("Den må ikke installeres eller køres", document)
+        self.assertIn("Denne erstatning må ikke foretages", document)
         self.assertIn("kommandoen i trin 18", document)
         self.assertNotIn("kommandoen i trin 8", document)
 
