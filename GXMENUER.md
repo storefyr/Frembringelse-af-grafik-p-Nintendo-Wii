@@ -45,7 +45,7 @@ GC Install 32K Aligned: OFF
 
 Den nonstokastiske instans har samtidig oplyst, at USB-pinden fysisk sidder i **port 0**. Loaderens viste `USB Port: 0` og den fysiske port stemmer dermed overens på observationstidspunktet.
 
-**Præcisering efter kildeanalysen:** Fotografiet dokumenterer de viste partitionsdata. I den præcise `r1272`-kilde udfyldes feltet `Game/Install Partition` fra `PartitionHandle::GetFSName()` og `GetSize()` i `HardDriveSM::SetOptionValues()`. Funktionen kalder ikke `IsMounted()`. `GetFSName()` returnerer partitionslistens tekst, og `GetSize()` beregner størrelsen fra sektorantallet. Partitionstype `0x0b` og `0x0c` oversættes til `FAT32`.
+**Præcisering efter kildeanalysen:** Fotografiet dokumenterer de viste partitionsdata. I den identificerede `e25c4e5b4…`-kilde udfyldes feltet `Game/Install Partition` fra `PartitionHandle::GetFSName()` og `GetSize()` i `HardDriveSM::SetOptionValues()`. Funktionen kalder ikke `IsMounted()`. `GetFSName()` returnerer partitionslistens tekst, og `GetSize()` beregner størrelsen fra sektorantallet. Partitionstype `0x0b` og `0x0c` oversættes til `FAT32`. `HardDriveSM.cpp` er byteidentisk med den historiske `r1272`-reference; `PartitionHandle.cpp` har kun ændrede include-stier og en GPT-størrelsesberegning i forhold til denne reference, ikke en ændring af de her anvendte settingskald.
 
 Den viste skærm er derfor **ikke bevis for, at `fatMount()` eller en filsystemsmontering er gennemført**. Funktionen `PartitionHandle::Mount()` kalder ganske vist `fatMount()` og rydder monteringsnavnet ved fejl, men det er en anden funktion end den, som settingsfeltet aflæser. Skærmen beviser heller ikke:
 
@@ -71,7 +71,7 @@ Normal start mod GX-menu2
 
 GX-menu2 er derfor stadig ikke vist på et billede. Timeoutvarigheden er en rapporteret tilnærmelse og ikke en stopursmåling. Den kan ikke direkte sammenlignes med det tidligere billede med countdown-teksten `Waiting for HDD: 6 sec left`.
 
-Den præcise `r1272`-kilde ændrer den tekniske fortolkning væsentligt:
+Den identificerede kilde for `boot.dol` ændrer den tekniske fortolkning væsentligt:
 
 - `StartUpProcess::USBSpinUp()` venter højest 20 sekunder og kan afbrydes med **B**.
 - Selve timeout eller B-afbrydelsen kalder ingen returfunktion.
@@ -88,19 +88,22 @@ Port 1-forsøget blev oprindeligt bestilt for at skelne mellem en fysisk portfej
 
 Forsøget var ikke entydigt, fordi den senere aflæste konfiguration viser `USBPort = 0`. Hvis pinden flyttes til port 1, mens loaderen stadig er konfigureret til port 0, kan loaderen fortsat lede efter lageret i port 0. Menuforløbet var heller ikke afklaret på daværende tidspunkt.
 
-Kildeanalysen tilføjer en metodebegrænsning: I `r1272` ligger det første USB-forsøg **før** `Settings.Load()`. Standardværdier og eventuelle overleverede startargumenter kan derfor være afgørende for netop første forsøg, mens den fundne `GXGlobal.cfg` først indlæses derefter. Filens `USBPort = 0` beviser ikke alene, hvilken port det første fysiske forsøg brugte. De faktiske startargumenter er ikke registreret.
+Kildeanalysen tilføjer en metodebegrænsning: I både `r1272` og den identificerede `e25c4e5b4…`-kilde ligger det første USB-forsøg **før** `Settings.Load()`. Standardværdier og eventuelle overleverede startargumenter kan derfor være afgørende for netop første forsøg, mens den fundne `GXGlobal.cfg` først indlæses derefter. Filens `USBPort = 0` beviser ikke alene, hvilken port det første fysiske forsøg brugte. De faktiske startargumenter er ikke registreret.
 
 Port 1-forsøget skulle derfor ikke være bestilt i den form. Det beviser ikke, at port 0 er blevet ødelagt. Der bestilles ingen flere portskift.
 
 ## Kildegrundlag og versionsafgrænsning
 
-Kildefilerne er hentet gennem `raw.githubusercontent.com` med fuldt commit-SHA i entydige midlertidige mapper. Ingen kildefil er hentet gennem en bevægelig gren som `/main/` eller `/enhanced/`. Den fundne DOL-kandidat har ikke været tilgængelig som lokal fil i sandkassen, så der er ikke foretaget disassemblering eller ny binærfilanalyse af den.
+Kildefilerne er hentet gennem `raw.githubusercontent.com` med fuldt commit-SHA i entydige midlertidige mapper. Ingen kildefil er hentet gennem en bevægelig gren som `/main/` eller `/enhanced/`. Den nonstokastiske instans har efterfølgende leveret begge DOL-filer på grenen `vibe/usbloadergx-dol-20270102-070740-249017`, commit `d35b016c5705aef7ffa105ae0a0b1022b7c8306d`. Begge filer er kontrolleret direkte fra dette commit og disassembleret offline. Bevisgrenen er ikke flettet ind i `main` og er ikke godkendt som erstatningsloader.
 
 | Spor | Fastlåst identitet | Anvendelse og begrænsning |
 | --- | --- | --- |
-| Fysisk skærm `_DSF7430.JPG` | Vist `Rev. 1272 mod`, `Waiting for HDD: 6 sec left`, `Press B to cancel` | Direkte rapporteret skærmobservation; den tilpassede `mod`-kilde er ikke identificeret |
-| Oprindelig `r1272` | Commit `8172a19c42943add5479fe4ceed72190874d59e2`, dateret `2019-08-26T17:53:21Z` | Nærmeste identificerede kildefamilie for den viste tekst; ikke bevis for den fysiske `mod`-bygning |
-| Oprindelig `r1280` | Commit `e25c4e8efa9bb5ff8174720393187f23844b3d69` | Sammenligningsspor for nyere strenge og ændret USB-fejlhåndtering; ikke erklæret som kandidatens præcise version |
+| Fysisk skærm `_DSF7430.JPG` | Vist `Rev. 1272 mod`, `Waiting for HDD: 6 sec left`, `Press B to cancel` | Direkte rapporteret skærmobservation; det er stadig ikke bevist, at nogen af de analyserede filer var den kørende binærfil under observationen |
+| Oprindelig `r1272` | Commit `8172a19c42943add5479fe4ceed72190874d59e2`, dateret `2019-08-26T17:53:21Z` | Historisk reference; dens strenge og opstartsvej må ikke blandes med den analyserede `boot.dol` |
+| Analyseret `boot.dol` | Indlejret revision `1272` og commit-ID `e25c4e5`; kildecommit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb`, dateret `2021-02-04T16:56:34Z` | Identificeret gennem DOL-data, PowerPC-disassemblering og funktionskald; ikke bevist som den kørende loader i den aktive startkæde eller gengivet ved fuld genbygning |
+| Analyseret `boot_non480pfix.dol` | Indlejret revision `1272`; ældre streng- og versionsform | En anden og ældre byggefamilie end `boot.dol`; præcist kildecommit og byggeflag er uafklarede |
+| Tidligere strengkandidat | Commit `9cabf089ec72e2b296945273fe7a81b096998898`, dateret `2021-02-04T16:23:14Z` | Historisk strengmatch, som er overhalet af den indlejrede commit-ID i `boot.dol`; flere kontrollerede filer er dog byteidentiske med `e25c4e5b4…` |
+| Oprindelig `r1280` | Commit `e25c4e8efa9bb5ff8174720393187f23844b3d69` | Sammenligningsspor for nyere strenge og ændret USB-fejlhåndtering; ikke gældende som den analyserede `boot.dol`s version |
 | Oprindelig `r1283` | Commit `e25c4f3501ed957b7db73f79c51fdf00715ab2e2`, tag `v4.0-r1283` | Kun versionssammenligning; ikke gældende som præcis forklaring af den fysiske `r1272 mod` |
 
 Vigtige kontrolsummer for de anvendte kilder er:
@@ -129,6 +132,24 @@ r1272  987cdcc83ba459f17d3c5749f120fdab089056153320f91dbc7047dd737b122b  source/
 r1272  b6510a6c1bd1b53d34d6d8aef1d5c380a2f749fbb02d0a4df50130e22c9ea2aa  source/usbloader/GameBooter.cpp
 r1272  dafd7ade2359dd12c973cd9fec9075d4ad3082b9e3fc93a3c88e79d0c0561098  source/patches/gamepatches.c
 r1272  dfd03ca70cc86cb17c45e009c04cbed88417a382f740530abe188daf135a7a5c  source/lstub.cpp
+e25c4e5  6ee655361ed0632682df72a2cfb3eaf4e2d92f9c30155be62373d9fb599f5134  source/StartUpProcess.cpp
+e25c4e5  2d3fbcd0295f7ed052882ba230567fe8310388ba89affc6dcacb84e170ad171a  source/main.cpp
+e25c4e5  f29314aebbdd472f3ef164008c9e434ad53b04afbcbbc8cc255e923d94465406  source/system/IosLoader.cpp
+e25c4e5  f4fb59d330ed1eccbf4165fd754fe237cd72582b563306edde12d8d0988dac3f  source/settings/CSettings.cpp
+e25c4e5  d28d71e62cacea7f622eb1f808684b86b1bb63d8d46556c09e5734c36ce3daf6  source/settings/SettingsEnums.h
+e25c4e5  4a8526be8ba4628c379b2c5036ad2980430f8b4102da030f8b7b81c95134576c  source/usbloader/MountGamePartition.cpp
+e25c4e5  1196caeff3bd3f153a8ab82ab6c17fd9a5022f6055a3929a0ddb9cbf93171c89  source/usbloader/GameList.cpp
+e25c4e5  396103d93e80e6d2bba33b49e1eef7517e8e7cb1e69abcb66849fcea5eb7b691  source/menu/GameBrowseMenu.cpp
+e25c4e5  66c4bcddaec4f28fac9664ff3826d8302feec9c554b7db6de52e92045a0c46fa  source/sys.cpp
+e25c4e5  60998768f760cd80720738f7ed2409d694488878611912ce7586e21f587bc4ea  source/settings/menus/GlobalSettings.cpp
+e25c4e5  76c9d8126e8cb851b5a4cad65ca550c0c8ddd66ab3ba9228f1d41f5d031f5142  source/settings/menus/HardDriveSM.cpp
+e25c4e5  19494bdf678ae8c3fbe933452503d8308d7a6bd5c336ba3e5200d59ad39d05d2  source/Controls/PartitionHandle.cpp
+e25c4e5  d51bd9efbf8e3a677774f369294d8fab6e6d0378d93980a9f4f669bd07749af7  source/GUI/GuiBannerGrid.cpp
+e25c4e5  987cdcc83ba459f17d3c5749f120fdab089056153320f91dbc7047dd737b122b  source/SystemMenu/SystemMenuResources.cpp
+e25c4e5  f8cb9e96ee1a25a810c6053654890db7536c87e9334719fa29581a313cd5bee4  svnrev.sh
+e25c4e5  dee6eafb1ba63eed53251acdf10426fe85c005bbf0c14338beb6c94ddbb77871  gitver.sh
+e25c4e5  c676b6e9a4ca6b5ac36368e46b51915a0fcf7371a90c9155ddfa82195555496a  version.txt
+e25c4e5  0161aa76bee24573be18a2e3e5d4684ed2349f7ae8c68aa69517904f39b29336  Makefile
 r1280  c3c09ffd6b1af4551cb1f8af7c94e7cb3dd5024bf8605609a62a655c7f03553d  source/StartUpProcess.cpp
 r1283  d46b0202134f593a80c144b5ed270d664fff816220ea1d83ef55e2c468812c03  source/StartUpProcess.cpp
 ```
@@ -169,15 +190,70 @@ USBAutoMount = 1
 BlockIOSReload = 2
 ```
 
-Dette er en fundet kandidat, ikke et bevis for den aktive startkæde. `meta.xml` alene identificerer ikke DOL’ens kildeversion. De tidligere registrerede DOL-strenge omfatter blandt andet:
+Dette er fundne filer, ikke et bevis for den aktive startkæde. `meta.xml` alene identificerer ikke DOL’ens kildeversion. De to leverede binærfiler er derimod kontrolleret direkte fra bevisgrenens commit:
 
 ```text
-v3.0 Rev. %s (%s)
-v3.0 Rev. %s mod (%s)
-Failed to load an IOS. USB Loader GX requires a cIOS or IOS58 with AHB access. Exiting...
+9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783  boot.dol
+570de1423c659a77dec3843325df39f2bfa6ab30ae6947bf6a250d85b24b873e  boot_non480pfix.dol
+
+4887840 byte  boot.dol
+4667936 byte  boot_non480pfix.dol
 ```
 
-Den præcise `r1272`-kilde har i stedet `v3.0  Rev. %s mod` og ældre `Failed loading ...`-strenge. Flere af kandidatens registrerede strengformer findes i `r1280`-sporet, men kandidatens `mod (%s)`-form findes ikke uændret i den kontrollerede `r1280`-fil. Kandidaten kan derfor være en senere eller tilpasset `mod`-bygning med ældre versionsoplysninger. Den er hverken bevist som præcis `r1272`, præcis `r1280` eller som den fysisk kørende binærfil.
+Begge DOL-headere og samtlige sektionsgrænser er valideret. Begge har indgangspunkt `0x80b00000`. Den præcise `r1272`-kilde har ældre versions- og fejlstrenge end `boot.dol`; `r1280`-sporet må heller ikke bruges som erstatning for den identificerede kilde.
+
+### `boot.dol`: indlejret bygningsidentitet og maskinkodebevis
+
+`boot.dol` indeholder blandt andet disse strenge og tilhørende virtuelle adresser:
+
+```text
+Filoffset  Virtuel adresse  Indhold
+0x2c12e4   0x80dc11c4       v3.0 Rev. %s (%s)
+0x2c12f8   0x80dc11d8       v3.0 Rev. %s mod (%s)
+0x2d40ac   0x80dd3f8c       1272
+0x2d40b4   0x80dd3f94       e25c4e5
+```
+
+Det afgørende bevis er ikke blot strengernes tilstedeværelse. PowerPC-disassembleringen viser, at funktionen ved `0x80c7eaf0` returnerer `0x80dd3f8c`, altså revisionstrengen `1272`, og at funktionen ved `0x80c7eba8` returnerer `0x80dd3f94`, altså commit-ID-strengen `e25c4e5`:
+
+```text
+80c7eaf0: lis r3,-32547
+80c7eaf4: addi r3,r3,16268
+80c7eaf8: blr
+
+80c7eba8: lis r3,-32547
+80c7ebac: addi r3,r3,16276
+80c7ebb0: blr
+```
+
+Versionskonstruktøren kalder begge funktioner ved `0x80b9a1c0` og `0x80b9a1c8` og bruger returværdierne til formatstrengen ved `0x80dc11c4`. Kald ved `0x80b9a1f8` og `0x80b9a200` bruger dem tilsvarende til `mod`-formatstrengen ved `0x80dc11d8`. De indlejrede værdier er dermed dokumenteret som de værdier, som bygningsmetadatafunktionerne `GetRev()` og `commitID()` faktisk returnerer.
+
+Det tilhørende fulde kildecommit er:
+
+```text
+e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb
+Dato: 2021-02-04T16:56:34Z
+Emne: Don't use game header caching for categories
+```
+
+Ved dette commit indeholder `version.txt` netop `1272`. `gitver.sh` danner `commitID()` fra `git rev-parse HEAD` med syv tegn, og `Makefile` fastlægger `.init=0x80B00000`. `source/StartUpProcess.cpp` indeholder begge de disassemblerede versionsformater og den registrerede `Failed to load an IOS...`-tekst. Dette identificerer den analyserede fils indlejrede bygningsidentitet og dens kildereference.
+
+Begrænsningen er stadig væsentlig: Der er ikke foretaget en fuld byte-for-byte-genbygning, og filens placering på `/run/media/cric/disk` beviser ikke, at netop denne DOL kørte under den fysiske fejl. Identifikationen må derfor ikke omskrives til et bevis for den aktive startkæde eller for en bestemt lokal `mod`-ændring.
+
+### `boot_non480pfix.dol`: ældre `r1272`-familie med uafklaret commit
+
+Den alternative fil er ikke blot en anden 480p-variant af den identificerede `boot.dol`. Den er 219.904 byte mindre og har blandt andet disse afvigende strenge:
+
+```text
+0x404a78  Failed loading any cIOS. Trying with IOS58 + AHB access...
+0x404cbc  Failed loading IOS 58. USB Loader GX requires a cIOS or IOS 58 with AHB access. Exiting...
+0x404e24  v3.0  Rev. %s
+0x417b08  1272
+```
+
+Den indeholder ikke `e25c4e5`, `v3.0 Rev. %s (%s)` eller `v3.0 Rev. %s mod (%s)`. Dens versionsfunktion ved `0x80c45e34` returnerer direkte adressen `0x80f179e8` på strengen `1272`. Konstruktørens kald ved `0x80b64f34` bruger denne ene returværdi til formatstrengen `v3.0  Rev. %s` ved `0x80f04d04`; det inspicerede blok kalder ikke en separat commit-ID-funktion.
+
+Filen klassificeres derfor som en ældre `r1272`-familiebygning med en anden kodeopbygning og dataopbygning end `boot.dol`. Det præcise kildecommit og byggeflag er ikke fastlagt. Filen må ikke omdøbes, installeres eller bruges som bevis for den identificerede `boot.dol`s opstartsvej.
 
 ### Uploadede tekstfiler: bekræftede filfakta
 
@@ -202,7 +278,7 @@ LoaderMode = 2
 titlesOverride = 0
 ```
 
-I den præcise `r1272`-kilde betyder værdierne:
+I den identificerede `e25c4e5b4…`-kilde betyder værdierne:
 
 | Felt | Kildens betydning |
 | --- | --- |
@@ -212,7 +288,7 @@ I den præcise `r1272`-kilde betyder værdierne:
 
 Standardværdien i `CSettings::SetDefault()` er derimod `LoaderMode = MODE_WIIGAMES | MODE_GCGAMES`, altså `0x09`. Den uploadede værdi `2` er derfor en ændret og gemt tilstand, ikke standardværdien.
 
-**Hvis netop denne konfigurationsfil er aktiv, når `MainMenu()` opbygger browseren**, er NAND-kanaler i `BANNERGRID_MODE` en direkte kildeforklaring på GX-menu1. Det spor kræver ikke i sig selv en forudgående WBFS-fejl. Det er stadig en betinget konklusion: Filens nuværende indhold beviser ikke, at den var aktiv på det oprindelige fejltidspunkt, og den aktive binærfil er ikke identificeret.
+**Hvis netop denne konfigurationsfil er aktiv, når `MainMenu()` opbygger browseren**, er NAND-kanaler i `BANNERGRID_MODE` en direkte kildeforklaring på GX-menu1. Det spor kræver ikke i sig selv en forudgående WBFS-fejl. Det er stadig en betinget konklusion: Filens nuværende indhold beviser ikke, at den var aktiv på det oprindelige fejltidspunkt, og det er ikke bevist, at den analyserede `boot.dol` var den kørende binærfil.
 
 Der er også en vigtig modforklaring på en for hurtig årsagskonklusion. `MountGamePartition()` kalder `WBFS_Init()` **før** testen på `MODE_WIIGAMES` og kalder derefter `Disc_Init()` uafhængigt af loaderens tilstand. Selv med `LoaderMode = 2` må WBFS- og DIP-aktivitet derfor ikke beskrives som sprunget over.
 
@@ -234,11 +310,50 @@ Upstream:  1906 byte  5ee8280d6a64793d6a9205fad29c2e988f4bf567cc12a32ddc04d3ff12
 
 Upstream har `release_date = 20190615140527`, mens uploaden har `20210207200058`. Krediteringer, links, indrykning og kommentarmarkører afviger også. En kontrol af de otte tilgængelige historiske `HBC/meta.xml`-versioner i den kontrollerede upstream-stihistorik gennem raw-URL'er med fuldt commit-SHA gav ingen byteidentisk match. Commit `78c2fbce22e67a297b4f1512eadd1c780cd23d5a` fra `2020-07-09T01:11:30Z` fjernede `HBC/meta.xml`, så den seneste sti i historikken har ingen fil at sammenligne.
 
-Dette er foreneligt med senere eller tilpasset metadata, men beviser ikke en bestemt oprindelse. Det identificerer hverken DOL'ens kildecommit, den fysiske `mod`-bygning eller den aktive startkæde. Der konkluderes derfor ikke en præcis `mod`-version ud fra `release_date` eller versionsteksten alene.
+En efterfølgende kontrol af byggescriptet ved det nu binært identificerede commit gav et yderligere, uafhængigt kontrolspor: Uploadens indhold kan reproduceres fra netop denne kildes `svnrev.sh`. Metadataet beviser stadig ikke den fysiske `mod`-bygning eller den aktive startkæde.
 
-## Bekræftede fund i den præcise r1272-kilde
+### Reproducerbart bygningsmetadata ved det identificerede commit
 
-Dette afsnit beskriver **kildefakta**, ikke nye fysiske målinger. Overførslen til Wii’en kræver, at den aktive binærfil svarer til kilden, hvilket ikke er bevist.
+Ved commit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` indeholder `version.txt` netop `1272`. `svnrev.sh` genererer både `source/svnrev.c` og `HBC/meta.xml`; `Makefile` kalder scriptet under bygningen og bruger `--section-start,.init=0x80B00000`, som matcher den analyserede DOL’s indgangspunkt. `gitver.sh` genererer `commitID()` fra `git rev-parse HEAD` med syv tegn og fallback `0000001`. Den faktiske værdi `e25c4e5` og dens anvendelse i DOL-koden er dokumenteret ovenfor.
+
+I en entydig midlertidig mappe blev `svnrev.sh` fra det identificerede commit kørt med:
+
+- `version.txt` med indholdet `1272`.
+- Styrede erstatninger for `svnversion` og `SubWCRev`, som ikke leverede SVN-metadata.
+- En styret `date`-erstatning med værdien `20210207200058`.
+
+Resultatet var:
+
+```text
+0d6820a8997bcb828b0d001e1c3cd67095279d00a57c03155c3e52d11421f528  HBC/meta.xml
+573ac3bdfd72c1485daccaee170e25ebd43d8e88a212695c5a6b9f145502ea7e  source/svnrev.c
+```
+
+Den genererede `HBC/meta.xml` var **byteidentisk med den uploadede fil**, inklusive størrelsen på 1.778 byte. Den genererede `source/svnrev.c` indeholdt `#define SVN_REV "1272"`. Dette dokumenterer, at uploaden kan være et normalt resultat fra netop denne byggescriptskabelon og revisionsværdi. Det er en kontrolleret skabelonreproduktion, ikke en genskabt DOL eller en uafhængig måling af bygningstidspunktet. `release_date` dannes af scriptets `date -u` og kan ikke bruges som sikker bygningsdatering uden kendskab til byggemaskinens ur.
+
+Metadatareproduktionen ville alene ikke være entydig for ét commit. Samme `svnrev.sh`-hash `f8cb9e96ee1a25a810c6053654890db7536c87e9334719fa29581a313cd5bee4` og samme `version.txt`-hash `c676b6e9a4ca6b5ac36368e46b51915a0fcf7371a90c9155ddfa82195555496a` findes blandt andet ved `5ee143c499d1ed5a80d036b5eb9fc683d9615f88`, `e25c4e4342d538745525cc046f5178968b0dc20b`, `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb` og `c669033ef38441f215952eabdf59cd71bc41b299`. Den entydige kobling for `boot.dol` kommer derfor fra den indlejrede commit-ID og maskinkoden ovenfor, ikke fra `meta.xml` alene.
+
+### Det identificerede commits opstartsvej
+
+Den identificerede kilde ændrer den relevante opstartsmodel i forhold til `r1272`:
+
+1. `StartUpProcess::Run()` kalder `ParseArguments()` før `Execute()`. Argumenterne `-ios=`, `-usbport=` og `-mountusb=` kan ændre henholdsvis `LoaderIOS`, `USBPort` og `USBAutoMount`; `-ios=` sætter også `UseArgumentIOS`.
+2. I `Execute()` er det indledende IOS-kald betinget af:
+   ```cpp
+   Settings.UseArgumentIOS || !AHBPROT_DISABLED || IOS_GetVersion() != 58
+   ```
+   Hvis betingelsen er falsk, springes det indledende `LoadAppCios()` over. Hvis den er sand, kaldes `LoadAppCios(Settings.LoaderIOS)`; ved fejl vises den registrerede `Failed to load an IOS...`-tekst, og `Sys_BackToLoader()` kaldes.
+3. `USBSpinUp()` og `MountAllUSB(false)` kaldes stadig før `Settings.Load()`. Returværdien fra `USBSpinUp()` ignoreres.
+4. Efter `Settings.Load()` kan betingelsen `Settings.LoaderIOS != IOS_GetVersion() && !isWiiVC && !Settings.UseArgumentIOS` føre til, at enhederne nedlægges, `LoadAppCios(Settings.LoaderIOS)` kaldes, og SD/USB monteres igen. Også dette andet `USBSpinUp()`-resultat ignoreres.
+5. `IosLoader::LoadAppCios()` returnerer straks `0`, hvis den aktive IOS allerede er den ønskede. Ellers afprøves prioritetslisten `{ ios, 249, 250, 222, 223, 245, 246, 247, 248 }`, og en vellykket genindlæsning opdaterer `Settings.LoaderIOS`. Funktionen tester **ikke USB-funktionen** efter genindlæsningen.
+
+Det giver en konkret, kildeforenelig totrinshypotese: Hvis den indledende genindlæsning springes over, kan første USB-forsøg ske under entry-IOS, hvorefter konfigurationsfilens `LoaderIOS = 249` udløser en genindlæsning og et andet USB-forsøg. En fejl i det andet forsøg kan give den rapporterede 20-sekunders venten, uden at `LoadAppCios()` har opdaget den, fordi dens eget kald allerede returnerede succes. Den separate NANDkontrol målte IOS 58 under Homebrew Channel, ikke nødvendigvis loaderens IOS på fejltidspunktet. De faktiske startargumenter, AHB-tilstand, IOS-returværdier og USB-resultater er derfor stadig ikke dokumenteret, og totrinsforløbet er ikke ophøjet til grundårsag.
+
+Samme identificerede kilde bekræfter enumværdierne `MODE_NANDCHANNELS = 0x02` og `BANNERGRID_MODE = 3`, NAND-filtreringen, `GuiBannerGrid` og `Settings.Save()` ved oprydning. Der er dog en væsentlig forskel i `MountGamePartition()`: Efter succesfuld `WBFS_Init()` kaldes `WBFS_OpenAll()` ved `MultiplePartitions` uden en omsluttende `MODE_WIIGAMES`-test, mens partitionsøgningsgrenen stadig er betinget af Wii-spil. `Disc_Init()` kaldes fortsat uafhængigt. De gamle `r1272`-linjer må derfor ikke overføres uændret til dette kildespor. Tre kontrollerede filer adskiller sig fra det tidligere strengmatch `9cabf089…`: `CSettings.cpp`, `GameList.cpp` og `GameBrowseMenu.cpp`. Forskellene vedrører standardværdi for spilinformation, kategorifiltrering af headercache og en opdateringskontrol; de ændrer ikke de her dokumenterede menu- og USB-grene. Tabellen ovenfor bruger de verificerede hashværdier fra `e25c4e5b4…`.
+
+## Referencefund i den præcise r1272-kilde
+
+Dette afsnit bevarer **referenceanalysen af `r1272`**, ikke nye fysiske målinger. Det identificerede `e25c4e5b4…`-spor ovenfor har en anden indledende IOS-betingelse og en anden WBFS-gren; brug det afsnit for vurderingen af `boot.dol`. Overførslen af et hvilken som helst kildefund til Wii’en kræver stadig, at den aktive binærfil svarer til kilden, hvilket ikke er bevist.
 
 ### Opstart og HDD-venten
 
@@ -340,17 +455,18 @@ For `returnTo` opløses teksten gennem `NandTitles.FindU32()`. `GameBooter` brug
 | Hypothese | Hvorfor den er forenelig | Hvad der mangler |
 | --- | --- | --- |
 | GX-menu1 er loaderens `BANNERGRID_MODE` med NAND-kanaler, mens GX-menu2 er den normale Wii-spilliste | Fælles System Menu-ressourcer, `Games:`-tekst, indstillingsknap, den rapporterede visuelle lighed samt uploadet `gameDisplay = 3` og `LoaderMode = 2` | Aktiv binærfil, om denne konfiguration var aktiv på observationstidspunktet, og fotodokumentation af GX-menu2 |
-| En HDD-timeout efterfølges af `WBFS_Init()`-fejl og intern overgang til GX-menu1 | `r1272` fortsætter efter timeout og kan derefter skifte til `MODE_NANDCHANNELS` uden ekstern System Menu-retur | Faktisk partitionsantal, `WBFS_Init()`-resultat og observation af fejlmeddelelsen |
+| En HDD-timeout efterfølges af `WBFS_Init()`-fejl og intern overgang til GX-menu1 | Både `r1272` og det identificerede `e25c4e5b4…`-spor fortsætter efter timeout og kan derefter skifte til `MODE_NANDCHANNELS` uden ekstern System Menu-retur | Faktisk partitionsantal, `WBFS_Init()`-resultat og observation af fejlmeddelelsen |
 | Den uploadede NAND-tilstand er gemt efter et tidligere reserveforløb | WBFS-fejl kan sætte `MODE_NANDCHANNELS`, og `ExitApp()` gemmer derefter indstillingerne gennem `AppCleanUp()` | En tidligere konfigurationsversion eller et tidsstemplet hændelsesforløb, som adskiller årsag fra senere gemning |
+| Første USB-forsøg sker under entry-IOS, og et andet forsøg følger efter genindlæsning til IOS 249 | Det identificerede commit har betinget indledende IOS-kald, `Settings.Load()` mellem USB-forsøgene og en efterfølgende genindlæsning; `LoadAppCios()` tester ikke USB | Faktiske argumenter, AHB-tilstand, entry-IOS, begge `USBSpinUp()`-resultater og IOS-returværdier |
 | En FAT-/WBFS-fejl giver tom spilliste uden at alle tidligere kald fejler | `opendir()` på `/wbfs` kan efterlade nul spil, mens `GetCount()` returnerer `0` | Faktisk monteringsnavn, `/wbfs`-læsning og spillestælling på destinationsmaskinellen |
 | En DIP-fejl giver ekstern retur | `Disc_Init()`-fejl kalder `Sys_LoadMenu()` | DIP-resultat og en menuobservation, som passer til den rapporterede retur til GX-menu1 |
-| Den fundne DOL er en senere eller tilpasset `mod`-bygning med ældre `meta.xml` | Registrerede strenge afviger fra præcis `r1272` og deler former med nyere kilder | Selve binærfilen til disassemblering og et identificeret `mod`-kildecommit |
+| Den analyserede `boot.dol` er den samme binærfil, som kørte under den fysiske fejl | Filens indlejrede revision og commit-ID er verificeret, og dens kildeopførsel passer på de registrerede strenge | Et uafhængigt identitetsbevis for den aktive startkæde; filplaceringen alene er ikke tilstrækkeligt |
 
 Ingen af hypoteserne er ophøjet til grundårsag. Især må den interne kanallisteovergang og den eksterne System Menu-retur ikke beskrives som samme hændelse.
 
 ## Uafklarede spørgsmål
 
-1. Hvilken DOL og hvilken `mod`-kilde kører fysisk på Wii’en?
+1. Er den analyserede `boot.dol` med indlejret commit-ID `e25c4e5` den binærfil, som kørte fysisk under den observerede fejl?
 2. Hvilke startargumenter og hvilken konfigurationsfil brugtes på det mislykkede observationstidspunkt?
 3. Hvad returnerede `USBSpinUp()`, `MountAllUSB()` og den faktiske filsystemsmontering?
 4. Var partitionsantallet nul, og fejlede `WBFS_Init()` dermed?
@@ -359,12 +475,15 @@ Ingen af hypoteserne er ophøjet til grundårsag. Især må den interne kanallis
 7. Blev fejlmeddelelsen `USB Device not initialized.` eller `Could not initialize DIP module!` vist?
 8. Var overgangen til GX-menu1 en intern loaderreserveforløb eller en ekstern retur?
 9. Hvor placerer Priiloader og UNEO-forwarderen sig i den faktiske startkæde?
-10. Deler den fundne DOL-kandidat overhovedet den fysiske binærfils fejlhåndtering?
+10. Har den fysisk kørende binærfil samme fejlhåndtering som den analyserede `boot.dol`?
 11. Var `LoaderMode = 2` allerede aktiv før den første fejl, eller blev den gemt ved en senere `ExitApp()`?
 12. Hvilken af de mulige `GXGlobal.cfg`-kopier valgte `FindConfig()` på det relevante observationstidspunkt?
+13. Blev der udført ét eller to USB-forsøg, og hvilken IOS var aktiv ved hvert forsøg?
 
 ## Resultat og næste afgrænsning
 
-Den offline statiske analyse er udvidet med de uploadede tekstfiler. Den har rettet to tidligere overfortolkninger: Hard Drive Settings beviser ikke montering, og `r1283` er ikke præcist bevis for den viste `r1272 mod`. De nye filer gør NAND-kanaler i `BANNERGRID_MODE` til et stærkere spor for GX-menu1, men `ExitApp()` kan have gemt netop denne tilstand efter en tidligere fejl. Metadatafilen er desuden ikke byteidentisk med upstream `r1272` og identificerer ikke DOL'ens kildeversion.
+Den offline statiske analyse er udvidet med begge de leverede DOL-filer. For `boot.dol` er bygningsidentiteten nu verificeret som revision `1272` med commit-ID `e25c4e5`, svarende til kildecommit `e25c4e5b4aecaedafb9597b74f86f3ef1a06b8fb`. Beviset består af DOL-data, disassemblerede returfunktioner, versionskonstruktørens kald og den fastlåste kilde. Den uploadede `meta.xml` kan desuden genskabes byteidentisk fra dette commits byggescript. `boot_non480pfix.dol` er registreret separat som en ældre `r1272`-familiebygning med uafklaret præcist commit.
 
-De eksisterende observationer kan stadig ikke skelne hypoteserne eller fastslå den oprindelige starttilstand. Der bestilles derfor **ingen fysisk handling** i dette checkpoint: ingen portskift, B-forsøg, indstillingsændringer, IOS-genindlæsning, formatering, systemopdatering, cIOS-opgradering, ny diagnostik, DOL-upload, `arguments.txt` eller fysisk kørsel af IOS249Kontrol. En senere fysisk skelnen kræver et separat udtrykkeligt valg og bør målrettes ét af de uafklarede trin ad gangen.
+Hard Drive Settings beviser fortsat ikke montering, og `r1283` er ikke præcist bevis for den viste `r1272 mod`. NAND-kanaler i `BANNERGRID_MODE` er et stærkt betinget spor for GX-menu1, men `ExitApp()` kan have gemt netop denne tilstand efter en tidligere fejl. Den identificerede kildes opstartsvej giver en konkret hypotese om to USB-forsøg med mellemliggende IOS-genindlæsning. Hverken den aktive startkæde, den oprindelige starttilstand eller de faktiske IOS-/USB-returværdier er dokumenteret, og ingen hypotese er ophøjet til grundårsag.
+
+Der bestilles derfor **ingen fysisk handling** i dette checkpoint: ingen portskift, B-forsøg, indstillingsændringer, IOS-genindlæsning, formatering, systemopdatering, cIOS-opgradering, ny diagnostik, yderligere DOL-upload, `arguments.txt` eller fysisk kørsel af IOS249Kontrol. En senere fysisk skelnen kræver et separat udtrykkeligt valg og bør målrettes ét af de uafklarede trin ad gangen. Dette checkpoint er offline statisk identifikation, ikke en fysisk USB-rettelse eller en ny Wii-validering.
