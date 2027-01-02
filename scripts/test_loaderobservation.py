@@ -7,12 +7,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
-    subprocess.run(
-        [sys.executable, str(ROOT / "tests" / "test_loaderobservation.py")],
-        cwd=ROOT,
-        check=True,
-    )
-    print("Loaderobservationstests: 9 tilfælde OK")
+    for test in ["test_loaderobservation.py", "test_loaderobservation_destination.py"]:
+        subprocess.run(
+            [sys.executable, str(ROOT / "tests" / test)],
+            cwd=ROOT,
+            check=True,
+        )
+    print("Loaderobservationstests: 18 tilfælde OK")
 
 
 if __name__ == "__main__":
