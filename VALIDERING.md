@@ -46,6 +46,8 @@ Nyere tilgængelige versioner er ikke dokumenteret installeret. Hverken beta52�
 
 [IOS249Kontrol](IOS249KONTROL.md) er fortsat ikke installeret eller fysisk kørt. Der er ikke registreret et udtrykkeligt valg om fysisk start, og den seneste anbefaling er offline analyse uden IOS-skift. Priiloader ændrer ikke risikoen ved `IOS_ReloadIOS(249)` og er ikke en garanti mod en mursten. Der er ikke bestilt systemopdatering, cIOS-opgradering, Priiloaderændring eller nye fysiske målinger i dette checkpoint.
 
+Checkpoint `f51c54c6df628ee878bdd4562abca859aa5ed841` med de syv dokumentationsfiler er pushet til `main`. [CI-kørsel 53254088211](https://github.com/storefyr/Frembringelse-af-grafik-p-Nintendo-Wii/actions/runs/53254088211) bestod med alle portable tests, Wii-bygning og artefaktsammenligning. Kontrollen ændrede ingen program- eller artefaktfiler og er ikke en ny fysisk validering.
+
 ## Aktuel loaderstatus: IOS249Kontrol bygget uden fysisk kørsel
 
 Den nonstokastiske instans har valgt ”Byg IOS 249-diagnose”. Den separate [IOS249Kontrol](IOS249KONTROL.md) er bygget som Homebrew Channel-program med artefaktcommit `041190f12d65b0de11bfff42b198bd4a5a37adde`:
