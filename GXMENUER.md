@@ -183,6 +183,7 @@ Den tilhørende konfigurationsfil viser:
 LoaderIOS = 249
 cios = 249
 quickboot = 0
+update_path = usb1:/apps/usbloader_gx/
 partition = 0
 returnTo = 554e454f
 HomeMenu = 1
@@ -192,7 +193,7 @@ USBAutoMount = 1
 BlockIOSReload = 2
 ```
 
-Dette er fundne filer, ikke et bevis for den aktive startkæde. `meta.xml` alene identificerer ikke DOL’ens kildeversion. De to leverede binærfiler er derimod kontrolleret direkte fra bevisgrenens commit:
+Dette er fundne filer, ikke et bevis for den aktive startkæde. Den efterfølgende skrivebeskyttede aflæsning viste `update_path = usb1:/apps/usbloader_gx/`. Hvis netop denne konfigurationsfil læses af referenceforwarderen, bliver den første afledte sti derfor `usb1:/apps/usbloader_gx/boot.dol`. Det beviser ikke, at `/run/media/cric/disk` svarer til `usb1`, og loaderens senere `USBPort = 0` må ikke bruges som erstatning for den manglende enhedskortlægning. `meta.xml` alene identificerer ikke DOL’ens kildeversion. De to leverede binærfiler er derimod kontrolleret direkte fra bevisgrenens commit:
 
 ```text
 9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783  boot.dol

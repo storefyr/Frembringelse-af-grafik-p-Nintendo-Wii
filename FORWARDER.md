@@ -97,6 +97,33 @@ apps/usbloader_gx/GXGlobal.cfg
 
 er stadig kun en kandidat. Forwarderanalysen viser, hvorfor både konfigurationsfilens `update_path` og de logiske enhedsnavne er nødvendige for at vurdere kandidaten. Andre mediers manglende loaderfiler beviser ikke, at de ikke blev søgt, og filplaceringen alene beviser ikke, hvilken binærfil den fysiske Wii startede.
 
+### Registreret værdi og betingede modelresultater
+
+Den seneste skrivebeskyttede aflæsning viste i `/run/media/cric/disk/apps/usbloader_gx/GXGlobal.cfg`:
+
+```text
+update_path = usb1:/apps/usbloader_gx/
+```
+
+Konfigurationsfilens SHA256 var uændret `daf7a1d8ed25b5f1aaaa750ef8f3369478a54728914e7094ff7ab5ff09a3c639`, og den tilhørende `boot.dol` havde uændret SHA256 `9aca87d2d15c4364f7acafb42fc2d7a37d9423004ace40c1381d64188411c783`. Hvis forwarderen læser netop denne konfigurationsfil, bliver den første afledte sti derfor:
+
+```text
+usb1:/apps/usbloader_gx/boot.dol
+```
+
+Det er et direkte sti-resultat, ikke et bevis for at `/run/media/cric/disk` er `usb1`. I det modtagne uddata var kun `disk` vist, og de øvrige logiske enheder og eventuelle konkurrerende konfigurationer er ikke kortlagt.
+
+Modelkørsler med netop denne værdi og uden konkurrerende konfigurationer eller handles giver følgende syntetiske resultater:
+
+| Modelscenario | Valgt sti i modellen | Forklaring |
+| --- | --- | --- |
+| Konfiguration og eneste `boot.dol` på `sd` | `sd:/apps/usbloader_gx/boot.dol` | `usb1`-stien fejler, hvorefter lokal app-fallback bruges |
+| Konfiguration og eneste `boot.dol` på `usb2` | `usb2:/apps/usbloader_gx/boot.dol` | `usb1`-stien fejler, hvorefter lokal app-fallback bruges |
+| Konfiguration på `sd`, men både lokal fil og `usb1`-fil findes | `usb1:/apps/usbloader_gx/boot.dol` | `update_path` har prioritet over den lokale fallback |
+| Konfiguration på `usb2`, men både lokal fil og `usb1`-fil findes | `usb1:/apps/usbloader_gx/boot.dol` | `usb1` kan allerede være fundet gennem app-fallback før `usb2`-konfigurationen læses; dette er ikke et entydigt `update_path`-resultat |
+
+Scenarierne er modelresultater, ikke observationer fra Wii’en. De viser, hvorfor den faktiske enhedskortlægning og de øvrige mediers indhold stadig er nødvendige, før kandidatens aktive tilhør kan vurderes.
+
 Det eksisterende skrivebeskyttede script `scripts/loader_start_kontrol.py` medtager nu `update_path` i sin filtrerede konfigurationsvisning. Tidligere versioner viste ikke dette afgørende felt.
 
 ## Reproducerbar offlinekontrol
