@@ -122,7 +122,7 @@ Modelkørsler med netop denne værdi og uden konkurrerende konfigurationer eller
 | Konfiguration på `sd`, men både lokal fil og `usb1`-fil findes | `usb1:/apps/usbloader_gx/boot.dol` | `update_path` har prioritet over den lokale fallback |
 | Konfiguration på `usb2`, men både lokal fil og `usb1`-fil findes | `usb1:/apps/usbloader_gx/boot.dol` | `usb1` kan allerede være fundet gennem app-fallback før `usb2`-konfigurationen læses; dette er ikke et entydigt `update_path`-resultat |
 
-Scenarierne er modelresultater, ikke observationer fra Wii’en. De viser, hvorfor den faktiske enhedskortlægning og de øvrige mediers indhold stadig er nødvendige, før kandidatens aktive tilhør kan vurderes.
+Scenarierne er modelresultater, ikke observationer fra Wii’en. De viser, hvordan stivalget afhænger af enhedskortlægning og filindhold. For den registrerede SD-/USB-kobling er den relevante gren dokumenteret nedenfor.
 
 ### SD-kortet og den relevante fallbackgren
 
@@ -134,7 +134,7 @@ sd:/apps/usbloader_gx/boot.dol    ÅBNET
 valgt: sd:/apps/usbloader_gx/boot.dol
 ```
 
-SD-kandidaten er dermed en reel **fallback-kandidat** i referenceforwarderens model, ikke den direkte `update_path`-kandidat. Hvis `usb1:/apps/usbloader_gx/boot.dol` findes, vælger modellen i stedet den sti. De tidligere scanninger af `WII`, `WII1` og `CHRISTIAN` fandt ingen loader-`boot.dol` eller `GXGlobal.cfg`, men det er historiske filresultater og ikke en ny kontrol af deres nuværende indhold. Den fysiske alias-kobling fra port 0 til `usb1`, den installerede forwarders identitet og den faktiske startgren er stadig ikke bevist.
+SD-kandidaten er dermed en reel **fallback-kandidat** i referenceforwarderens model, ikke den direkte `update_path`-kandidat. Hvis `usb1:/apps/usbloader_gx/boot.dol` findes, vælger modellen i stedet den sti. De tidligere scanninger af `WII`, `WII1` og `CHRISTIAN` fandt ingen loader-`boot.dol` eller `GXGlobal.cfg`. Den nonstokastiske instans har præciseret, at disse kontroller allerede er udført; der bestilles ikke en ny scanning. USB-fil-manglen er dermed et registreret input til modellen. Den fysiske alias-kobling fra port 0 til `usb1`, den installerede forwarders identitet og den faktiske startgren er stadig ikke bevist.
 
 Det eksisterende skrivebeskyttede script `scripts/loader_start_kontrol.py` medtager nu `update_path` i sin filtrerede konfigurationsvisning. Tidligere versioner viste ikke dette afgørende felt.
 
