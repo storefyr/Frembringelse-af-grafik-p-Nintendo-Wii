@@ -56,6 +56,24 @@ class ForwarderStartModelTests(unittest.TestCase):
         self.assertEqual(result["selected"], "sd:/første/boot.dol")
         self.assertEqual([item["path"] for item in result["configs"]], [first])
 
+    def test_sd_fallback_og_usb1_prioritet(self):
+        config = "sd:/apps/usbloader_gx/GXGlobal.cfg"
+        sd_boot = "sd:/apps/usbloader_gx/boot.dol"
+        usb_boot = "usb1:/apps/usbloader_gx/boot.dol"
+        configs = {config: "update_path = usb1:/apps/usbloader_gx/\n"}
+        fallback = scenario(configs, {sd_boot})
+        self.assertEqual(fallback["selected"], sd_boot)
+        self.assertEqual(
+            [item["path"] for item in fallback["attempts"]],
+            [usb_boot, sd_boot],
+        )
+        direct = scenario(configs, {sd_boot, usb_boot})
+        self.assertEqual(direct["selected"], usb_boot)
+        self.assertEqual(
+            [item["path"] for item in direct["attempts"]],
+            [usb_boot],
+        )
+
     def test_app_fallback_genbruger_den_duplikerede_sti(self):
         result = scenario({}, {"sd:/apps/usbloadergx/boot.dol"})
         self.assertEqual(result["selected"], "sd:/apps/usbloadergx/boot.dol")

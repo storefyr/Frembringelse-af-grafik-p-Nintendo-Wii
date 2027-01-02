@@ -12,7 +12,7 @@ def main():
         cwd=ROOT,
         check=True,
     )
-    print("Forwarderstarttests: 8 tilfælde OK")
+    print("Forwarderstarttests: 9 tilfælde OK")
 
 
 if __name__ == "__main__":

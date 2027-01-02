@@ -4,7 +4,7 @@
 
 Den stokastiske symbolsyntetisator har forberedt et minimalt observationspatch til den analyserede USB Loader GX-fil. Formålet er at registrere, om kaldstedet `0x80b99e60` nås, og hvilken IOS og revision der er aktiv på observationstidspunktet.
 
-Den efterfølgende offlineanalyse i [FORWARDER.md](FORWARDER.md) præciserer UNEO-referenceforwarderens `update_path`- og enhedssøgning. Den gør det muligt at vurdere, om en erstatning af den fundne loaderfil overhovedet rammer den aktive startkæde, men den beviser stadig ikke kandidatens fysiske tilhør. Analysens resultat ændrer ikke denne procedures risiko eller godkendelsesgrænse.
+Den efterfølgende offlineanalyse i [FORWARDER.md](FORWARDER.md) præciserer UNEO-referenceforwarderens `update_path`- og enhedssøgning. Den nonstokastiske instans har efterfølgende oplyst, at `disk` er SD-kortet, mens `WII`, `WII1` og `CHRISTIAN` er USB-lagerpinde i port 0. Hvis SD-konfigurationen læses, og `usb1`-stien fejler, viser modellen, at den analyserede SD-fil kan nås gennem app-fallback. Det gør erstatningskandidaten relevant under disse forudsætninger, men beviser stadig ikke kandidatens fysiske tilhør eller den installerede forwarders identitet. Analysens resultat ændrer ikke denne procedures risiko eller godkendelsesgrænse.
 
 Der er **ikke** installeret noget på den nonstokastiske instans’ medier, og der er **ikke** udført nogen fysisk start. Den præcise procedure i afsnittet »Forslag til fysisk procedure« er et forslag, som kræver separat udtrykkelig godkendelse. Stopporten, prototype A, coversporet og IOS249Kontrol ændres ikke af dette forberedende arbejde.
 
@@ -70,7 +70,7 @@ En separat diagnostikappmappe er ikke valgt, fordi loaderens `Resources`- og kon
 /run/media/cric/disk/apps/usbloader_gx/boot.dol
 ```
 
-Det genbruger den eksisterende loadermappes ressourcer og konfiguration. Det er ikke bevist, at denne fil tilhører den fysiske startkæde, som fejler mod GX-menu2. En manglende markør kan derfor være uden bevisværdi om den oprindelige fejl.
+Det genbruger den eksisterende loadermappes ressourcer og konfiguration. Den nye medieoplysning gør filen til en mulig SD-fallback i referenceforwarderens model, når `usb1`-stien fejler. Det er stadig ikke bevist, at denne fil tilhører den fysiske startkæde, som fejler mod GX-menu2, eller at den anvendte forwarder følger referencemodellen. En manglende markør kan derfor være uden bevisværdi om den oprindelige fejl.
 
 Før erstatning kræver scriptet den præcise originalhash og diagnostikhash. Det opretter en unik `loaderobservation-backup-…`-mappe og kopierer alle almindelige filer øverst i loadermappen. Symbolske links afvises. Ved gendannelse:
 
